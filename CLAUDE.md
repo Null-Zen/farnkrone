@@ -71,11 +71,25 @@ Action-Rollenspiel fürs Handy im Querformat. Levelaufbau wie in klassischen Act
 
 ## Ideen, noch nicht zum Bauen freigegeben
 
-Erst nach Rücksprache bauen. Was freigegeben wird, wandert in den Abschnitt oben.
+Erst nach Rücksprache bauen. Zu neuen Ideen des Nutzers vor dem Bauen eine ehrliche Einschätzung geben, auch mit Einwänden. Was freigegeben wird, wandert in den Abschnitt oben.
 
 Für alle Ideen gilt die Regel für neue Wirkungen aus den freigegebenen Entscheidungen oben.
 
-- **Schwarze Kerze** (Stelle auf dem Friedhof, als Erstes vorgesehen): Wer sie anzündet, ruft eine stärkere Gruppe herbei und bekommt dafür mehr. Freiwillig, höchstens eine je Nacht, neben der Truhe am Seitenweg. Solange es keine Beute gibt, ist die Belohnung eine zusätzliche Karte.
+### Nächster Schritt: Waffen und gemischte Level
+
+Besprochen, Schwert und Hammer zum Start sind bestätigt. Gebaut wird erst, wenn der Nutzer den Start gibt.
+
+- **Anlass:** Die zwei Nächte mit klarer Gegnermischung verraten zu schnell, welche Karten besser sind. Die Wahl ist dann keine Entscheidung mehr.
+- **Waffen** legt man vor der Runde an. Sie ändern, wie man sich bewegt, nicht nur den Schaden. Schwert: breiter, schneller Bogen, immer in Bewegung. Kriegshammer: langsam und wuchtig, wirft Gegner um, wartet auf den richtigen Moment. Später Speer: lang und schmal, hält Abstand.
+- **Später mit Beute:** Start mit dem Schwert, weitere Waffenarten findet man. Zum Testen sind zunächst alle verfügbar.
+- **Zwei Level mit gemischten Gegnern**, die zusammenarbeiten: Schildträger decken Schützen, Klingen treiben aus der Deckung. Level unterscheiden sich vor allem durch den Ort, die Mischung schwankt nur etwas.
+- **Karten:** je Auswahl eine Waffenkarte, ein Zauber, eine freie Karte. Keine Garantie mehr für eine passende. Gemeinsame Karten passen sich über allgemeine Regeln an, etwa „jeder dritte Schlag“, nicht über Sonderwerte. Je Waffe zwei bis drei eigene.
+- **Risiken:** Aus „beste Karte je Level“ darf nicht „beste Waffe je Level“ werden, jede Waffe muss jedes Level schaffen. Mehr Kombinationen erschweren die Balance, deshalb wenige, sehr verschiedene Waffen.
+- **Offen:** Steht die Waffe für die ganze Runde fest? Bleibt es beim Nahkampf? Empfehlung zu beidem: ja.
+
+### Weitere Ideen
+
+- **Schwarze Kerze** (Stelle auf dem Friedhof, nach den Waffen vorgesehen): Wer sie anzündet, ruft eine stärkere Gruppe herbei und bekommt dafür mehr. Freiwillig, höchstens eine je Nacht, neben der Truhe am Seitenweg. Solange es keine Beute gibt, ist die Belohnung eine zusätzliche Karte.
 - **Morgenglocke** (Ausrüstung): Knappes Ausweichen betäubt alle Gegner im Umkreis von etwa 3 Kacheln für 1 Sekunde. Betäubte Schildträger sind auch von vorn verwundbar, das muss beim Gegenstand stehen.
 - **Stundenglas** (Ausrüstung): Nach knappem Ausweichen laufen Gegner, Pfeile und Angriffe 2 Sekunden lang mit halbem Tempo.
 - Morgenglocke und Stundenglas teilen sich einen Ausrüstungsplatz: Die eine hilft beim Zuschlagen, das andere beim Überleben.
