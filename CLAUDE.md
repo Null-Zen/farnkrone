@@ -1,0 +1,78 @@
+# Grabwacht
+
+Action-Rollenspiel fürs Handy im Querformat. Levelaufbau wie in klassischen Action-Rollenspielen, automatische Angriffe, wenige Gegner, taktische Bosse. Stand: Prototyp ohne Beute und Charakterstufen.
+
+## Befehle
+
+- `npm run bauen` baut nach `dist/` (Einzeldatei und Seite). Direkt aus `src/` läuft das Spiel nicht, der Bilderbogen kommt erst beim Bauen dazu.
+- `npm test` alle Tests, einzeln `npm run test:regeln` und `npm run test:oberflaeche`
+- `npm run balance` misst die Schwierigkeit mit dem Testspieler, auch mit menschlicher Reaktionszeit. Nach jeder Änderung an Werten ausführen.
+- `npm run figuren` rendert den Bilderbogen neu, danach `npm run symbole`
+
+## Zielplattform und Bedienung
+
+- Referenzgerät ist das iPhone 13 Pro Max. Andere Handygrößen müssen ebenfalls gut aussehen.
+- Bedienung nur per Touch, mit ausreichend großen Tippflächen. Aussparungen und Bildschirmränder beachten.
+- Bei falscher Ausrichtung erscheint ein Hinweis zum Drehen.
+- Auf flüssige Darstellung und geringen Akkuverbrauch achten.
+- Keine PC-Optimierung, keine exe.
+
+## Aufbau
+
+- Quellcode in übersichtlichen getrennten Dateien. Ein Build-Skript erzeugt daraus eine einzelne HTML-Datei, in die alles eingebettet ist.
+- Spielregeln getrennt von Oberfläche und Computergegnern. Spielstand als reines JSON mit eigenem Zufallsgenerator (für Speichern, Tests, Tutorial).
+- Der Spielstand wird automatisch gespeichert und enthält eine Versionsnummer. Alte Stände werden nach einem Update umgewandelt oder sauber verworfen, nie stürzt das Spiel ab.
+
+## Inhalt
+
+- Zum Spiel gehören eine Regelübersicht im Spiel und ein Tutorial.
+- Sprache im Spiel und in der Doku: Deutsch.
+- Bei Spielen nach Vorlage eines bestehenden Spiels bleiben Regeln und Mechanik gleich. Namen, Texte, Regeltexte und Grafiken sind eigene, der Grafikstil imitiert nicht das Original.
+
+## Offline und Lizenzen
+
+- Komplett offline spielbar, keine Netzanfragen. Einzige Ausnahme: Das Spiel darf auf der eigenen Seite nach einer neuen Version suchen.
+- Schriften lokal in `fonts/`, nur benutzte Schnitte, nur lateinischer Zeichensatz, im Build eingebettet.
+- Nur frei lizenzierte Schriften, Töne und Bibliotheken (z. B. SIL Open Font License). Die Lizenzdateien liegen im Repo, die HTML-Datei enthält die Lizenzhinweise als Kommentar.
+- Keine Bilder aus fremden Quellen.
+
+## Tests und Veröffentlichung
+
+- Automatische Tests: Regeln per Simulation vieler Partien, Oberfläche per Durchlauf einer ganzen Partie mit Tippen und Wischen, möglichst auch mit der Safari-Technik. Sie laufen nach jeder Änderung.
+- GitHub Actions bei jedem Push auf main: erst Tests, dann Build, dann die Seite (Pages-Quelle „GitHub Actions“). Schlagen die Tests fehl, wird nichts veröffentlicht.
+- Direkt auf main pushen, keine Pull Requests.
+- Das Spiel läuft über die Seite, lässt sich vom Home-Bildschirm wie eine App starten und ist danach offline spielbar. Updates unterbrechen nie eine laufende Partie.
+
+## Freigegebene Entscheidungen
+
+### Spiel
+- **Held:** Paladin mit Schwert, schlägt von selbst zu, auch im Laufen.
+- **Bedienung:** Der erste Finger bewegt, egal wo er aufsetzt. Jedes weitere Antippen ist ein Dash in Laufrichtung, im Stand in Blickrichtung. Kein sichtbarer Knopf dafür. Hebt der Lauffinger ab, übernimmt ein noch liegender Finger die Bewegung nicht.
+- **Dash:** kurz unverwundbar, drei Sekunden Pause. Knappes Ausweichen verkürzt sie, besiegte Gegner nicht. So belohnt der Dash gutes Ausweichen statt Masse.
+- **Zauber:** lösen von selbst aus. Jeder wirkt auf alles, aber unterschiedlich stark. Drei Plätze, je zwei Evolutionen. Ist alles voll, ersetzt ein neuer Zauber einen alten und übernimmt dessen Stufe.
+- **Karten:** im Level, nur nach besiegten Gruppen, nie nach Zeit. Die erste kommt nach der ersten Gruppe, die den Charakter der Nacht zeigt. Eine Karte passt immer zu den Gegnern. Falsche Wahl ist erlaubt und schaffbar, Erfahrene lesen die Gegner.
+- **Gegner:** drei Arten, höchstens zwölf zugleich, jeder Angriff mit Ankündigung am Boden. Schützen schießen nur, wenn sie im Bild sind. Säulen fangen Pfeile ab.
+- **Zwei Nächte auf derselben Karte** mit verschiedener Gegnermischung, damit sich die Kartenwahl vergleichen lässt.
+- **Boss:** Der Wächter wird gegen Säulen gelockt und ist dann benommen.
+- **Tod:** Die Nacht beginnt von vorn, Zauber sind weg.
+- **Später geplant:** Beute (5 bis 6 Plätze, kein Rucksack, Vergleich gesammelt am Ende des Levels), dauerhafte Charakterstufe, Werte wachsen nur mäßig.
+
+### Grafik
+- Pixel-Art, gerade Kamera von schräg oben, düsterer Friedhof. Beim Wächter eine Stufe weiter weg.
+- Rund 310 Bildpunkte Höhe, vergrößert in ganzen Stufen ohne Weichzeichnen.
+- Gegnerarten unterscheiden sich in Farbe und Umriss: Klinge rot, Schütze grün, Schildträger blau mit Hörnern.
+
+### Technik
+- **Schlichtes JavaScript ohne Framework.** Karte, Kollision und Gegner sind überschaubar. Ein Framework würde die Datei vervielfachen und wenig Arbeit sparen.
+- **Vorab erzeugte Pixelbilder statt SVG**, weil der Stil es verlangt. Quellen sind 3D-Modelle aus Grundformen in `werkzeuge/figuren/`, gerendert mit three.js. So passen alle Blickrichtungen und Bewegungen zusammen. three.js ist nur Werkzeug und nicht im Spiel.
+- **WebGL 2**, weil Fackellicht und Farbpalette über das ganze Bild gerechnet werden. Mit Canvas 2D ginge das nicht flüssig.
+- **Fester Takt von 60 Schritten je Sekunde**, Bilder werden dazwischengerechnet. Gleiche Eingaben ergeben denselben Verlauf.
+
+## Aufbau des Codes
+
+- `src/regeln/` Regeln ohne Oberfläche: kein DOM, keine Uhr, kein `Math.random`. `kampf.js` ist der Ablauf, `zauber.js` und `level.js` enthalten die Werte.
+- `src/ki/gegner.js` Verhalten und Werte der Gegner, `spieler.js` nur für Tests und Balance, nicht im Spiel enthalten
+- `src/oberflaeche/` Zeichnen (`leinwand.js`), Wirkungen, Ton, Finger, Fenster (`menue.js`), Ablauf (`app.js`)
+- Wer das Format des Spielstands ändert, erhöht `VERSION` in `stand.js` und ergänzt dort eine Umwandlung.
+- Wer Bilder ändert, führt `npm run figuren` aus und schaut sich das Ergebnis im Spiel an.
+- Bezeichner, Kommentare und Texte sind deutsch.

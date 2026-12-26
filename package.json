@@ -1,0 +1,20 @@
+{
+  "name": "grabwacht",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Action-Rollenspiel fürs Handy: ein Paladin, ein Friedhof, vier Zauber",
+  "scripts": {
+    "bauen": "node werkzeuge/bauen.js",
+    "figuren": "node werkzeuge/figuren.js",
+    "symbole": "node werkzeuge/symbole.js",
+    "balance": "node werkzeuge/balance.js",
+    "test": "npm run test:regeln && npm run test:oberflaeche",
+    "test:regeln": "node --test tests/regeln.test.js tests/simulation.test.js tests/stand.test.js tests/bau.test.js",
+    "test:oberflaeche": "node --test tests/partie.test.js tests/steuerung.test.js tests/offline.test.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "playwright": "^1.63.0",
+    "three": "^0.188.0"
+  }
+}
