@@ -55,6 +55,7 @@ Action-Rollenspiel fürs Handy im Querformat. Levelaufbau wie in klassischen Act
 - **Zwei Nächte auf derselben Karte** mit verschiedener Gegnermischung, damit sich die Kartenwahl vergleichen lässt.
 - **Boss:** Der Wächter wird gegen Säulen gelockt und ist dann benommen.
 - **Tod:** Die Nacht beginnt von vorn, Zauber sind weg.
+- **Neue Wirkungen** (Zauber, Evolutionen, Karten, Beute, Gegner): Eine Wirkung kommt nur hinein, wenn sie eine Entscheidung verändert oder einen spürbaren Moment schafft. Macht sie nur Zahlen größer, gehört sie in einen Wert, den es schon gibt. Keine versteckten Einzelanpassungen: Was eine Fertigkeit anders macht als die allgemeinen Regeln, steht in ihrem Text. Grund: Viele kleine Sonderwerte machen die Balance unübersichtlich.
 - **Später geplant:** Beute (5 bis 6 Plätze, kein Rucksack, Vergleich gesammelt am Ende des Levels), dauerhafte Charakterstufe, Werte wachsen nur mäßig.
 
 ### Grafik
@@ -72,7 +73,7 @@ Action-Rollenspiel fürs Handy im Querformat. Levelaufbau wie in klassischen Act
 
 Erst nach Rücksprache bauen. Was freigegeben wird, wandert in den Abschnitt oben.
 
-**Grundsatz für Beute:** Ein Stück kommt nur hinein, wenn es eine Entscheidung verändert oder einen spürbaren Moment schafft. Was nur Zahlen größer macht, gehört in einen Wert, den es schon gibt. Jede Wirkung steht beim Gegenstand, nichts ist versteckt.
+Für alle Ideen gilt die Regel für neue Wirkungen aus den freigegebenen Entscheidungen oben.
 
 - **Schwarze Kerze** (Stelle auf dem Friedhof, als Erstes vorgesehen): Wer sie anzündet, ruft eine stärkere Gruppe herbei und bekommt dafür mehr. Freiwillig, höchstens eine je Nacht, neben der Truhe am Seitenweg. Solange es keine Beute gibt, ist die Belohnung eine zusätzliche Karte.
 - **Morgenglocke** (Ausrüstung): Knappes Ausweichen betäubt alle Gegner im Umkreis von etwa 3 Kacheln für 1 Sekunde. Betäubte Schildträger sind auch von vorn verwundbar, das muss beim Gegenstand stehen.
