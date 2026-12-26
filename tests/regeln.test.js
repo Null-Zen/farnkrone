@@ -97,6 +97,12 @@ test('Karten für dich selbst: Herz, Schritt, Lichtschritt, Zweiter Atem', () =>
   nimm(S, 'frei:licht'); const e = gegner(S, 'ritter', h.x + 1.8, h.y); e.traege = 0; h.cd = 9; h.sprintcd = 0; laufen(S, 12, { x: 1, y: 0, sprint: true }); assert.equal(e.voll - e.leben, W.licht, 'nur einmal je Dash');
   const b = arena(); nimm(b.S, 'frei:atem'); const treffer = () => b.S.schuesse.push({ x: b.S.held.x + 1, y: b.S.held.y, w: Math.PI, v: 10, t: 2, schaden: 500, art: 'pfeil', von: 0 }); treffer(); b.S.held.schon = 0; laufen(b.S, 20); assert.equal(b.S.held.leben, 40); assert.equal(b.S.phase, 'lauf'); b.S.held.schon = 0; treffer(); laufen(b.S, 20); assert.equal(b.S.phase, 'ende');
 });
+test('Auch ohne Zauber kommen ab der zweiten Auswahl Karten für dich selbst', () => {
+  for (const anlass of ['gruppe', 'truhe', 'mini']) {
+    let selbst = 0; for (let i = 0; i < 300; i++) { const S = Kampf.neu(i, 'feld', 'schwert'); S.gaben = { tanz: 1 }; const k = Karten.ziehen(S, anlass), da = a => k.some(q => q.startsWith(a)); assert.equal(new Set(k).size, 3); assert.ok(da('waffe') && da('neu')); if (da('frei')) selbst++; }
+    assert.ok(selbst > 150 && selbst < 240, `${anlass}: ${selbst} von 300`);
+  }
+});
 test('Karten: je eine für Waffe, Zauber und frei, nie doppelt, nie für die falsche Waffe', () => {
   for (const waffe of Waffen.LISTE) for (let i = 0; i < 300; i++) {
     const S = Kampf.neu(i, i % 2 ? 'feld' : 'gruft', waffe); let k = Karten.ziehen(S, 'gruppe'); const art = a => k.filter(q => q.startsWith(a)).length; assert.equal(new Set(k).size, 3); assert.equal(art('waffe'), 1); assert.equal(art('neu'), 2, 'am Anfang zwei Zauber zur Wahl');
