@@ -6,7 +6,8 @@ Action-Rollenspiel fürs Handy im Querformat. Levelaufbau wie in klassischen Act
 
 - `npm run bauen` baut nach `dist/` (Einzeldatei und Seite). Direkt aus `src/` läuft das Spiel nicht, der Bilderbogen kommt erst beim Bauen dazu.
 - `npm test` alle Tests, einzeln `npm run test:regeln` und `npm run test:oberflaeche`
-- `npm run balance` misst die Schwierigkeit mit dem Testspieler, auch mit menschlicher Reaktionszeit. Nach jeder Änderung an Werten ausführen.
+- `npm run balance` misst die Schwierigkeit mit dem Testspieler, auch mit menschlicher Reaktionszeit. Nach jeder Änderung an Werten ausführen. `npm run balance -- geschenk hammer` zeigt, was jede Karte wert ist.
+- `npm run berichte` liest die Berichte, die der Nutzer aus dem Spiel an GitHub geschickt hat (`-- --voll` für jede Einzelheit). Vor Änderungen an der Balance ansehen, echte Nächte zählen mehr als der Testspieler. Einträge erst nach Rücksprache schließen.
 - `npm run figuren` rendert den Bilderbogen neu, danach `npm run symbole`
 
 ## Zielplattform und Bedienung
@@ -31,7 +32,7 @@ Action-Rollenspiel fürs Handy im Querformat. Levelaufbau wie in klassischen Act
 
 ## Offline und Lizenzen
 
-- Komplett offline spielbar, keine Netzanfragen. Einzige Ausnahme: Das Spiel darf auf der eigenen Seite nach einer neuen Version suchen.
+- Komplett offline spielbar, keine Netzanfragen. Einzige Ausnahme: Das Spiel darf auf der eigenen Seite nach einer neuen Version suchen. Der Bericht ist nur ein Link, den der Nutzer selbst antippt.
 - Schriften lokal in `fonts/`, nur benutzte Schnitte, nur lateinischer Zeichensatz, im Build eingebettet.
 - Nur frei lizenzierte Schriften, Töne und Bibliotheken (z. B. SIL Open Font License). Die Lizenzdateien liegen im Repo, die HTML-Datei enthält die Lizenzhinweise als Kommentar.
 - Keine Bilder aus fremden Quellen.
@@ -46,15 +47,17 @@ Action-Rollenspiel fürs Handy im Querformat. Levelaufbau wie in klassischen Act
 ## Freigegebene Entscheidungen
 
 ### Spiel
-- **Held:** Paladin mit Schwert, schlägt von selbst zu, auch im Laufen.
+- **Held:** Paladin im Nahkampf, schlägt von selbst zu, auch im Laufen.
+- **Waffen:** Man wählt vor der Nacht, die Waffe steht dann fest. Sie ändert, wie man sich bewegt, nicht nur den Schaden. Schwert: breiter, schneller Bogen, immer in Bewegung, prallt vorn an Schilden ab. Kriegshammer: holt weit aus, wirft um, geht durch Schilde. Ein Dash bricht den Schlag ohne Kosten ab. Jede Waffe muss jeden Ort schaffen.
 - **Bedienung:** Der erste Finger bewegt, egal wo er aufsetzt. Jedes weitere Antippen ist ein Dash in Laufrichtung, im Stand in Blickrichtung. Kein sichtbarer Knopf dafür. Hebt der Lauffinger ab, übernimmt ein noch liegender Finger die Bewegung nicht.
 - **Dash:** kurz unverwundbar, drei Sekunden Pause. Knappes Ausweichen verkürzt sie, besiegte Gegner nicht. So belohnt der Dash gutes Ausweichen statt Masse.
 - **Zauber:** lösen von selbst aus. Jeder wirkt auf alles, aber unterschiedlich stark. Drei Plätze, je zwei Evolutionen. Ist alles voll, ersetzt ein neuer Zauber einen alten und übernimmt dessen Stufe.
-- **Karten:** im Level, nur nach besiegten Gruppen, nie nach Zeit. Die erste kommt nach der ersten Gruppe, die den Charakter der Nacht zeigt. Eine Karte passt immer zu den Gegnern. Falsche Wahl ist erlaubt und schaffbar, Erfahrene lesen die Gegner.
-- **Gegner:** drei Arten, höchstens zwölf zugleich, jeder Angriff mit Ankündigung am Boden. Schützen schießen nur, wenn sie im Bild sind. Säulen fangen Pfeile ab.
-- **Zwei Nächte auf derselben Karte** mit verschiedener Gegnermischung, damit sich die Kartenwahl vergleichen lässt.
+- **Karten:** im Level, nur nach besiegten Gruppen, nie nach Zeit. Je Auswahl eine Waffenkarte, ein Zauber und meist eine freie Karte. Keine ist als richtige gesetzt. Waffenkarten sind teils für alle Waffen gleich, teils nur für eine (je drei). Jede Karte soll im Test etwa gleich viel bringen, keine überflüssig, keine Pflicht.
+- **Gegner:** drei Arten, höchstens zwölf zugleich, jeder Angriff mit Ankündigung am Boden. Schützen schießen nur, wenn sie im Bild sind. Säulen und Bäume fangen Pfeile ab. Gemischte Gruppen arbeiten zusammen: Schildträger decken Schützen, Klingen kommen von der Seite.
+- **Zwei Orte statt zwei Gegnermischungen:** Gräberfeld (weit, wenig Deckung, Wächter wirft Splitter) und Gruft (eng, viele Säulen). Die Mischung schwankt nur etwas. Grund: Klare Mischungen verraten sofort, welche Karten besser sind.
 - **Boss:** Der Wächter wird gegen Säulen gelockt und ist dann benommen.
-- **Tod:** Die Nacht beginnt von vorn, Zauber sind weg.
+- **Tod:** Die Nacht beginnt von vorn, alle Karten sind weg.
+- **Bericht:** Nach jeder Nacht kann man einen Bericht als fertigen GitHub-Eintrag öffnen oder kopieren, dazu zwei freiwillige Fragen (Schwierigkeit, Kartenwahl). Er enthält nur Spielwerte, nichts wird von selbst gesendet. Das Spiel merkt sich die letzten 20 Nächte. Was die Felder bedeuten, steht in `src/regeln/protokoll.js`. Kommt eine Regel oder ein Angriff dazu, gehört er auch ins Protokoll.
 - **Neue Wirkungen** (Zauber, Evolutionen, Karten, Beute, Gegner): Eine Wirkung kommt nur hinein, wenn sie eine Entscheidung verändert oder einen spürbaren Moment schafft. Macht sie nur Zahlen größer, gehört sie in einen Wert, den es schon gibt. Keine versteckten Einzelanpassungen: Was eine Fertigkeit anders macht als die allgemeinen Regeln, steht in ihrem Text. Grund: Viele kleine Sonderwerte machen die Balance unübersichtlich.
 - **Später geplant:** Beute (5 bis 6 Plätze, kein Rucksack, Vergleich gesammelt am Ende des Levels), dauerhafte Charakterstufe, Werte wachsen nur mäßig.
 
@@ -75,21 +78,15 @@ Erst nach Rücksprache bauen. Zu neuen Ideen des Nutzers vor dem Bauen eine ehrl
 
 Für alle Ideen gilt die Regel für neue Wirkungen aus den freigegebenen Entscheidungen oben.
 
-### Nächster Schritt: Waffen und gemischte Level
+### Weitere Waffen
 
-Besprochen, Schwert und Hammer zum Start sind bestätigt. Gebaut wird erst, wenn der Nutzer den Start gibt.
-
-- **Anlass:** Die zwei Nächte mit klarer Gegnermischung verraten zu schnell, welche Karten besser sind. Die Wahl ist dann keine Entscheidung mehr.
-- **Waffen** legt man vor der Runde an. Sie ändern, wie man sich bewegt, nicht nur den Schaden. Schwert: breiter, schneller Bogen, immer in Bewegung. Kriegshammer: langsam und wuchtig, wirft Gegner um, wartet auf den richtigen Moment. Später Speer: lang und schmal, hält Abstand.
-- **Später mit Beute:** Start mit dem Schwert, weitere Waffenarten findet man. Zum Testen sind zunächst alle verfügbar.
-- **Zwei Level mit gemischten Gegnern**, die zusammenarbeiten: Schildträger decken Schützen, Klingen treiben aus der Deckung. Level unterscheiden sich vor allem durch den Ort, die Mischung schwankt nur etwas.
-- **Karten:** je Auswahl eine Waffenkarte, ein Zauber, eine freie Karte. Keine Garantie mehr für eine passende. Gemeinsame Karten passen sich über allgemeine Regeln an, etwa „jeder dritte Schlag“, nicht über Sonderwerte. Je Waffe zwei bis drei eigene.
-- **Risiken:** Aus „beste Karte je Level“ darf nicht „beste Waffe je Level“ werden, jede Waffe muss jedes Level schaffen. Mehr Kombinationen erschweren die Balance, deshalb wenige, sehr verschiedene Waffen.
-- **Offen:** Steht die Waffe für die ganze Runde fest? Bleibt es beim Nahkampf? Empfehlung zu beidem: ja.
+- **Speer:** lang und schmal, hält Abstand. Erst wenn Schwert und Hammer sich bewährt haben.
+- **Später mit Beute:** Start mit dem Schwert, weitere Waffenarten findet man. Bis dahin sind alle verfügbar.
+- **Risiko:** Mehr Waffen vervielfachen die Kombinationen. Deshalb wenige, sehr verschiedene.
 
 ### Weitere Ideen
 
-- **Schwarze Kerze** (Stelle auf dem Friedhof, nach den Waffen vorgesehen): Wer sie anzündet, ruft eine stärkere Gruppe herbei und bekommt dafür mehr. Freiwillig, höchstens eine je Nacht, neben der Truhe am Seitenweg. Solange es keine Beute gibt, ist die Belohnung eine zusätzliche Karte.
+- **Schwarze Kerze** (Stelle auf dem Friedhof): Wer sie anzündet, ruft eine stärkere Gruppe herbei und bekommt dafür mehr. Freiwillig, höchstens eine je Nacht, neben der Truhe am Seitenweg. Solange es keine Beute gibt, ist die Belohnung eine zusätzliche Karte.
 - **Morgenglocke** (Ausrüstung): Knappes Ausweichen betäubt alle Gegner im Umkreis von etwa 3 Kacheln für 1 Sekunde. Betäubte Schildträger sind auch von vorn verwundbar, das muss beim Gegenstand stehen.
 - **Stundenglas** (Ausrüstung): Nach knappem Ausweichen laufen Gegner, Pfeile und Angriffe 2 Sekunden lang mit halbem Tempo.
 - Morgenglocke und Stundenglas teilen sich einen Ausrüstungsplatz: Die eine hilft beim Zuschlagen, das andere beim Überleben.
@@ -97,9 +94,9 @@ Besprochen, Schwert und Hammer zum Start sind bestätigt. Gebaut wird erst, wenn
 
 ## Aufbau des Codes
 
-- `src/regeln/` Regeln ohne Oberfläche: kein DOM, keine Uhr, kein `Math.random`. `kampf.js` ist der Ablauf, `zauber.js` und `level.js` enthalten die Werte.
+- `src/regeln/` Regeln ohne Oberfläche: kein DOM, keine Uhr, kein `Math.random`. `kampf.js` ist der Ablauf. Werte stehen in `waffen.js` (auch die Waffen- und freien Karten, im Code „Gaben“), `zauber.js` und `level.js`. `karten.js` zieht die Auswahl, `protokoll.js` schreibt für den Bericht mit.
 - `src/ki/gegner.js` Verhalten und Werte der Gegner, `spieler.js` nur für Tests und Balance, nicht im Spiel enthalten
-- `src/oberflaeche/` Zeichnen (`leinwand.js`), Wirkungen, Ton, Finger, Fenster (`menue.js`), Ablauf (`app.js`)
+- `src/oberflaeche/` Zeichnen (`leinwand.js`), Wirkungen, Ton, Finger, Fenster (`menue.js`), Bericht (`auswertung.js`), Ablauf (`app.js`)
 - Wer das Format des Spielstands ändert, erhöht `VERSION` in `stand.js` und ergänzt dort eine Umwandlung.
 - Wer Bilder ändert, führt `npm run figuren` aus und schaut sich das Ergebnis im Spiel an.
 - Bezeichner, Kommentare und Texte sind deutsch.

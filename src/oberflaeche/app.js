@@ -2,28 +2,43 @@
 (function (G) {
   'use strict';
   const ORT = 'grabwacht.stand', DT = G.Kampf.DT, A = { stand: null, ansicht: 'titel', meldung: '', fassungNeu: false, tempo: 1, ansage: '', ansageT: 0 };
-  let rest = 0, letzte = 0, vor = new Map(), laeuft = false, wirkungen = null, offenSeit = 0, vorRegeln = 'titel', gespeichert = 0, zeit = 0, schaukasten = null;
-  const S = () => A.stand.lauf, wuerfeln = () => (Math.random() * 2 ** 31) | 0;
+  let rest = 0, letzte = 0, vor = new Map(), laeuft = false, wirkungen = null, offenSeit = 0, vorher = 'titel', gespeichert = 0, zeit = 0, schaukasten = null, P = null, bilder = null, verdeckt = 0;
+  const S = () => A.stand.lauf, wuerfeln = () => (Math.random() * 2 ** 31) | 0, Pr = G.Protokoll, Aw = G.Auswertung, BILDER = () => ({ n: 0, t: 0, sn: 0, st: 0, tief: 0 });
 
   // ---------- Speichern ----------
-  function speichern() { try { localStorage.setItem(ORT, G.Stand.schreiben(A.stand)); } catch (e) { /* Speicher voll oder gesperrt: Es geht ohne weiter */ } }
+  function speichern() { try { localStorage.setItem(ORT, G.Stand.schreiben(A.stand)); } catch (e) { /* Speicher voll oder gesperrt: Es geht ohne weiter */ } Aw.sichern(P); }
   function laden() {
     let t = null; try { t = localStorage.getItem(ORT); } catch (e) { /* gesperrt */ } const { stand, meldung } = G.Stand.lesen(t, wuerfeln()); A.stand = stand;
     if (meldung === 'defekt' || meldung === 'zukunft') { try { localStorage.setItem(ORT + '.alt', t); } catch (e) { /* voll */ } }
     A.meldung = { defekt: 'Der alte Spielstand war nicht lesbar. Du fängst neu an.', zukunft: 'Der Spielstand stammt aus einer neueren Fassung. Du fängst neu an.', laufweg: 'Die angefangene Nacht passte nicht mehr zu dieser Fassung.' }[meldung] || '';
-    if (S() && S().phase === 'ende') A.stand.lauf = null;
+    if (S() && S().phase === 'ende') A.stand.lauf = null; if (S()) P = Pr.lesen(Aw.laufend(), S()) || protokoll();
   }
+  // ---------- Protokoll für den Bericht ----------
+  function protokoll() { bilder = BILDER(); return Pr.neu(S(), Math.random().toString(36).slice(2, 10), A.stand.naechte, G.FASSUNG || ''); }
+  // Schließt die Nacht ab und merkt sie für den Bericht. Ganz kurze abgebrochene Nächte sagen nichts aus
+  function abschliessen() { if (!P) return; const b = bilder, n = Pr.ende(P, S(), b && b.t > 5 ? [b.n / b.t, b.tief || b.n / b.t] : null); P = null; if (n.aus !== 'auf' || n.t > 20) { Aw.merken(n); A.letzte = n.id; } }
 
   // ---------- Fenster ----------
   function oeffnen(n) { A.ansicht = n || 'spiel'; offenSeit = performance.now(); G.Menue.zeigen(n, A); if (n) G.Finger.loslassen(); else starten(); neuMalen(); }
   const sagen = (t, dauer) => { A.ansage = t; A.ansageT = dauer; };
-  function beginnen(nacht) { A.stand.lauf = G.Kampf.neu(A.stand.friedhof, nacht, wuerfeln()); A.stand.bilanz[nacht].versuche++; A.meldung = ''; G.Wirkung.zuruecksetzen(); G.Leinwand.neueSicht(); G.Menue.vergessen(); vor.clear(); speichern(); oeffnen(null); if (A.stand.gelernt.sprint) sagen(G.Level.NAECHTE[nacht].name, 2); }
+  function beginnen(nacht, waffe) {
+    if (S() && S().phase !== 'ende') abschliessen(); const g = A.stand.gelernt; A.stand.lauf = G.Kampf.neu(A.stand.friedhof, nacht, waffe, wuerfeln()); A.stand.bilanz[nacht][waffe].versuche++; A.stand.naechte++; P = protokoll(); A.meldung = ''; G.Wirkung.zuruecksetzen(); G.Leinwand.neueSicht(); G.Menue.vergessen(); vor.clear();
+    if (g.sprint && waffe === 'hammer' && !g.hammer) { g.hammer = true; sagen('Der Hammer holt weit aus. Ein Dash bricht den Schlag ab.', 4.5); } else if (g.sprint) sagen(G.Level.NAECHTE[nacht].name, 2); speichern(); oeffnen(null);
+  }
   const TATEN = {
-    beginn: beginnen, weiter() { G.Leinwand.neueSicht(); G.Menue.vergessen(); vor.clear(); const p = S().phase; oeffnen(p === 'lauf' ? null : p); }, pause() { if (A.ansicht !== 'spiel' || S().phase !== 'lauf') return; speichern(); oeffnen('pause'); },
-    titel() { if (S() && S().phase === 'ende') A.stand.lauf = null; speichern(); G.Wirkung.zuruecksetzen(); G.Leinwand.neueSicht(); schaukasten = null; oeffnen('titel'); }, regeln() { vorRegeln = A.ansicht; oeffnen('regeln'); }, zurueck() { oeffnen(vorRegeln); },
+    nacht(n) { A.nacht = n; oeffnen('waffe'); }, beginn: beginnen, weiter() { G.Leinwand.neueSicht(); G.Menue.vergessen(); vor.clear(); const p = S().phase; oeffnen(p === 'lauf' ? null : p); }, pause() { if (A.ansicht !== 'spiel' || S().phase !== 'lauf') return; speichern(); oeffnen('pause'); },
+    titel() { if (S() && S().phase === 'ende') A.stand.lauf = null; speichern(); G.Wirkung.zuruecksetzen(); G.Leinwand.neueSicht(); schaukasten = null; oeffnen('titel'); }, regeln() { vorher = A.ansicht; oeffnen('regeln'); }, zurueck() { oeffnen(vorher); },
+    urteil(frage, antwort) { Aw.urteilen(A.letzte, frage, antwort); oeffnen('ende'); },
+    bericht() { if (A.ansicht !== 'bericht') vorher = A.ansicht; A.kopiert = ''; packen(); }, gesendet() { const p = A.paket; if (p) setTimeout(() => { Aw.abhaken(p.linkIds); if (A.ansicht === 'bericht') packen(); }, 600); },
+    kopieren() { const p = A.paket; if (p) Aw.kopieren(p.text).then(ging => { A.kopiert = ging ? 'Kopiert. Du kannst den Text jetzt überall einfügen.' : 'Kopieren geht hier nicht.'; if (ging) Aw.abhaken(p.ids); if (A.ansicht === 'bericht') oeffnen('bericht'); }); },
     ton() { const o = A.stand.optionen; o.ton = !o.ton; G.Ton.schalten(o.ton); speichern(); oeffnen(A.ansicht); }, friedhof() { A.stand.friedhof = Math.floor(Math.random() * 100000); schaukasten = null; G.Leinwand.neueSicht(); speichern(); oeffnen('titel'); },
-    karte(i) { if (performance.now() - offenSeit < 350) return; if (!G.Kampf.waehlen(S(), +i)) return; speichern(); const p = S().phase; oeffnen(p === 'lauf' ? null : p); }, erneuern() { speichern(); location.reload(); }
+    karte(i) { if (performance.now() - offenSeit < 350) return; if (!waehlen(S(), +i)) return; speichern(); const p = S().phase; oeffnen(p === 'lauf' ? null : p); }, erneuern() { speichern(); location.reload(); }
   };
+  function packen() { A.paket = undefined; oeffnen('bericht'); Aw.paket().then(p => { A.paket = p; if (A.ansicht === 'bericht') oeffnen('bericht'); }); }
+  function waehlen(s, i) {
+    const tausch = s.phase === 'tausch', wahl = tausch ? s.zauber.map(z => z.id) : s.wahl, anlass = tausch ? 'tausch' : s.anlass; if (!G.Kampf.waehlen(s, i)) return false;
+    if (P) { if (i < 0) P.k.pop(); else Pr.karte(P, s, anlass, wahl, i, (performance.now() - offenSeit) / 1000); } return true;   // zurück aus dem Tausch: Die Wahl gilt nicht
+  }
   document.addEventListener('click', e => { const k = e.target.closest('[data-tat]'); if (!k) return; G.Ton.wecken(); G.Ton.spiele('tippen'); const [t, ...r] = k.dataset.tat.split(':'); TATEN[t](...r); });
 
   // ---------- Schleife ----------
@@ -34,26 +49,28 @@
   }
   function ansagen(l, s) {
     for (const e of l) { if (e.a === 'ritter') sagen('Ein Grabritter erhebt sich', 2.5); if (e.a === 'boss') sagen('Lock den Wächter gegen eine Säule!', 4); if (e.a === 'truheda') sagen('Eine Truhe erscheint', 2); if (e.a === 'geschafft' && e.raum === 'zwei' && s.gruppen.find(g => g.raum === 'neben').stand === 'wartet') A.hinweis = 1; if (e.a === 'saeule') sagen('Benommen! Jetzt zuschlagen', 2); }
-    if (A.hinweis && s.phase === 'lauf' && !s.warten) { A.hinweis = 0; const L = G.Level.holen(s.saat), oben = G.Level.raum(L, 'neben').y < G.Level.raum(L, 'zwei').y; sagen(`${oben ? 'Oben' : 'Unten'} führt ein Seitenweg zu einer Truhe`, 3.5); }
+    if (A.hinweis && s.phase === 'lauf' && !s.warten) { A.hinweis = 0; const L = G.Level.von(s), oben = G.Level.raum(L, 'neben').y < G.Level.raum(L, 'zwei').y; sagen(`${oben ? 'Oben' : 'Unten'} führt ein Seitenweg zu einer Truhe`, 3.5); }
   }
   function schritt() {
-    const s = S(), ein = G.Finger.lesen(); merken(s); lernen(s, ein); const l = G.Kampf.schritt(s, ein); if (l.length) { G.Wirkung.aus(l); ansagen(l, s); }
+    const s = S(), ein = G.Finger.lesen(); merken(s); lernen(s, ein); const l = G.Kampf.schritt(s, ein); if (P) Pr.schritt(P, s, l); if (l.length) { G.Wirkung.aus(l); ansagen(l, s); }
     if (A.ansageT > 0) { A.ansageT -= DT; if (A.ansageT <= 0) A.ansage = ''; }
-    if (s.phase === 'karten') { speichern(); oeffnen('karten'); } else if (s.phase === 'ende') { const b = A.stand.bilanz[s.nacht], e = s.ergebnis; if (e.sieg) { b.siege++; b.beste = b.beste ? Math.min(b.beste, e.zeit) : e.zeit; } speichern(); }
+    if (s.phase === 'karten') { speichern(); oeffnen('karten'); } else if (s.phase === 'ende') { const b = A.stand.bilanz[s.nacht][s.waffe], e = s.ergebnis; abschliessen(); if (e.sieg) { b.siege++; b.beste = b.beste ? Math.min(b.beste, e.zeit) : e.zeit; } speichern(); }
     if (s.zeit - gespeichert > 300 || s.zeit < gespeichert) { gespeichert = s.zeit; speichern(); }
   }
   const zwischen = anteil => e => { const v = vor.get(e.nr || 0); return v ? { x: v[0] + (e.x - v[0]) * anteil, y: v[1] + (e.y - v[1]) * anteil } : e; };
   // Hinter dem Titel steht der Friedhof still, nur das Feuer flackert
-  function hintergrund() { if (S()) return S(); if (!schaukasten) schaukasten = G.Kampf.neu(A.stand.friedhof, 'schuetzen'); return schaukasten; }
+  function hintergrund() { if (S()) return S(); if (!schaukasten) schaukasten = G.Kampf.neu(A.stand.friedhof, 'feld', 'schwert'); return schaukasten; }
   function bildLauf(t) {
     if (!laeuft) return; requestAnimationFrame(bildLauf); if (!G.Leinwand.bereit()) return;
     if (A.ansicht !== 'spiel') { if (t - letzte < (A.ansicht === 'titel' ? 100 : 1e9) && !A.neu) return; A.neu = false; const dt = Math.min(0.1, (t - letzte) / 1000); letzte = t; zeit += dt; G.Leinwand.malen(hintergrund(), e => e, G.Wirkung.weiter(hintergrund(), 0.001), zeit); return; }
-    const dt = Math.min(0.1, Math.max(0, (t - letzte) / 1000)); letzte = t; zeit += dt; const s = S();
-    if (s.phase === 'lauf') { rest += dt * A.tempo; let n = 0; while (rest >= DT && n++ < 6 * A.tempo && A.ansicht === 'spiel' && s.phase === 'lauf') { rest -= DT; schritt(); } if (rest > DT) rest = 0; }
+    const echt = Math.max(0, (t - letzte) / 1000), dt = Math.min(0.1, echt); letzte = t; zeit += dt; const s = S(); if (s.phase === 'lauf') zaehlen(echt);
+    if (s.phase === 'lauf' && !G.Wirkung.haelt(dt * A.tempo)) { rest += dt * A.tempo; let n = 0; while (rest >= DT && n++ < 6 * A.tempo && A.ansicht === 'spiel' && s.phase === 'lauf') { rest -= DT; schritt(); } if (rest > DT) rest = 0; }
     const w = G.Wirkung.weiter(s, dt * Math.min(4, A.tempo)); G.Leinwand.malen(s, zwischen(s.phase === 'lauf' ? rest / DT : 1), w, zeit); G.Menue.werte(s, A.ansage);
     if (s.phase === 'ende' && w.ende > 1.6 && A.ansicht === 'spiel') oeffnen('ende');
   }
-  function starten() { letzte = performance.now(); if (!laeuft) { laeuft = true; requestAnimationFrame(bildLauf); } }
+  // Bilder je Sekunde im Mittel und in der langsamsten Sekunde
+  function zaehlen(dt) { const b = bilder || (bilder = BILDER()); b.n++; b.t += dt; b.sn++; b.st += dt; if (b.st >= 1) { const f = b.sn / b.st; b.tief = b.tief ? Math.min(b.tief, f) : f; b.sn = b.st = 0; } }
+  function starten() { letzte = performance.now(); if (bilder) bilder.sn = bilder.st = 0; if (!laeuft) { laeuft = true; requestAnimationFrame(bildLauf); } }
   const neuMalen = () => { A.neu = true; };
 
   // ---------- Rahmen ----------
@@ -63,7 +80,7 @@
   async function los() {
     laden(); G.Ton.schalten(A.stand.optionen.ton); await Promise.all([G.Leinwand.laden(document.getElementById('bild'), G.BOGEN.adresse, G.BOGEN.daten), document.fonts ? Promise.all([document.fonts.load('20px Jersey'), document.fonts.load('20px Jacquard')]) : 0]);
     G.Finger.einrichten(document.getElementById('flaeche'), G.Ton.wecken); addEventListener('resize', passt); addEventListener('orientationchange', () => setTimeout(passt, 200)); passt(); oeffnen('titel'); starten(); A.bereit = true;
-    document.addEventListener('visibilitychange', () => { if (document.hidden) { TATEN.pause(); speichern(); G.Ton.ruhen(); laeuft = false; } else { starten(); neuMalen(); pruefen(); } }); addEventListener('pagehide', speichern);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { verdeckt = performance.now(); TATEN.pause(); speichern(); G.Ton.ruhen(); laeuft = false; } else { offenSeit += performance.now() - verdeckt; starten(); neuMalen(); pruefen(); } }); addEventListener('pagehide', speichern);
     for (const n of ['touchmove', 'gesturestart', 'contextmenu', 'dblclick']) document.addEventListener(n, e => { if (!e.target.closest || !e.target.closest('.rolle, .liste')) e.preventDefault(); }, { passive: false });
     if ('serviceWorker' in navigator && G.KENNUNG && /^http/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {}); pruefen();
   }

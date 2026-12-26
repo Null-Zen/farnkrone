@@ -29,6 +29,7 @@
   const glas = (f, laut, wann) => { klang(f, 0.35, laut, 'sine', 0, wann); klang(f * 2.76, 0.2, laut * 0.4, 'sine', 0, wann); klang(f * 5.4, 0.1, laut * 0.2, 'sine', 0, wann); };
   // [Mindestabstand in s, Klang]
   const TOENE = {
+    heben: [0.1, () => zischen(0.3, 0.05, 500, 1400)], hammer: [0.1, () => { klang(130, 0.28, 0.24, 'sine', 42); klang(620, 0.05, 0.05, 'square', 200); zischen(0.18, 0.13, 1400, 260); }],
     schwert: [0.1, () => { zischen(0.12, 0.07, 2600, 5200); }],
     treffer: [0.05, () => { klang(230 + Math.random() * 60, 0.07, 0.08, 'square', 110); zischen(0.05, 0.08, 3200, 1500); }],
     gedeckt: [0.08, () => { glas(1100 + Math.random() * 200, 0.04); klang(330, 0.05, 0.05, 'square', 220); }],

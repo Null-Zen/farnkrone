@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path'), zlib = require('zlib'), esbuild = require('esbuild'), { chromium } = require('playwright');
 const { ZEICHEN, alsBild } = require('./figuren/zeichen.js'); require('../src/oberflaeche/palette.js');
 const PAL = globalThis.Grabwacht.Palette, BREIT = 2048;
-const TEILE = ['paladin', 'klinge', 'schild', 'schuetze', 'ritter', 'waechter', 'umgebung'];
+const TEILE = ['paladin', 'hammer', 'klinge', 'schild', 'schuetze', 'ritter', 'waechter', 'umgebung'];
 // PNG mit Farbtabelle: klein, und jede Farbe stammt sicher aus der Palette
 function png(b, h, punkte) {
   const crcT = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; }), crc = t => { let c = 0xFFFFFFFF; for (const x of t) c = crcT[(c ^ x) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };

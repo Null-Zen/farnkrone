@@ -26,6 +26,7 @@ const kreuzform = (a, b) => vieleck([[-b, a], [b, a], [b, b + a * 0.2], [a * 0.7
 function wappen(w, h) { const s = new THREE.Shape(); s.moveTo(-w, h * 0.5); s.quadraticCurveTo(0, h * 0.6, w, h * 0.5); s.lineTo(w, h * 0.05); s.quadraticCurveTo(w * 0.9, -h * 0.35, 0, -h * 0.62); s.quadraticCurveTo(-w * 0.9, -h * 0.35, -w, h * 0.05); s.closePath(); return s; }
 function schild(w, h, feld, rand, zeichen) { const g = new THREE.Group(); teil(g, flach(wappen(w, h), 0.05), rand); teil(g, flach(wappen(w * 0.78, h * 0.8), 0.03), feld, V(0, 0, 0.05)); if (zeichen) teil(g, flach(kreuzform(h * 0.27, h * 0.075), 0.02, 0.005), zeichen, V(0, 0.02, 0.09)); return g; }
 function schwert(l, b, mk, mg) { const g = new THREE.Group(); teil(g, flach(vieleck([[-b, 0], [-b * 0.85, l * 0.84], [0, l], [b * 0.85, l * 0.84], [b, 0]]), 0.03), mk, V(0, 0.1, -0.015)); teil(g, kiste(0.2 + b * 2.6, 0.075, 0.1), mg, V(0, 0.08, 0)); teil(g, rohr(0.035, 0.035, 0.2, 8), M('leder'), V(0, -0.03, 0)); teil(g, kugel(0.06), mg, V(0, -0.16, 0)); return g; }
+function hammer() { const g = new THREE.Group(); teil(g, rohr(0.04, 0.045, 1.05, 8), M('leder'), V(0, 0.28, 0)); teil(g, kiste(0.34, 0.36, 0.62, 0.04), M('stahl'), V(0, 0.86, 0)); for (const s of [-1, 1]) teil(g, kiste(0.4, 0.42, 0.12, 0.03), M('gold'), V(0, 0.86, s * 0.27)); teil(g, kugel(0.07), M('gold'), V(0, -0.26, 0)); return g; }
 const richten = (o, d) => o.quaternion.setFromUnitVectors(OBEN, V(...d).normalize());
 
 // ---------- Körper ----------
@@ -37,19 +38,25 @@ function arm(t, s, hand, m1, m2, r) { const a = V(s * B.sb, B.schulter - 0.04, 0
 function umhang(t, mat, breit, lang, weht) { const p = new THREE.PlaneGeometry(1, 1, 16, 14), q = p.attributes.position; for (let i = 0; i < q.count; i++) { const u = q.getX(i) * 2, v = 0.5 - q.getY(i), w = breit * (0.8 + v * 0.9); q.setXYZ(i, u * w + Math.sin(v * 4 + weht * 6) * 0.05 * v, B.schulter + 0.08 - lang * v * (1 - 0.25 * weht * v), -0.17 - 0.16 * Math.cos(u * 1.3) - v * v * (0.3 + 0.7 * weht) + 0.05 * Math.sin(u * 8 + weht * 9) * v); } p.computeVertexNormals(); teil(t, p, mat, null); }
 function rock(t, mat, r1, r2, h, y) { const g = rohr(r1, r2, h, 24); teil(t, g, mat, V(0, y, 0)); }
 
-// pose: { phase, hieb: 0..4, stoss: true, tot: 0..1, atem }
+// pose: { phase, hieb: 0..4, stoss: true, tot: 0..1, atem, hammer: true }
 function paladin(p) {
   const g = new THREE.Group(), st = M('stahl'), s2 = M('stahl2'), go = M('gold'); beine(g, p.stoss ? [[0.18, 0.05, 0.42], [-0.18, 0.16, -0.42]] : fuesse(p.phase, 0.34), s2, st, 1.25);
-  const t = new THREE.Group(), h = p.hieb; t.position.set(0, B.huefte + (p.phase != null ? Math.abs(Math.sin(p.phase * 6.283)) * 0.05 : (p.atem || 0) * 0.025), 0.02); t.rotation.set(p.stoss ? 0.55 : 0.1 + (p.phase != null ? 0.08 : 0), h != null ? [0.55, 0.3, -0.1, -0.5, -0.6][h] * -1 : 0, 0); g.add(t);
+  const t = new THREE.Group(), h = p.hieb; t.position.set(0, B.huefte + (p.phase != null ? Math.abs(Math.sin(p.phase * 6.283)) * 0.05 : (p.atem || 0) * 0.025), 0.02); t.rotation.set(p.stoss ? 0.55 : p.hammer && h != null ? [-0.12, -0.2, 0.35, 0.55, 0.45][h] : 0.1 + (p.phase != null ? 0.08 : 0), h != null && !p.hammer ? [0.55, 0.3, -0.1, -0.5, -0.6][h] * -1 : 0, 0); g.add(t);
   rock(t, M('rot'), 0.25, 0.37, 0.34, -0.08); teil(t, kiste(0.2, 0.38, 0.06), M('leinen'), V(0, -0.1, 0.33), [-0.2, 0, 0]); teil(t, new THREE.TorusGeometry(0.26, 0.05, 8, 24), M('leder'), V(0, 0.08, 0), [Math.PI / 2, 0, 0]);
   teil(t, kugel(0.29), st, V(0, 0.3, 0.01), 0, [1.1, 1, 0.92]); teil(t, flach(kreuzform(0.13, 0.04), 0.03, 0.005), go, V(0, 0.32, 0.24));
   for (const s of [1, -1]) { const q = new THREE.Group(); q.position.set(s * (B.sb + 0.04), B.schulter, 0); q.rotation.z = -s * 0.35; t.add(q); teil(q, kugel(0.19), st, V(0, 0, 0), 0, [1.1, 0.8, 1.15]); teil(q, new THREE.TorusGeometry(0.185, 0.03, 8, 22), go, V(0, -0.05, 0), [Math.PI / 2, 0, 0], [1.1, 1.15, 1]); }
   const k = new THREE.Group(); k.position.set(0, B.schulter + 0.42, 0.04); k.rotation.set(-0.06, -t.rotation.y * 0.8, 0); t.add(k);
   teil(k, rohr(0.27, 0.3, 0.5, 26), st); teil(k, rohr(0.2, 0.27, 0.07, 26), st, V(0, 0.28, 0)); teil(k, kiste(0.44, 0.1, 0.14, 0.01), licht(F.dunkel), V(0, 0.04, 0.22)); teil(k, kiste(0.075, 0.5, 0.08), go, V(0, -0.01, 0.285)); teil(k, kiste(0.46, 0.055, 0.12), go, V(0, 0.12, 0.23)); teil(k, new THREE.TorusGeometry(0.295, 0.035, 8, 28), go, V(0, -0.23, 0), [Math.PI / 2, 0, 0]);
   const w = p.phase != null ? Math.sin(p.phase * 6.283) * 0.1 : 0;
+  if (p.hammer) {   // zweihändig: über den Kopf holen, vor dem Helden in den Boden schlagen
+    const HAND = [[-0.36, 0.66, -0.05], [-0.12, 0.82, 0], [-0.08, 0.42, 0.56], [-0.06, 0.16, 0.6], [-0.1, 0.18, 0.55]], ZU = [[-0.45, 0.75, -0.6], [-0.1, 0.75, -0.75], [0.05, 0.45, 0.9], [0.1, -0.3, 1], [0.15, -0.22, 1]];
+    const zu = h != null ? ZU[h] : p.stoss ? [-0.35, 0.35, -0.9] : [-0.3, 0.9, -0.35], e = arm(t, -1, h != null ? HAND[h] : p.stoss ? [-0.42, 0.2, -0.1] : [-0.42, 0.24, 0.2 + w], s2, st, 1.15), hm = hammer(); hm.position.copy(e); richten(hm, zu); if (h != null) hm.scale.setScalar(1.12); t.add(hm);
+    const n = V(...zu).normalize(), z = h != null ? e.clone().addScaledVector(n, 0.24).add(V(0.12, 0, 0.04)) : V(...(p.stoss ? [0.32, 0.2, 0.45] : [0.44, 0.12, 0.26 - w])); arm(t, 1, [z.x, z.y, z.z], s2, st, 1.15);
+  } else {
   const HAND = [[-0.55, 0.5, -0.12], [-0.6, 0.4, 0.25], [-0.2, 0.34, 0.58], [0.25, 0.3, 0.55], [0.4, 0.28, 0.4]], ZU = [[-0.75, 0.75, -0.55], [-1, 0.25, 0.35], [-0.25, 0.08, 1], [0.8, 0.02, 0.7], [1, -0.05, 0.1]];
   const e = arm(t, -1, h != null ? HAND[h] : p.stoss ? [-0.5, 0.15, -0.3] : [-0.46, 0.08, 0.2 + w], s2, st, 1.15), sw = schwert(0.98, 0.095, M('klinge'), go); sw.position.copy(e); richten(sw, h != null ? ZU[h] : p.stoss ? [-0.5, 0.1, -0.9] : [-0.5, 0.75, 0.55]); t.add(sw);
   const e2 = arm(t, 1, p.stoss ? [0.3, 0.2, 0.5] : [0.44, 0.14, 0.3 - w], s2, st, 1.15), sd = schild(0.3, 0.68, M('rot'), go, go); sd.position.copy(e2).add(V(0.07, 0.03, 0.08)); sd.rotation.set(-0.05, p.stoss ? 0.1 : 0.5, 0); t.add(sd);
+  }
   umhang(t, M('dunkelrot', 2), 0.3, 0.86, p.stoss ? 1 : p.phase != null ? 0.45 + 0.12 * Math.sin(p.phase * 12.566) : 0.08); return g;
 }
 function schaedel(t, art) {
@@ -144,14 +151,14 @@ function bild(modell, groesse, { rand = true, spalte = false } = {}) {
 const BLICK = [1.15, 0.58, 0, -0.58, -1.15, -2.35, Math.PI, 2.35], BLICK_BREIT = [0.72, 0.4, 0, -0.4, -0.72, -2.6, Math.PI, 2.6];   // breite Figuren drehen sich weniger
 function figur(aus, name, bauen, posen, groesse, blick = BLICK) { for (const [anim, liste] of Object.entries(posen)) liste.forEach((p, i) => { const nur = p.tot != null, m = bauen(p); for (let r = 0; r < (nur ? 1 : 8); r++) { const w = new THREE.Group(); w.rotation.x = -KIPPEN; m.rotation.y = nur ? 0.6 : blick[r]; w.add(m); if (nur) { w.rotation.x = -KIPPEN - p.tot * 0.95; w.position.y = p.tot * 0.12; } aus[`${name}_${anim}${i}_${r}`] = bild(w, groesse); } }); }
 // Von Hand gezeichnete Kacheln und Zeichen
-function kachel(art, v) { const g = KACHEL, i = new Array(g * g); const [grund, hell, dunkel] = art === 'boden' ? [v % 3 === 1 ? 4 : 5, 6, 3] : [13, 14, 12]; for (let y = 0; y < g; y++) for (let x = 0; x < g; x++) { let c = grund; if (art === 'boden') { if (x === 0 || y === 0) c = 2; else if (x === 1 || y === 1) c = hell; else if (x === g - 1 || y === g - 1) c = dunkel; else if (rnd() < 0.025) c = rnd() < 0.5 ? dunkel : hell; } else if (rnd() < 0.05) c = rnd() < 0.6 ? dunkel : hell; i[y * g + x] = c; }
-  if (art === 'boden' && v >= 5) { let x = 6 + rnd() * 14 | 0, y = 3; while (y < g - 4) { i[y * g + x] = 2; if (rnd() < 0.5) i[y * g + x + 1] = 2; x = Math.max(3, Math.min(g - 4, x + (rnd() * 3 | 0) - 1)); y++; if (v > 6 && y > 17) break; } }
+function kachel(art, v) { const g = KACHEL, i = new Array(g * g); const platten = art !== 'gras' && art !== 'fels', [grund, hell, dunkel] = art === 'boden' ? [v % 3 === 1 ? 4 : 5, 6, 3] : art === 'gruft' ? [v % 3 === 1 ? 3 : 44, 45, 2] : art === 'fels' ? [1, 2, 0] : [13, 14, 12]; for (let y = 0; y < g; y++) for (let x = 0; x < g; x++) { let c = grund; if (platten) { if (x === 0 || y === 0) c = 2; else if (x === 1 || y === 1) c = hell; else if (x === g - 1 || y === g - 1) c = dunkel; else if (rnd() < 0.025) c = rnd() < 0.5 ? dunkel : hell; } else if (rnd() < 0.05) c = rnd() < 0.6 ? dunkel : hell; i[y * g + x] = c; }
+  if (platten && v >= 5) { let x = 6 + rnd() * 14 | 0, y = 3; while (y < g - 4) { i[y * g + x] = 2; if (rnd() < 0.5) i[y * g + x + 1] = 2; x = Math.max(3, Math.min(g - 4, x + (rnd() * 3 | 0) - 1)); y++; if (v > 6 && y > 17) break; } }
   if (art === 'gras') for (let k = 0; k < v; k++) { const x = 3 + rnd() * 21 | 0, y = 8 + rnd() * 17 | 0; for (const [dx, dy, c] of [[0, 0, 15], [0, -1, 15], [0, -2, 16], [-1, 0, 14], [-2, -1, 15], [1, 0, 14], [2, -1, 15]]) i[(y + dy) * g + x + dx] = c; }
   return { b: g, h: g, ax: 0, ay: 0, i }; }
 const lauf = n => Array.from({ length: n }, (_, i) => ({ phase: i / n })), tot = [{ tot: 0.35 }, { tot: 0.8 }, { tot: 1.2 }];
 window.erzeugen = teilname => { const a = {};
   { const probe = new THREE.Group(); teil(probe, kiste(1, 1, 1), licht(0xc23a46)); const b = bild(probe, 48); bild.linear = b.i[Math.floor(b.h / 2) * b.b + (b.b >> 1)] !== 22; merker.clear(); }
-  if (teilname === 'paladin') figur(a, 'paladin', paladin, { steht: [{ atem: 0 }, { atem: 1 }], lauf: lauf(6), hieb: [0, 1, 2, 3, 4].map(hieb => ({ hieb })), hieblauf: [0, 1, 2, 3, 4].map(hieb => ({ hieb, phase: hieb / 6 })), stoss: [{ stoss: true }], tot }, 80);
+  for (const [teil, hammer] of [['paladin', false], ['hammer', true]]) if (teilname === teil) figur(a, teil, p => paladin(Object.assign({ hammer }, p)), { steht: [{ atem: 0 }, { atem: 1 }], lauf: lauf(6), hieb: [0, 1, 2, 3, 4].map(hieb => ({ hieb })), hieblauf: [0, 1, 2, 3, 4].map(hieb => ({ hieb, phase: hieb / 6 })), stoss: [{ stoss: true }], tot }, hammer ? 128 : 80);
   if (['klinge', 'schild'].includes(teilname)) figur(a, teilname, p => skelett(teilname, p), { lauf: lauf(4), holt: [{ holt: true }], schlag: [{ schlag: true }], tot }, 80);
   if (teilname === 'schuetze') figur(a, 'schuetze', p => skelett('schuetze', p), { lauf: lauf(4), zielt: [{ zielt: true }], tot }, 80);
   if (teilname === 'ritter') figur(a, 'ritter', p => skelett('ritter', p), { lauf: lauf(4), holt: [{ holt: true }], schlag: [{ schlag: true }], tot }, 128);
@@ -160,7 +167,7 @@ window.erzeugen = teilname => { const a = {};
     saat = 11; const ohne = { rand: false, spalte: true }; for (let i = 0; i < 4; i++) a['mauer' + i] = bild(U.mauer(), 128, ohne); a.pfeiler = bild(U.pfeiler(), 128, ohne); a.banner = bild(U.banner(), 128, ohne); a.brueste = bild(U.brueste(), 96, ohne);
     for (const n of ['saeule', 'grab', 'kreuz', 'sarg', 'baum', 'urne', 'schale', 'gitter', 'gebein', 'brocken']) a[n] = bild(U[n](), 192); for (let i = 0; i < 3; i++) a['schutt' + i] = bild(U.schutt(), 64); a.truhe = bild(U.truhe(false), 96); a.truheoffen = bild(U.truhe(true), 96); for (let i = 0; i < 4; i++) a['flamme' + i] = bild(flamme(i), 96, { rand: false });
     { const w = new THREE.Group(); w.add(schild(0.3, 0.7, licht(0xffd060), licht(0xfff0a8), licht(0xf4f6ff))); w.rotation.x = -0.6; a.wurfschild = bild(w, 64); }
-    saat = 5; for (let i = 0; i < 8; i++) a['boden' + i] = kachel('boden', i); for (let i = 0; i < 4; i++) a['gras' + i] = kachel('gras', i);
+    saat = 5; for (let i = 0; i < 8; i++) a['boden' + i] = kachel('boden', i); for (let i = 0; i < 4; i++) { a['gras' + i] = kachel('gras', i); a['fels' + i] = kachel('fels', i); } for (let i = 0; i < 8; i++) a['gruft' + i] = kachel('gruft', i);
   }
   return a; };
 window.bereit = true;

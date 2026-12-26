@@ -3,7 +3,15 @@
   'use strict';
   const { zelle, HOHES } = G.Level;
   const winkel = (a, b) => { let d = a - b; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
-  let feld = null;   // zuletzt berechnete Wegkarte
+  const felder = {};   // zuletzt berechnete Wegkarten, je eine für schmale und breite Körper
+  // Abstand jeder Kachel zum Ziel. Breite Körper brauchen zwei freie Kacheln nebeneinander, sonst bleiben sie in Lücken hängen
+  function wegkarte(S, L, zi, zj, breit) {
+    const k = [L.saat, L.nacht, zi, zj, S.zu, S.truemmer.length].join(), da = felder[breit]; if (da && da.k === k) return da.w;
+    const frei = (i, j) => !zelle(S, L, i, j), platz = (i, j) => frei(i, j) && (!breit || [[0, 0], [-1, 0], [0, -1], [-1, -1]].some(([a, b]) => frei(i + a, j + b) && frei(i + a + 1, j + b) && frei(i + a, j + b + 1) && frei(i + a + 1, j + b + 1)));
+    const w = new Int16Array(L.breit * L.hoch).fill(-1), q = [zj * L.breit + zi]; w[q[0]] = 0;
+    for (let n = 0; n < q.length; n++) { const p = q[n], i = p % L.breit, j = (p / L.breit) | 0; for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const t = (j + dj) * L.breit + i + di; if (i + di < 0 || i + di >= L.breit || j + dj < 0 || j + dj >= L.hoch || w[t] >= 0 || !platz(i + di, j + dj)) continue; w[t] = w[p] + 1; q.push(t); } }
+    felder[breit] = { k, w }; return w;
+  }
   const R = G.Raum = {
     winkel, abstand: (a, b) => Math.hypot(a.x - b.x, a.y - b.y),
     // Verschiebt einen Kreis und schiebt ihn aus allem Festen heraus. Gibt die berührte Zelle zurück oder -1.
@@ -26,10 +34,9 @@
     // Richtung zum Ziel: geradeaus, sonst um Hindernisse herum
     richtung(S, L, a, ziel, r) {
       if (R.bahn(S, L, a, ziel, r)) return Math.atan2(ziel.y - a.y, ziel.x - a.x);
-      const zi = Math.floor(ziel.x), zj = Math.floor(ziel.y), k = [L.saat, zi, zj, S.zu, S.truemmer.length].join();
-      if (!feld || feld.k !== k) { const w = new Int16Array(L.breit * L.hoch).fill(-1), q = [zj * L.breit + zi]; w[q[0]] = 0; for (let n = 0; n < q.length; n++) { const p = q[n], i = p % L.breit, j = (p / L.breit) | 0; for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const t = (j + dj) * L.breit + i + di; if (i + di < 0 || i + di >= L.breit || j + dj < 0 || j + dj >= L.hoch || w[t] >= 0 || zelle(S, L, i + di, j + dj)) continue; w[t] = w[p] + 1; q.push(t); } } feld = { k, w }; }
+      const w = wegkarte(S, L, Math.floor(ziel.x), Math.floor(ziel.y), r > 0.5);
       const i = Math.floor(a.x), j = Math.floor(a.y); let best = null, m = 1e9;
-      for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) { const n = i + di, t = j + dj; if (n < 0 || t < 0 || n >= L.breit || t >= L.hoch) continue; const v = feld.w[t * L.breit + n]; if (v < 0) continue; if (di && dj && (zelle(S, L, n, j) || zelle(S, L, i, t))) continue; const e = v + (di && dj ? 0.4 : 0); if (e < m) { m = e; best = [n + 0.5, t + 0.5]; } }
+      for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) { const n = i + di, t = j + dj; if (n < 0 || t < 0 || n >= L.breit || t >= L.hoch) continue; const v = w[t * L.breit + n]; if (v < 0) continue; if (di && dj && (zelle(S, L, n, j) || zelle(S, L, i, t))) continue; const e = v + (di && dj ? 0.4 : 0); if (e < m) { m = e; best = [n + 0.5, t + 0.5]; } }
       return best ? Math.atan2(best[1] - a.y, best[0] - a.x) : Math.atan2(ziel.y - a.y, ziel.x - a.x);
     }
   };

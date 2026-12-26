@@ -9,9 +9,14 @@
     treffer: e => { funken(e.x, e.y, e.stark ? 7 : 4, ['f4f6ff', 'ffd060'], 3); G.Ton.spiele('treffer'); },
     gedeckt: e => { funken(e.x - Math.cos(e.w) * 0.4, e.y - Math.sin(e.w) * 0.4, 4, ['c5d0ea', 'fff0a8'], 4); G.Ton.spiele('gedeckt'); },
     tod: e => { w.leichen.push({ art: e.art, x: e.x, y: e.y, t: 0 }); funken(e.x, e.y, e.art === 'waechter' ? 40 : 9, e.art === 'waechter' ? ['7580b0', '6bf0c8', '585d92'] : ['f0e4c8', 'c99a68'], e.art === 'waechter' ? 6 : 3); G.Ton.spiele(e.art === 'waechter' ? 'saeule' : 'tod'); if (e.art === 'waechter') w.stoss = 1; if (w.flecken.length > 40) w.flecken.shift(); if (e.art !== 'waechter') w.flecken.push({ x: e.x, y: e.y, n: 'gebein' }); },
-    schwert: e => G.Ton.spiele(e.stark ? 'vergeltung' : 'schwert'), sprint: e => { funken(e.x, e.y, 7, ['585d92', '7580b0'], 2, 0.1); G.Ton.spiele('sprint'); },
+    ausholen: e => G.Ton.spiele(e.stark ? 'vergeltung' : e.waffe === 'hammer' ? 'heben' : 'schwert'),
+    schlag: e => { if (e.waffe !== 'hammer') return; w.stoss = Math.max(w.stoss, e.n ? 0.5 : 0.25); if (e.n) w.halt = 0.05; ring(e.x, e.y, e.r, 'c5d0ea', 0.28); funken(e.x, e.y, e.n ? 14 : 8, ['7580b0', '585d92', 'c5d0ea'], 5, 0.1); G.Ton.spiele('hammer'); },
+    beben: e => { w.strahlen.push({ x: e.x, y: e.y, w: e.w, l: e.l, breit: 1.5, t: 0, riss: true }); for (let k = 0.5; k < e.l; k += 0.7) funken(e.x + Math.cos(e.w) * k, e.y + Math.sin(e.w) * k, 3, ['7580b0', '585d92'], 1.6, 0.1); },
+    nachhall: e => { ring(e.x, e.y, e.r, 'ffd060', 0.4); G.Ton.spiele('boden'); }, parade: e => { funken(e.x, e.y, 7, ['f4f6ff', 'fff0a8'], 4); G.Ton.spiele('gedeckt'); },
+    atem: e => { ring(e.x, e.y, 3, 'ffd060', 0.7); funken(e.x, e.y, 30, ['ffd060', 'fff0a8', 'f4f6ff'], 5, 0.5, 3); w.blitz = { x: e.x, y: e.y, f: 'ffd060', t: 0.6 }; G.Ton.spiele('sieg'); },
+    sprint: e => { funken(e.x, e.y, 7, ['585d92', '7580b0'], 2, 0.1); G.Ton.spiele('sprint'); },
     knapp: e => { ring(e.x, e.y, 1.6, '6bf0c8', 0.4); G.Ton.spiele('knapp'); }, verletzt: e => { funken(e.x, e.y, 10, ['c23a46', 'e85a50'], 3.5); w.stoss = Math.max(w.stoss, 0.55); w.schleierT = 0.22; G.Ton.spiele('verletzt'); },
-    hieb: e => { w.hiebe.push({ x: e.x, y: e.y, w: e.w, r: e.r || (e.schwer ? 1.75 : 1.4), t: 0 }); G.Ton.spiele(e.schwer ? 'schwer' : 'hieb'); if (e.r) w.stoss = Math.max(w.stoss, 0.35); },
+    hieb: e => { w.hiebe.push({ x: e.x, y: e.y, w: e.w, r: e.r || (e.schwer ? 1.75 : 1.7), t: 0 }); G.Ton.spiele(e.schwer ? 'schwer' : 'hieb'); if (e.r) w.stoss = Math.max(w.stoss, 0.35); },
     schuss: e => G.Ton.spiele('schuss'), splittert: e => { funken(e.x, e.y, 3, ['c99a68', '7a4a38'], 2, 0.5, 1); },
     sturm: () => G.Ton.spiele('sturm'), grollen: () => G.Ton.spiele('grollen'), prall: e => { w.stoss = 0.6; funken(e.x, e.y, 12, ['585d92', '7580b0'], 4); G.Ton.spiele('einschlag'); },
     saeule: e => { w.stoss = 1; funken(e.x, e.y, 34, ['7580b0', '585d92', '444477'], 6, 1.2, 3); ring(e.x, e.y, 2.2, 'c5d0ea', 0.4); G.Ton.spiele('saeule'); },
@@ -22,9 +27,11 @@
     geschafft: () => G.Ton.spiele('geschafft'), karten: () => G.Ton.spiele('karten'), boss: () => { G.Ton.spiele('boss'); w.stoss = 0.7; }, ritter: () => G.Ton.spiele('boss'), ende: e => { w.ende = 0; G.Ton.spiele(e.sieg ? 'sieg' : 'tot'); }
   };
   G.Wirkung = {
+    // Kurzes Innehalten nach einem Hammerschlag, nur in der Anzeige. Gibt zurück, ob das Bild noch steht
+    haelt(dt) { if (!(w.halt > 0)) return false; w.halt -= dt; return true; },
     zuruecksetzen() { w = neu(); }, aus: l => { for (const e of l) if (TUN[e.a]) TUN[e.a](e); },
     weiter(S, dt) {
-      w.dt = dt; w.stoss = Math.max(0, w.stoss - dt * 3); if (w.ende != null) w.ende += dt; w.schleierT = Math.max(0, (w.schleierT || 0) - dt); w.schleier = w.schleierT > 0 ? [0.76, 0.23, 0.27, w.schleierT] : null;
+      w.dt = dt; if (w.blitz && (w.blitz.t -= dt) <= 0) w.blitz = null; w.stoss = Math.max(0, w.stoss - dt * 3); if (w.ende != null) w.ende += dt; w.schleierT = Math.max(0, (w.schleierT || 0) - dt); w.schleier = w.schleierT > 0 ? [0.76, 0.23, 0.27, w.schleierT] : null;
       for (const [n, d] of [['ringe', 0], ['leichen', 1.6], ['spuren', 0.25], ['hiebe', 0.2], ['strahlen', 0.3], ['funken', 0]]) { for (const q of w[n]) q.t += dt; w[n] = w[n].filter(q => q.t < (d || q.dauer)); }
       for (const q of w.funken) { q.x += q.vx * dt; q.y += q.vy * dt; q.z = Math.max(0, q.z + q.vz * dt); q.vz -= 11 * dt; }
       if (S.held.sprint > 0) { w.spurT -= dt; if (w.spurT <= 0) { w.spurT = 0.035; w.spuren.push({ x: S.held.x, y: S.held.y, n: G.Leinwand.heldBild(S, null), t: 0 }); } } return w;

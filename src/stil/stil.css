@@ -5,7 +5,7 @@
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 html, body { position: fixed; inset: 0; overflow: hidden; background: var(--nacht); color: var(--text); font: 19px/1.15 Jersey, sans-serif; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; -webkit-text-size-adjust: 100%; }
 [hidden] { display: none !important; }
-button { font: inherit; color: inherit; background: none; border: 0; border-radius: 0; touch-action: manipulation; }
+button, a { font: inherit; color: inherit; background: none; border: 0; border-radius: 0; touch-action: manipulation; }
 #bild { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
 #flaeche { position: absolute; inset: 0; touch-action: none; }
 
@@ -21,6 +21,7 @@ button { font: inherit; color: inherit; background: none; border: 0; border-radi
 .platz { position: relative; width: 42px; height: 42px; background: var(--nacht); border: 2px solid var(--leise); display: grid; place-items: center; }
 .platz.leer { border-color: var(--stein); opacity: .6; }
 .platz.evo { border-color: var(--gold); }
+.platz.waffe { border-color: var(--text); margin-right: 6px; }
 .platz b { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(13, 11, 30, .62); }
 .platz u { position: absolute; bottom: -7px; left: 0; right: 0; justify-content: center; }
 .zeichen { display: block; width: 36px; height: 36px; background: center / contain no-repeat; image-rendering: pixelated; flex: none; }
@@ -35,7 +36,7 @@ u s.an { background: var(--gold); }
 #ansage { position: absolute; left: 50%; top: 74px; transform: translateX(-50%); padding: 7px 16px 8px; background: rgba(13, 11, 30, .8); font-size: 23px; white-space: nowrap; opacity: 0; transition: opacity .2s; }
 #ansage.da { opacity: 1; }
 
-#fenster { position: absolute; inset: 0; padding: 10px var(--r) var(--u) var(--l); display: grid; place-items: center; background: rgba(13, 11, 30, .72); text-align: center; }
+#fenster { position: absolute; inset: 0; grid-template-rows: minmax(0, 1fr); padding: 10px var(--r) var(--u) var(--l); display: grid; place-items: center; background: rgba(13, 11, 30, .72); text-align: center; }
 #fenster.titel { background: linear-gradient(rgba(13, 11, 30, .35), rgba(13, 11, 30, .8)); }
 #fenster > .titel { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 h1 { font: 400 84px/.8 Jacquard, serif; color: var(--text); text-shadow: 0 4px 0 #632440, 0 8px 0 var(--nacht); margin-bottom: 8px; }
@@ -47,9 +48,10 @@ small { color: var(--leise); font-size: 15px; }
 .meldung { background: var(--nacht); padding: 6px 12px; color: #f58a5c; }
 .reihe { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .knopf { min-height: 46px; min-width: 96px; padding: 4px 18px 7px; font-size: 21px; background: var(--stein); border: 2px solid var(--kante); box-shadow: 0 3px 0 var(--nacht); }
+a.knopf { display: grid; place-items: center; text-decoration: none; }
 .knopf.hell { background: #632440; border-color: #e8a83c; }
 .knopf.gross { min-width: 230px; font-size: 25px; }
-button:active { transform: translateY(2px); filter: brightness(1.25); }
+button:active, a:active { transform: translateY(2px); filter: brightness(1.25); }
 .naechte { display: flex; gap: 12px; }
 .nacht { width: 250px; padding: 8px 12px 10px; background: rgba(28, 24, 54, .94); border: 2px solid var(--kante); box-shadow: 0 3px 0 var(--nacht); display: flex; flex-direction: column; align-items: center; gap: 1px; }
 .nacht strong { font-size: 25px; }
@@ -65,16 +67,33 @@ button:active { transform: translateY(2px); filter: brightness(1.25); }
 .karte .art { color: var(--leise); font-size: 16px; }
 .karte.neu { border-color: var(--leise); }
 .karte.evo { border-color: var(--gold); }
+.karte.waffe { border-color: #f58a5c; }
+.karte.frei { border-color: var(--gruen); }
 .karte u { margin-top: auto; }
-.liste { width: min(600px, 80vw); text-align: left; overflow-y: auto; touch-action: pan-y; }
-.liste.schmal { width: min(420px, 70vw); }
+.karten.waffen .karte { width: min(330px, 44vw); min-height: 0; padding: 10px 14px; gap: 7px; }
+.kopf { display: flex; align-items: center; gap: 10px; text-align: left; }
+.kopf strong { display: block; margin-bottom: 4px; }
+.karten.waffen .figur { width: 74px; height: 78px; margin: 0; }
+.karte .mehr, .karte em { color: var(--leise); }
+.karte em { font-style: normal; font-size: 16px; margin-top: auto; }
+.besitz { display: flex; gap: 8px; align-items: center; color: var(--leise); }
+.wahl > .reihe, .wahl > .knopf { flex: none; }
+.liste { min-height: 0; width: min(600px, 80vw); text-align: left; overflow-y: auto; touch-action: pan-y; }
 .liste p { display: flex; gap: 10px; align-items: center; padding: 5px 0; }
 .liste p span { flex: 1; }
+.spalten { display: flex; gap: 28px; align-items: center; justify-content: center; min-height: 0; }
+.spalten .liste { width: min(350px, 44vw); }
+.spalten .anteil { width: 90px; }
+.fragen { display: flex; flex-direction: column; gap: 10px; text-align: left; }
+.frage > div { display: flex; margin-top: 4px; }
+.antwort { min-height: 44px; min-width: 84px; padding: 2px 10px 5px; border: 2px solid var(--kante); margin-left: -2px; background: var(--tief); color: var(--leise); }
+.antwort.an { background: #632440; border-color: #e8a83c; color: var(--text); position: relative; }
+.text { width: min(560px, 84vw); line-height: 1.25; }
 .liste em { font-style: normal; width: 46px; text-align: right; color: var(--leise); }
 .anteil { width: 150px; height: 10px; background: var(--nacht); position: relative; }
 .anteil i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--gold); }
 #fenster > .regeln { width: min(680px, 100%); height: 100%; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
-#fenster.regeln { grid-template-rows: minmax(0, 1fr); background: rgba(13, 11, 30, .92); }
+#fenster.regeln { background: rgba(13, 11, 30, .92); }
 .rolle { flex: 1; min-height: 0; width: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; text-align: left; padding-right: 8px; line-height: 1.22; }
 .rolle p { display: flex; gap: 12px; align-items: center; margin-bottom: 8px; }
 .rolle .figur { width: 58px; height: 58px; margin: 0; }

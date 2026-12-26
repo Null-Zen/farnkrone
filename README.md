@@ -10,10 +10,15 @@ Auf dem iPhone in Safari öffnen, dann Teilen und „Zum Home-Bildschirm“. Dan
 
 Prototyp. Er soll zeigen, ob Bewegung, Ausweichen, Kartenwahl und Bosskampf Spaß machen. Beute und Charakterstufen fehlen noch.
 
-- zwei Nächte mit verschiedenen Gegnern auf derselben Karte
-- vier Zauber mit je zwei Evolutionen, drei Verstärkungen
+- zwei Waffen, die sich verschieden spielen: Schwert und Kriegshammer
+- zwei Orte: das weite Gräberfeld und die enge Gruft
+- vier Zauber mit je zwei Evolutionen, neun Waffenkarten, vier Karten für den Paladin selbst
 - drei Gegnerarten, Grabritter und Wächter
 - Tutorial und Regelübersicht im Spiel
+
+## Bericht senden
+
+Nach einer Nacht lässt sich im Spiel ein Bericht öffnen: ein fertig ausgefüllter Eintrag hier auf GitHub, den man nur noch abschickt. Er ist öffentlich und enthält nur Werte aus dem Spiel. Von selbst sendet das Spiel nie etwas.
 
 ## Entwickeln
 
@@ -24,6 +29,7 @@ npm ci
 npm run bauen      # baut nach dist/
 npm test           # alle Tests
 npm run balance    # misst die Schwierigkeit
+npm run berichte   # liest gesendete Berichte von GitHub
 npm run figuren    # rendert die Bilder neu
 ```
 

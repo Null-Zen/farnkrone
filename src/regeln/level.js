@@ -4,20 +4,28 @@
   'use strict';
   const { zahl, ganz, chance, waehle } = G.Zufall;
   const HOCH = 44, FREI = 0, NIEDRIG = 1, HOHES = 2;   // was auf einer Zelle steht: nichts, etwas Niedriges (Geschosse fliegen darüber) oder Hohes
-  // Wellen je Gruppe: k = Klinge, s = Schütze, d = Schildträger
+  // Zwei Orte mit gemischten Gegnern. Sie unterscheiden sich vor allem im Bau, die Mischung schwankt nur etwas.
+  // wellen: je Platz mehrere Wellen, je Welle mehrere Möglichkeiten, eine davon würfelt die Nacht. k = Klinge, s = Schütze, d = Schildträger
+  // leer: Anteil freier Stellen, dinge: was dort sonst steht, aufsteigend bis 1. splitter: Der Wächter wirft Splitter
   const NAECHTE = {
-    schuetzen: { name: 'Erste Nacht', helfer: 's', eins: ['kss', 'kkss'], zwei: ['kksss', 'kksss', 'kdssss'], neben: ['kksss', 'kdssss'], mini: ['ss'], drei: ['kkssss', 'kdssss', 'kkdssss'] },
-    schilde: { name: 'Zweite Nacht', helfer: 'd', eins: ['kkd', 'kkdd'], zwei: ['kkkdd', 'kkddd', 'kkdddd'], neben: ['kkkdd', 'kkdddd'], mini: ['kd'], drei: ['kkkddd', 'kkdddd', 'kkkdddds'] }
+    feld: { name: 'Das Gräberfeld', text: 'Weite Plätze, wenig Deckung.', splitter: true, helfer: 'ks', weg: 4, leer: 0.5, dinge: [['saeule', 0.2], ['baum', 0.38], ['grab', 0.7], ['kreuz', 0.9], ['sarg', 1]],
+      plan: [['start', 9, 7], ['eins', 19, 10], ['zwei', 21, 11], ['mini', 20, 11], ['drei', 22, 11], ['vier', 21, 11], ['boss', 23, 12]],
+      wellen: { eins: [['kkkk', 'kkks'], ['kkkss', 'kkkks']], zwei: [['kkkss', 'kkkks'], ['kkkkss', 'kkkssd'], ['kkkkssd', 'kkkkdss']], neben: [['kkkssd', 'kkkkss'], ['kkkkssdd', 'kkkksssd']], mini: [['Rss', 'Rkks']],
+        drei: [['kkkkkss', 'kkkkssd'], ['kkkkksss', 'kkkkssdd'], ['kkkkkkssd', 'kkkkksssd']], vier: [['kkkkkssd', 'kkkksssd'], ['kkkkkksss', 'kkkkkssdd'], ['kkkkssddd', 'kkkksssdd'], ['kkkkkkssd', 'kkkkksssd']], boss: [['W']] } },
+    gruft: { name: 'Die Gruft', text: 'Enge Hallen, viele Säulen.', splitter: false, helfer: 'ds', weg: 3, leer: 0.35, dinge: [['saeule', 0.62], ['sarg', 1]],
+      plan: [['start', 9, 7], ['eins', 17, 8], ['zwei', 18, 9], ['mini', 19, 10], ['drei', 18, 8], ['vier', 18, 9], ['boss', 22, 12]],
+      wellen: { eins: [['kkkk', 'kkkd'], ['kkkks', 'kkkds']], zwei: [['kkkkd', 'kkkks'], ['kkkkds', 'kkkkss'], ['kkkkdds', 'kkkkdss']], neben: [['kkkkds', 'kkkkkd'], ['kkkkkdds', 'kkkkddss']], mini: [['Rds', 'Rkks']],
+        drei: [['kkkkkds', 'kkkkkss'], ['kkkkdds', 'kkkkdss'], ['kkkkkddss', 'kkkkkdsss']], vier: [['kkkkkds', 'kkkkkdd'], ['kkkkkddss', 'kkkkkkdss'], ['kkkkddss', 'kkkkkdss'], ['kkkkkkddss', 'kkkkkddss']], boss: [['W']] } }
   };
   const speicher = new Map();
 
-  function bauen(saat) {
-    const o = { zufall: saat | 0 }, plan = [['start', 9, 7], ['eins', 18, 9], ['zwei', 20, 10], ['mini', 20, 11], ['drei', 20, 10], ['boss', 23, 12]];
+  function bauen(saat, nacht) {
+    const N = NAECHTE[nacht], o = { zufall: (saat ^ (nacht === 'feld' ? 0 : 0x2f6b)) | 0 }, plan = N.plan, wh = N.weg;
     const raeume = [], wege = []; let x = 3, m = 22;
     plan.forEach(([art, b, h], i) => {
       if (i) { m = Math.max(20, Math.min(24, m + ganz(o, -2, 2))); }
       const r = { art, x, y: m - (h >> 1), b, h }; raeume.push(r);
-      if (i) { const a = raeume[i - 1], von = Math.max(a.y, r.y) + 1, bis = Math.min(a.y + a.h, r.y + r.h) - 5, y = ganz(o, von, Math.max(von, bis)); wege.push({ x: a.x + a.b, y, b: r.x - a.x - a.b, h: 4, von: a.art, nach: art }); }
+      if (i) { const a = raeume[i - 1], von = Math.max(a.y, r.y) + 1, bis = Math.min(a.y + a.h, r.y + r.h) - wh - 1, y = ganz(o, von, Math.max(von, bis)); wege.push({ x: a.x + a.b, y, b: r.x - a.x - a.b, h: wh, von: a.art, nach: art }); }
       x += b + ganz(o, 4, 6);
     });
     // Seitenweg: vom zweiten Platz nach oben oder unten zu einem kleinen Platz mit Truhe
@@ -32,7 +40,7 @@
       else if (r.art !== 'start') {
         // Raster aus möglichen Plätzen mit Abstand, damit nie etwas zugestellt wird
         const reihen = r.h > 9 ? [2, 5, 8].filter(j => j < r.h - 1) : [2, 6], spalten = []; for (let i = 3; i < r.b - 3; i += 4) spalten.push(i);
-        for (const i of spalten) for (const j of reihen) { if (chance(o, 0.45)) continue; const a = zahl(o); if (r.art === 'neben' && i > 4 && i < 10 && j > 2 && j < 7) continue; if (a < 0.4) stellen('saeule', r.x + i, r.y + j, HOHES); else if (a < 0.62) stellen('sarg', r.x + i, r.y + j, NIEDRIG); else stellen(a < 0.82 ? 'grab' : 'kreuz', r.x + i, r.y + j, NIEDRIG); }
+        for (const i of spalten) for (const j of reihen) { if (chance(o, N.leer)) continue; const a = zahl(o); if (r.art === 'neben' && i > 4 && i < 10 && j > 2 && j < 7) continue; const d = N.dinge.find(q => a < q[1])[0]; stellen(d, r.x + i, r.y + j, d === 'saeule' || d === 'baum' ? HOHES : NIEDRIG); }
       }
       for (const i of [0, r.b - 1]) { stellen('schale', r.x + i, r.y, NIEDRIG); lichter.push({ x: r.x + i + 0.5, y: r.y + 0.5, r: 5.5 }); }
       if (r.art !== 'start') for (let k = ganz(o, 2, 4); k > 0; k--) { const i = r.x + ganz(o, 1, r.b - 2), j = r.y + (chance(o, 0.5) ? 0 : r.h - 1); if (fest[j * breit + i] === FREI && !urnen.some(u => Math.abs(u.x - i - 0.5) < 1 && Math.abs(u.y - j - 0.5) < 1)) urnen.push({ x: i + 0.5, y: j + 0.5 }); }
@@ -42,11 +50,12 @@
     for (const w of wege) for (const q of w.nach === 'neben' ? [] : [w.x - 1, w.x + w.b]) for (let j = w.y; j < w.y + w.h; j++) if (fest[j * breit + q] === NIEDRIG && !objekte.some(p => p.art === 'schale' && p.x === q && p.y === j)) { const k = objekte.findIndex(p => !p.flach && p.y === j && (p.x === q || p.art === 'sarg' && p.x === q - 1)); if (k >= 0) { fest[j * breit + objekte[k].x] = FREI; if (objekte[k].art === 'sarg') fest[j * breit + objekte[k].x + 1] = FREI; objekte.splice(k, 1); } }
     // Tore schließen den Platz des Ritters und des Wächters, solange dort gekämpft wird
     for (const art of ['mini', 'boss']) tore[art] = wege.filter(w => w.von === art || w.nach === art).flatMap(w => { const q = w.nach === art ? w.x + w.b - 1 : w.x; return Array.from({ length: w.h }, (_, j) => (w.y + j) * breit + q); });
-    const s = raeume[0]; return { saat, breit, hoch: HOCH, boden, fest, raeume, wege, objekte, lichter, urnen, tore, start: { x: s.x + 3.5, y: s.y + s.h / 2 } };
+    const s = raeume[0]; return { saat, nacht, breit, hoch: HOCH, boden, fest, raeume, wege, objekte, lichter, urnen, tore, start: { x: s.x + 3.5, y: s.y + s.h / 2 } };
   }
   G.Level = {
     NAECHTE, FREI, NIEDRIG, HOHES,
-    holen(saat) { let l = speicher.get(saat); if (!l) { l = bauen(saat); if (speicher.size > 8) speicher.clear(); speicher.set(saat, l); } return l; },
+    holen(saat, nacht) { const k = nacht + saat; let l = speicher.get(k); if (!l) { l = bauen(saat, nacht); if (speicher.size > 8) speicher.clear(); speicher.set(k, l); } return l; },
+    von: S => G.Level.holen(S.saat, S.nacht),
     raum: (L, art) => L.raeume.find(r => r.art === art),
     // Was steht auf Zelle (i, j)? Berücksichtigt zerbrochene Säulen und geschlossene Tore.
     zelle(S, L, i, j) { if (i < 0 || j < 0 || i >= L.breit || j >= L.hoch) return HOHES; const k = j * L.breit + i, f = L.fest[k]; if (S.zu && L.tore[S.zu].includes(k)) return HOHES; return f && S.truemmer.includes(k) ? FREI : f; }
