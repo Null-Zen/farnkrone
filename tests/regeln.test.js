@@ -44,6 +44,13 @@ test('Schutzaura fängt alle Geschosse, Spiegelaura wirft zurück', () => {
 test('Schildwurf bevorzugt Schützen und springt weiter', () => {
   const { S } = arena(), h = S.held, k = gegner(S, 'klinge', h.x + 3, h.y + 0.5), s = gegner(S, 'schuetze', h.x + 5, h.y); S.zauber.push({ id: 'schildwurf', rang: 1, evo: null, cd: 0 }); laufen(S, 26); assert.equal(s.leben <= 0 || s.voll - s.leben > 30, true); laufen(S, 20); assert.ok(k.leben < k.voll);
 });
+test('Keine versteckten Zuschläge: Evolutionen ändern nur, was ihr Text nennt', () => {
+  const w = (id, rang, evo) => Zauber.werte({ id, rang, evo }); for (let r = 1; r <= 3; r++) {
+    for (const id of ['lanze', 'boden', 'aura']) for (const evo of ['a', 'b']) assert.equal(w(id, r, evo).schaden, w(id, r, null).schaden, `${id} ${evo}`);
+    assert.equal(w('schildwurf', r, 'a').schaden, w('schildwurf', r, null).schaden); assert.equal(w('schildwurf', r, 'a').spruenge, w('schildwurf', r, null).spruenge + 4); assert.equal(w('schildwurf', r, 'b').spruenge, 0);
+  }
+  assert.equal(Zauber.karte('rang:schildwurf', { evo: 'b' }).text, 'Mehr Schaden.'); assert.match(Zauber.karte('rang:schildwurf', { evo: null }).text, /Sprung/); assert.match(Zauber.ZAUBER.lanze.text, /Schildträger doppelt/);
+});
 test('Geweihter Boden: Weihefeld verlangsamt, Heilquell heilt', () => {
   const { S } = arena(), h = S.held; gegner(S, 'schild', h.x + 2, h.y); S.zauber.push({ id: 'boden', rang: 1, evo: 'b', cd: 0 }); h.leben = 50; h.schon = 9; laufen(S, 60); assert.ok(h.leben > 52);
   const b = arena(), e = gegner(b.S, 'klinge', b.S.held.x + 2, b.S.held.y); b.S.zauber.push({ id: 'boden', rang: 1, evo: 'a', cd: 0 }); laufen(b.S, 2); assert.equal(e.traege, 0.5);
