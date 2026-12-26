@@ -4,6 +4,7 @@
 //         ... --voll                            dazu Plätze, Karten und Treffer jeder Nacht
 const fs = require('fs'), zlib = require('zlib'), { execFileSync } = require('child_process'), G = require('./regeln-laden');
 const PROJEKT = 'Null-Zen/grabwacht', U = G.Protokoll.URTEILE;
+const UEBERGEHEN = [1];   // Einträge, die der Nutzer nicht mehr gewertet haben will. 1: Nächte aus v0.1.3 und v0.1.4
 
 // Alle Nächte aus einem Text. Doppelt gesendete zählen einmal, die spätere gilt. Unlesbares wird übergangen
 function auspacken(text) {
@@ -40,7 +41,7 @@ function bericht(l, voll) {
   aus.push('Gewählt von angeboten (Bedenkzeit): ' + Object.entries(karten).sort((a, b) => b[1].ja / b[1].an - a[1].ja / a[1].an || b[1].an - a[1].an).map(([k, z]) => `${k} ${z.ja}/${z.an}${z.ja ? ` (${(z.zeit / z.ja).toFixed(1)} s)` : ''}`).join(', ')); return aus.join('\n');
 }
 // Nur Einträge des Besitzers: In einem öffentlichen Projekt kann jeder etwas schreiben
-const vonGithub = () => JSON.parse(execFileSync('gh', ['api', `repos/${PROJEKT}/issues?state=open&per_page=100&creator=${PROJEKT.split('/')[0]}`], { encoding: 'utf8', maxBuffer: 5e7 })).map(i => ({ nr: i.number, text: i.body || '' }));
+const vonGithub = () => JSON.parse(execFileSync('gh', ['api', `repos/${PROJEKT}/issues?state=open&per_page=100&creator=${PROJEKT.split('/')[0]}`], { encoding: 'utf8', maxBuffer: 5e7 })).filter(i => !UEBERGEHEN.includes(i.number)).map(i => ({ nr: i.number, text: i.body || '' }));
 
 module.exports = { auspacken, bericht, anmerkungen };
 if (require.main === module) {
