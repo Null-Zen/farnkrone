@@ -15,7 +15,7 @@
     nachhall: e => { ring(e.x, e.y, e.r, 'ffd060', 0.4); G.Ton.spiele('boden'); }, parade: e => { funken(e.x, e.y, 7, ['f4f6ff', 'fff0a8'], 4); G.Ton.spiele('gedeckt'); },
     atem: e => { ring(e.x, e.y, 3, 'ffd060', 0.7); funken(e.x, e.y, 30, ['ffd060', 'fff0a8', 'f4f6ff'], 5, 0.5, 3); w.blitz = { x: e.x, y: e.y, f: 'ffd060', t: 0.6 }; G.Ton.spiele('sieg'); },
     sprint: e => { funken(e.x, e.y, 7, ['585d92', '7580b0'], 2, 0.1); G.Ton.spiele('sprint'); },
-    knapp: e => { ring(e.x, e.y, 1.6, '6bf0c8', 0.4); G.Ton.spiele('knapp'); }, verletzt: e => { funken(e.x, e.y, 10, ['c23a46', 'e85a50'], 3.5); w.stoss = Math.max(w.stoss, 0.55); w.schleierT = 0.22; G.Ton.spiele('verletzt'); },
+    verletzt: e => { funken(e.x, e.y, 10, ['c23a46', 'e85a50'], 3.5); w.stoss = Math.max(w.stoss, 0.55); w.schleierT = 0.22; G.Ton.spiele('verletzt'); },
     hieb: e => { w.hiebe.push({ x: e.x, y: e.y, w: e.w, r: e.r || (e.schwer ? 1.75 : 1.7), t: 0 }); G.Ton.spiele(e.schwer ? 'schwer' : 'hieb'); if (e.r) w.stoss = Math.max(w.stoss, 0.35); },
     schuss: e => G.Ton.spiele('schuss'), splittert: e => { funken(e.x, e.y, 3, ['c99a68', '7a4a38'], 2, 0.5, 1); },
     sturm: () => G.Ton.spiele('sturm'), grollen: () => G.Ton.spiele('grollen'), prall: e => { w.stoss = 0.6; funken(e.x, e.y, 12, ['585d92', '7580b0'], 4); G.Ton.spiele('einschlag'); },

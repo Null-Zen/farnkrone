@@ -10,6 +10,8 @@
   const alle = () => { const l = lesen(FERTIG, []); return Array.isArray(l) ? l.filter(x => x && x.n && x.n.id && G.Level.NAECHTE[x.n.ort] && G.Waffen.WAFFEN[x.n.waffe]) : []; };
   const merken = n => schreiben(FERTIG, alle().concat({ n, weg: false }).slice(-HOECHSTENS));
   const abhaken = ids => schreiben(FERTIG, alle().map(x => ids.includes(x.n.id) ? { n: x.n, weg: true } : x));
+  // Löscht, was noch nicht gesendet ist, oder alles
+  const loeschen = ganz => schreiben(FERTIG, ganz ? null : alle().filter(x => x.weg));
   // Ein Urteil gehört zur letzten Nacht. Wer es nach dem Senden ändert, kann noch einmal senden
   const urteilen = (id, frage, antwort) => schreiben(FERTIG, alle().map(x => x.n.id === id ? { n: Object.assign({}, x.n, { urteil: Object.assign({}, x.n.urteil, { [frage]: antwort }) }), weg: false } : x));
 
@@ -32,5 +34,5 @@
     try { await navigator.clipboard.writeText(t); return true; } catch (e) { /* dann auf die alte Art */ }
     const f = document.createElement('textarea'); f.value = t; f.style.cssText = 'position:fixed;top:0;opacity:0;user-select:text'; document.body.append(f); f.select(); f.setSelectionRange(0, t.length); let ging = false; try { ging = document.execCommand('copy'); } catch (e) { /* geht nicht */ } f.remove(); return ging;
   }
-  G.Auswertung = { alle, merken, abhaken, urteilen, paket, kopieren, laufend: () => lesen(LAUFEND, null), sichern: p => schreiben(LAUFEND, p) };
+  G.Auswertung = { alle, merken, abhaken, loeschen, urteilen, paket, kopieren, laufend: () => lesen(LAUFEND, null), sichern: p => schreiben(LAUFEND, p) };
 })(globalThis.Grabwacht = globalThis.Grabwacht || {});

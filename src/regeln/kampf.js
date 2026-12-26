@@ -11,8 +11,8 @@
   function neu(saat, nacht, waffe, wuerfel = saat) {
     const L = Lv.holen(saat, nacht), n = Lv.NAECHTE[nacht];
     const S = { saat, zufall: wuerfel ^ 0x5bd1e995, nacht, waffe, zeit: 0, phase: 'lauf', wahl: null, anlass: null, neuerZauber: null, warten: 0, nr: 1, zu: null, truemmer: [], ergebnis: null,
-      held: { x: L.start.x, y: L.start.y, w: 0, leben: HELD.leben, voll: HELD.leben, cd: 0, hieb: 0, hiebw: 0, hiebd: 0, ziel: 0, traf: 1, schlaege: 0, sprint: 0, sprintw: 0, sprintcd: 0, sicher: 0, knapp: 0, schon: 0, geht: false, sprintTakt: HELD.sprintTakt, vergeltung: 0, anlauf: 0, atem: 0, parade: 0, durch: [] },
-      zauber: [], gaben: {}, gegner: [], schuesse: [], marken: [], steine: [], felder: [], schilde: [], kugeln: [], urnen: L.urnen.map(u => ({ x: u.x, y: u.y })), truhe: null, gruppen: [], bilanz: { besiegt: 0, knapp: 0, treffer: 0, schaden: {} } };
+      held: { x: L.start.x, y: L.start.y, w: 0, leben: HELD.leben, voll: HELD.leben, cd: 0, hieb: 0, hiebw: 0, hiebd: 0, ziel: 0, traf: 1, schlaege: 0, sprint: 0, sprintw: 0, sprintcd: 0, sicher: 0, schon: 0, geht: false, sprintTakt: HELD.sprintTakt, vergeltung: 0, anlauf: 0, atem: 0, parade: 0, durch: [] },
+      zauber: [], gaben: {}, gegner: [], schuesse: [], marken: [], steine: [], felder: [], schilde: [], kugeln: [], urnen: L.urnen.map(u => ({ x: u.x, y: u.y })), truhe: null, gruppen: [], bilanz: { besiegt: 0, treffer: 0, schaden: {} } };
     S.gruppen = ['eins', 'zwei', 'neben', 'mini', 'drei', 'vier', 'boss'].map(raum => ({ raum, stand: 'wartet', welle: 0, wellen: n.wellen[raum].map(l => waehle(S, l)) })); return S;
   }
 
@@ -55,7 +55,7 @@
   // art: nah | schuss. was: Name des Angriffs für die Auswertung. Gibt zurück, ob der Angriff verbraucht ist.
   function heldTreffen(S, L, schaden, art, quelle, was) {
     const h = S.held; if (S.phase !== 'lauf') return false;
-    if (h.sicher > 0) { if (!h.knapp) { h.knapp = 1; h.sprintcd = Math.max(0, h.sprintcd - 1.5); S.bilanz.knapp++; melden(S, { a: 'knapp', x: h.x, y: h.y }); } return false; }
+    if (h.sicher > 0) return false;
     if (h.schon > 0) return art === 'schuss';
     const z = S.zauber.find(q => q.id === 'aura'), w = z && Zb.werte(z);
     if (z && z.cd <= 0) {
@@ -96,7 +96,7 @@
     h.cd = Math.max(0, h.cd - DT * (h.geht && hat(S, 'tanz') ? W.tanz : 1)); for (const k of ['sprintcd', 'sicher', 'schon', 'hieb', 'parade']) h[k] = Math.max(0, h[k] - DT);
     if (l > 0.01) h.w = Math.atan2(ein.y, ein.x);
     if (ein.sprint && h.sprintcd <= 0 && h.sprint <= 0) {
-      h.sprint = HELD.sprintDauer; h.sicher = HELD.sicher; h.sprintw = h.w; h.sprintcd = h.sprintTakt; h.knapp = 0; h.durch = []; if (hat(S, 'anlauf')) h.anlauf = 1;
+      h.sprint = HELD.sprintDauer; h.sicher = HELD.sicher; h.sprintw = h.w; h.sprintcd = h.sprintTakt; h.durch = []; if (hat(S, 'anlauf')) h.anlauf = 1;
       if (holt) h.cd = 0; h.hieb = 0; h.traf = 1; melden(S, { a: 'sprint', x: h.x, y: h.y, w: h.w, brach: holt });   // ein abgebrochener Schlag kostet nichts
     }
     h.geht = false;

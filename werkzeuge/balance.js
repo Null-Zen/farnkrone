@@ -23,7 +23,7 @@ function lauf(a) {
     const g = S.gruppen.find(q => q.stand === 'laeuft'), r = g ? g.raum : null; if (r !== raum) { if (raum) o.raum[raum] = [(S.zeit - seit) / 60, leben - S.held.leben]; raum = r; seit = S.zeit; leben = S.held.leben; }
   } });
   const g = S.gruppen.find(q => q.stand === 'laeuft'); if (raum && !o.raum[raum]) o.raum[raum] = [(S.zeit - seit) / 60, leben - S.held.leben];
-  return Object.assign(o, { sieg: !!(S.ergebnis && S.ergebnis.sieg), zeit: S.zeit / 60, rest: Math.round(S.held.leben / S.held.voll * 100), boss: Math.round((S.gegner.find(e => e.art === 'waechter') || { leben: 0, voll: 1 }).leben / 23), treffer: S.bilanz.treffer, knapp: S.bilanz.knapp, schaden: S.bilanz.schaden, wo: S.phase !== 'ende' ? 'zeit' : g ? g.raum : '', hat: [...Object.keys(S.gaben), ...S.zauber.flatMap(z => z.evo ? [z.id, z.id + ':' + z.evo] : [z.id])] });
+  return Object.assign(o, { sieg: !!(S.ergebnis && S.ergebnis.sieg), zeit: S.zeit / 60, rest: Math.round(S.held.leben / S.held.voll * 100), boss: Math.round((S.gegner.find(e => e.art === 'waechter') || { leben: 0, voll: 1 }).leben / 23), treffer: S.bilanz.treffer, schaden: S.bilanz.schaden, wo: S.phase !== 'ende' ? 'zeit' : g ? g.raum : '', hat: [...Object.keys(S.gaben), ...S.zauber.flatMap(z => z.evo ? [z.id, z.id + ':' + z.evo] : [z.id])] });
 }
 // Verteilt die Läufe auf alle Kerne
 function viele(l) {
@@ -58,6 +58,6 @@ else if (require.main === module) (async () => {
   }
   const n = zahl('laeufe', 40), nur = w.indexOf('--verzug') >= 0 ? [zahl('verzug')] : [0, 12, 18], reihen = orte.flatMap(nacht => waffen.flatMap(waffe => nur.map(verzug => ({ nacht, waffe, verzug })))), l = await viele(reihen.flatMap(r => Array.from({ length: n }, (_, i) => Object.assign({ saat: 1000 + i, karten: w.includes('--karte') ? w[w.indexOf('--karte') + 1] : 'zufall' }, r))));
   reihen.forEach((r, i) => { const t = l.slice(i * n, i * n + n), wo = {}; for (const x of t) if (!x.sieg) wo[x.wo] = (wo[x.wo] || 0) + 1;
-    console.log(`${r.nacht} ${r.waffe} ${(r.verzug / 60).toFixed(1)} s: Siege ${Math.round(mittel(t, x => +x.sieg) * 100)} %, ${(mittel(t, x => x.zeit) / 60).toFixed(1)} min, Treffer ${mittel(t, x => x.treffer).toFixed(1)}, knapp ${mittel(t, x => x.knapp).toFixed(1)}, Dash ${mittel(t, x => x.dash).toFixed(0)}, je Schlag ${(mittel(t, x => x.traf) / mittel(t, x => x.schlaege)).toFixed(2)}, benommen ${mittel(t, x => x.benommen).toFixed(1)}, gefallen: ${kurz(wo) || '-'}`);
+    console.log(`${r.nacht} ${r.waffe} ${(r.verzug / 60).toFixed(1)} s: Siege ${Math.round(mittel(t, x => +x.sieg) * 100)} %, ${(mittel(t, x => x.zeit) / 60).toFixed(1)} min, Treffer ${mittel(t, x => x.treffer).toFixed(1)}, Dash ${mittel(t, x => x.dash).toFixed(0)}, je Schlag ${(mittel(t, x => x.traf) / mittel(t, x => x.schlaege)).toFixed(2)}, benommen ${mittel(t, x => x.benommen).toFixed(1)}, gefallen: ${kurz(wo) || '-'}`);
     if (w.includes('--voll')) { console.log('   erlitten: ' + kurz(summe(t, x => x.von)) + '\n   Schaden:  ' + kurz(summe(t, x => x.schaden))); console.log('   Plätze (s, Leben): ' + ['eins', 'zwei', 'neben', 'mini', 'drei', 'vier', 'boss'].map(q => { const z = t.filter(x => x.raum[q]); return `${q} ${mittel(z, x => x.raum[q][0]).toFixed(0)}/${mittel(z, x => x.raum[q][1]).toFixed(0)}`; }).join(', ')); } });
 })();

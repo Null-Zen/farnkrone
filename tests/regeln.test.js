@@ -19,9 +19,17 @@ test('Dash: in Laufrichtung, im Stand in Blickrichtung, drei Sekunden Pause', ()
   const { S } = arena(), x = S.held.x; laufen(S, 1, { x: 0, y: 1, sprint: false }); laufen(S, 1, { x: 0, y: 0, sprint: true }); const y = S.held.y; laufen(S, 12); assert.ok(S.held.y - y > 1.5, 'Blickrichtung unten'); assert.ok(Math.abs(S.held.x - x) < 0.01);
   const vor = S.held.x; laufen(S, 20, { x: 1, y: 0, sprint: true }); assert.ok(S.held.x - vor < 1.6, 'kein zweiter Dash'); laufen(S, 160); assert.equal(S.held.sprintcd, 0);
 });
-test('Dash: unverwundbar, knappes Ausweichen verkürzt die Pause', () => {
+test('Dash: unverwundbar, Ausweichen verkürzt die Pause nicht', () => {
   const { S } = arena(), h = S.held; S.schuesse.push({ x: h.x + 2, y: h.y, w: Math.PI, v: 10, t: 2, schaden: 10, art: 'pfeil', von: 0 }); const l = laufen(S, 14, { x: 1, y: 0, sprint: true });
-  assert.ok(l.some(e => e.a === 'knapp')); assert.equal(h.leben, 100); assert.equal(S.bilanz.knapp, 1); assert.ok(h.sprintcd < 1.6);
+  assert.ok(!l.some(e => e.a === 'verletzt')); assert.equal(h.leben, 100); assert.ok(h.sprintcd > 2.7);
+});
+test('Pfad: führt von Platz zu Platz, zweigt zum Nebenraum ab und liegt nur auf freiem Boden', () => {
+  for (const nacht of ['feld', 'gruft']) for (let saat = 0; saat < 150; saat++) {
+    const L = Level.holen(saat, nacht), p = Level.pfad(L), haupt = p.filter(q => !q.neben), neben = p.filter(q => q.neben), in_ = (q, r) => q.x >= r.x && q.x <= r.x + r.b && q.y >= r.y && q.y <= r.y + r.h;
+    for (const q of p) { const k = Math.floor(q.y) * L.breit + Math.floor(q.x); assert.equal(L.boden[k], 1, `${nacht} ${saat}: neben dem Boden`); assert.equal(L.fest[k], Level.FREI, `${nacht} ${saat}: unter einem Hindernis`); }
+    for (const r of L.raeume) assert.ok((r.art === 'neben' ? neben : haupt).some(q => in_(q, r)), `${nacht} ${saat}: ${r.art} ohne Pfad`);
+    for (const w of L.wege) assert.ok((w.nach === 'neben' ? neben : haupt).some(q => in_(q, w)), `${nacht} ${saat}: Weg nach ${w.nach} ohne Pfad`);
+  }
 });
 test('Säulen fangen Pfeile ab, Grabsteine nicht', () => {
   const { S, L, r } = arena(), h = S.held, s = L.objekte.find(o => o.art === 'saeule' && o.x === r.x + 5 && o.y === r.y + 3); h.x = s.x + 2; h.y = s.y + 0.5; S.schuesse.push({ x: s.x - 2, y: s.y + 0.5, w: 0, v: 10, t: 2, schaden: 10, art: 'pfeil', von: 0 }); laufen(S, 60); assert.equal(h.leben, 100);

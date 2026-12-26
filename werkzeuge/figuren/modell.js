@@ -155,6 +155,10 @@ function kachel(art, v) { const g = KACHEL, i = new Array(g * g); const platten 
   if (platten && v >= 5) { let x = 6 + rnd() * 14 | 0, y = 3; while (y < g - 4) { i[y * g + x] = 2; if (rnd() < 0.5) i[y * g + x + 1] = 2; x = Math.max(3, Math.min(g - 4, x + (rnd() * 3 | 0) - 1)); y++; if (v > 6 && y > 17) break; } }
   if (art === 'gras') for (let k = 0; k < v; k++) { const x = 3 + rnd() * 21 | 0, y = 8 + rnd() * 17 | 0; for (const [dx, dy, c] of [[0, 0, 15], [0, -1, 15], [0, -2, 16], [-1, 0, 14], [-2, -1, 15], [1, 0, 14], [2, -1, 15]]) i[(y + dy) * g + x + dx] = c; }
   return { b: g, h: g, ax: 0, ay: 0, i }; }
+// Ausgetretene Stelle für den Pfad, zum Rand hin lückenhaft. Darunter bleibt der Boden sichtbar
+function tritt(b, h, farbe, hell, dicht = 1.5) { const i = new Array(b * h).fill(255); for (let y = 0; y < h; y++) for (let x = 0; x < b; x++) { const d = Math.hypot((x + 0.5) / b * 2 - 1, (y + 0.5) / h * 2 - 1); if (d < 1 && rnd() < (1 - d) * dicht) i[y * b + x] = rnd() < 0.12 ? hell : farbe; } return { b, h, ax: b / 2, ay: h / 2, i }; }
+// Abgebrannte Kerze: K Wachs, S Schatten, D Docht
+const stummel = z => { const b = z[0].length, h = z.length; return { b, h, ax: b >> 1, ay: h - 1, i: z.join('').split('').map(c => ({ W: 30, K: 29, S: 28, D: 0 })[c] ?? 255) }; };
 const lauf = n => Array.from({ length: n }, (_, i) => ({ phase: i / n })), tot = [{ tot: 0.35 }, { tot: 0.8 }, { tot: 1.2 }];
 window.erzeugen = teilname => { const a = {};
   { const probe = new THREE.Group(); teil(probe, kiste(1, 1, 1), licht(0xc23a46)); const b = bild(probe, 48); bild.linear = b.i[Math.floor(b.h / 2) * b.b + (b.b >> 1)] !== 22; merker.clear(); }
@@ -168,6 +172,8 @@ window.erzeugen = teilname => { const a = {};
     for (const n of ['saeule', 'grab', 'kreuz', 'sarg', 'baum', 'urne', 'schale', 'gitter', 'gebein', 'brocken']) a[n] = bild(U[n](), 192); for (let i = 0; i < 3; i++) a['schutt' + i] = bild(U.schutt(), 64); a.truhe = bild(U.truhe(false), 96); a.truheoffen = bild(U.truhe(true), 96); for (let i = 0; i < 4; i++) a['flamme' + i] = bild(flamme(i), 96, { rand: false });
     { const w = new THREE.Group(); w.add(schild(0.3, 0.7, licht(0xffd060), licht(0xfff0a8), licht(0xf4f6ff))); w.rotation.x = -0.6; a.wurfschild = bild(w, 64); }
     saat = 5; for (let i = 0; i < 8; i++) a['boden' + i] = kachel('boden', i); for (let i = 0; i < 4; i++) { a['gras' + i] = kachel('gras', i); a['fels' + i] = kachel('fels', i); } for (let i = 0; i < 8; i++) a['gruft' + i] = kachel('gruft', i);
+    for (let i = 0; i < 4; i++) { a['pfadfeld' + i] = tritt(30, 24, 45, 46); a['pfadgruft' + i] = tritt(30, 24, 45, 46); a['spurfeld' + i] = tritt(22, 19, 45, 46, 1.9); a['spurgruft' + i] = tritt(22, 19, 45, 46, 1.9); }
+    a.stummel0 = stummel(['..D...', '.WKS..', '.WKS..', 'WWKKSS']); a.stummel1 = stummel(['.D......', 'WKS..D..', 'WKS.WKS.', 'WKKSWKSS']);
   }
   return a; };
 window.bereit = true;

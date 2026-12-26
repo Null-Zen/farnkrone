@@ -13,7 +13,10 @@
   const zahlen = (o, k) => k.every(n => Number.isFinite(o[n]));
   function laufGut(S) { return !!S && typeof S === 'object' && zahlen(S, ['saat', 'zufall', 'zeit', 'nr']) && G.Level.NAECHTE[S.nacht] && G.Waffen.WAFFEN[S.waffe] && S.held && zahlen(S.held, ['x', 'y', 'leben', 'voll', 'w', 'cd', 'hieb', 'sprintcd', 'sprintTakt']) && ['zauber', 'gegner', 'schuesse', 'marken', 'steine', 'felder', 'schilde', 'kugeln', 'urnen', 'truemmer', 'gruppen'].every(k => Array.isArray(S[k])) && S.gaben && Object.keys(S.gaben).every(g => G.Waffen.GABEN[g]) && S.zauber.every(z => G.Zauber.ZAUBER[z.id]) && S.gegner.every(e => G.KI.gegner.ARTEN[e.art]) && ['lauf', 'karten', 'tausch', 'ende'].includes(S.phase); }
   G.Stand = {
-    VERSION, neu, schreiben: s => JSON.stringify(s),
+    VERSION, neu,
+    // Zurück auf Anfang. Ton, Friedhof und Gelerntes bleiben
+    zuruecksetzen: s => Object.assign(s, { bilanz: leer(), naechte: 0, lauf: null }),
+    schreiben: s => JSON.stringify(s),
     // Gibt {stand, meldung} zurück. meldung: null | neu | defekt | zukunft | laufweg
     lesen(text, saat) {
       if (!text) return { stand: neu(saat), meldung: 'neu' };

@@ -31,6 +31,8 @@
     urteil(frage, antwort) { Aw.urteilen(A.letzte, frage, antwort); oeffnen('ende'); },
     bericht() { if (A.ansicht !== 'bericht') vorher = A.ansicht; A.kopiert = ''; packen(); }, gesendet() { const p = A.paket; if (p) setTimeout(() => { Aw.abhaken(p.linkIds); if (A.ansicht === 'bericht') packen(); }, 600); },
     kopieren() { const p = A.paket; if (p) Aw.kopieren(p.text).then(ging => { A.kopiert = ging ? 'Kopiert. Du kannst den Text jetzt überall einfügen.' : 'Kopieren geht hier nicht.'; if (ging) Aw.abhaken(p.ids); if (A.ansicht === 'bericht') oeffnen('bericht'); }); },
+    loeschen() { oeffnen('loeschen'); }, loeschenja() { Aw.loeschen(false); A.kopiert = ''; packen(); }, berichtda() { oeffnen('bericht'); },
+    leeren() { oeffnen('leeren'); }, leerenja() { P = null; G.Stand.zuruecksetzen(A.stand); Aw.loeschen(true); A.meldung = 'Alles ist zurückgesetzt.'; TATEN.titel(); A.meldung = ''; },
     ton() { const o = A.stand.optionen; o.ton = !o.ton; G.Ton.schalten(o.ton); speichern(); oeffnen(A.ansicht); }, friedhof() { A.stand.friedhof = Math.floor(Math.random() * 100000); schaukasten = null; G.Leinwand.neueSicht(); speichern(); oeffnen('titel'); },
     karte(i) { if (performance.now() - offenSeit < 350) return; if (!waehlen(S(), +i)) return; speichern(); const p = S().phase; oeffnen(p === 'lauf' ? null : p); }, erneuern() { speichern(); location.reload(); }
   };
@@ -39,7 +41,9 @@
     const tausch = s.phase === 'tausch', wahl = tausch ? s.zauber.map(z => z.id) : s.wahl, anlass = tausch ? 'tausch' : s.anlass; if (!G.Kampf.waehlen(s, i)) return false;
     if (P) { if (i < 0) P.k.pop(); else Pr.karte(P, s, anlass, wahl, i, (performance.now() - offenSeit) / 1000); } return true;   // zurück aus dem Tausch: Die Wahl gilt nicht
   }
-  document.addEventListener('click', e => { const k = e.target.closest('[data-tat]'); if (!k) return; G.Ton.wecken(); G.Ton.spiele('tippen'); const [t, ...r] = k.dataset.tat.split(':'); TATEN[t](...r); });
+  // Pause wirkt schon beim Berühren: Liegt der Lauffinger auf, meldet das iPhone für einen zweiten Finger oft kein Tippen
+  const druecken = e => { e.preventDefault(); if (A.ansicht !== 'spiel') return; G.Ton.wecken(); G.Ton.spiele('tippen'); TATEN.pause(); };
+  document.addEventListener('click', e => { const k = e.target.closest('[data-tat]'); if (!k || k.id === 'pause' && A.ansicht !== 'spiel') return; G.Ton.wecken(); G.Ton.spiele('tippen'); const [t, ...r] = k.dataset.tat.split(':'); TATEN[t](...r); });
 
   // ---------- Schleife ----------
   const merken = s => { vor.clear(); vor.set(0, [s.held.x, s.held.y]); for (const e of s.gegner) vor.set(e.nr, [e.x, e.y]); };
@@ -79,7 +83,7 @@
   async function pruefen() { if (!G.KENNUNG || !/^http/.test(location.protocol)) return; try { const f = await (await fetch('fassung.json', { cache: 'no-store' })).json(); if (f.kennung && f.kennung !== G.KENNUNG) { A.fassungNeu = true; if (A.ansicht === 'titel') oeffnen('titel'); } } catch (e) { /* offline */ } }
   async function los() {
     laden(); G.Ton.schalten(A.stand.optionen.ton); await Promise.all([G.Leinwand.laden(document.getElementById('bild'), G.BOGEN.adresse, G.BOGEN.daten), document.fonts ? Promise.all([document.fonts.load('20px Jersey'), document.fonts.load('20px Jacquard')]) : 0]);
-    G.Finger.einrichten(document.getElementById('flaeche'), G.Ton.wecken); addEventListener('resize', passt); addEventListener('orientationchange', () => setTimeout(passt, 200)); passt(); oeffnen('titel'); starten(); A.bereit = true;
+    document.getElementById('pause').addEventListener('pointerdown', druecken); G.Finger.einrichten(document.getElementById('flaeche'), G.Ton.wecken); addEventListener('resize', passt); addEventListener('orientationchange', () => setTimeout(passt, 200)); passt(); oeffnen('titel'); starten(); A.bereit = true;
     document.addEventListener('visibilitychange', () => { if (document.hidden) { verdeckt = performance.now(); TATEN.pause(); speichern(); G.Ton.ruhen(); laeuft = false; } else { offenSeit += performance.now() - verdeckt; starten(); neuMalen(); pruefen(); } }); addEventListener('pagehide', speichern);
     for (const n of ['touchmove', 'gesturestart', 'contextmenu', 'dblclick']) document.addEventListener(n, e => { if (!e.target.closest || !e.target.closest('.rolle, .liste')) e.preventDefault(); }, { passive: false });
     if ('serviceWorker' in navigator && G.KENNUNG && /^http/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {}); pruefen();

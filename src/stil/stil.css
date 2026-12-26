@@ -1,6 +1,7 @@
 @font-face { font-family: Jersey; src: url(../../fonts/jersey20-400.woff2) format('woff2'); }
 @font-face { font-family: Jacquard; src: url(../../fonts/jacquard12-400.woff2) format('woff2'); }
 :root { --nacht: #0d0b1e; --tief: #1c1836; --stein: #343160; --kante: #585d92; --text: #f0e4c8; --leise: #9ba8d0; --gold: #ffd060; --rot: #c23a46; --gruen: #6bf0c8;
+  --waffe: #f58a5c; --zauber: #8fb0ff; --selbst: #6bf0c8;
   --l: max(14px, env(safe-area-inset-left)); --r: max(14px, env(safe-area-inset-right)); --u: max(10px, env(safe-area-inset-bottom)); }
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 html, body { position: fixed; inset: 0; overflow: hidden; background: var(--nacht); color: var(--text); font: 19px/1.15 Jersey, sans-serif; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; -webkit-text-size-adjust: 100%; }
@@ -29,7 +30,8 @@ button, a { font: inherit; color: inherit; background: none; border: 0; border-r
 u { display: flex; gap: 3px; text-decoration: none; }
 u s { width: 7px; height: 7px; background: var(--stein); outline: 1px solid var(--nacht); }
 u s.an { background: var(--gold); }
-#pause { position: absolute; right: calc(var(--r) - 10px); top: 0; width: 60px; height: 58px; display: flex; gap: 6px; justify-content: center; align-items: center; pointer-events: auto; }
+/* Tippfläche bis in die Ecke, das Zeichen bleibt neben Aussparungen */
+#pause { position: absolute; right: 0; top: 0; width: calc(var(--r) + 76px); height: 76px; padding: 18px calc(var(--r) + 6px) 0 0; display: flex; gap: 6px; justify-content: flex-end; align-items: flex-start; pointer-events: auto; touch-action: none; }
 #pause i { width: 7px; height: 22px; background: var(--leise); box-shadow: 2px 2px 0 var(--nacht); }
 #boss { position: absolute; left: 50%; bottom: calc(var(--u) + 6px); transform: translateX(-50%); width: min(420px, 50vw); text-align: center; text-shadow: 2px 2px 0 var(--nacht); }
 #boss .balken { height: 14px; }
@@ -52,6 +54,8 @@ a.knopf { display: grid; place-items: center; text-decoration: none; }
 .knopf.hell { background: #632440; border-color: #e8a83c; }
 .knopf.gross { min-width: 230px; font-size: 25px; }
 button:active, a:active { transform: translateY(2px); filter: brightness(1.25); }
+#fenster > .titel .reihe { gap: 8px; }
+#fenster > .titel .reihe .knopf { min-width: 0; padding: 4px 14px 7px; font-size: 19px; }
 .naechte { display: flex; gap: 12px; }
 .nacht { width: 250px; padding: 8px 12px 10px; background: rgba(28, 24, 54, .94); border: 2px solid var(--kante); box-shadow: 0 3px 0 var(--nacht); display: flex; flex-direction: column; align-items: center; gap: 1px; }
 .nacht strong { font-size: 25px; }
@@ -65,10 +69,9 @@ button:active, a:active { transform: translateY(2px); filter: brightness(1.25); 
 .karte .zeichen { width: 60px; height: 60px; }
 .karte strong { font-size: 24px; line-height: 1; }
 .karte .art { color: var(--leise); font-size: 16px; }
-.karte.neu { border-color: var(--leise); }
-.karte.evo { border-color: var(--gold); }
-.karte.waffe { border-color: #f58a5c; }
-.karte.frei { border-color: var(--gruen); }
+.waffe { --sorte: var(--waffe); } .zauber { --sorte: var(--zauber); } .frei { --sorte: var(--selbst); }
+.karte.waffe, .karte.zauber, .karte.frei { border-color: var(--sorte); }
+.karte.waffe .art, .karte.zauber .art, .karte.frei .art { color: var(--sorte); }
 .karte u { margin-top: auto; }
 .karten.waffen .karte { width: min(330px, 44vw); min-height: 0; padding: 10px 14px; gap: 7px; }
 .kopf { display: flex; align-items: center; gap: 10px; text-align: left; }
@@ -76,7 +79,18 @@ button:active, a:active { transform: translateY(2px); filter: brightness(1.25); 
 .karten.waffen .figur { width: 74px; height: 78px; margin: 0; }
 .karte .mehr, .karte em { color: var(--leise); }
 .karte em { font-style: normal; font-size: 16px; margin-top: auto; }
-.besitz { display: flex; gap: 8px; align-items: center; color: var(--leise); }
+.besitz { display: flex; gap: 14px; align-items: center; color: var(--leise); }
+.besitz div { display: flex; gap: 8px; padding-bottom: 3px; border-bottom: 2px solid var(--sorte); }
+.sorten { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; width: min(860px, 100%); min-height: 0; overflow-y: auto; touch-action: pan-y; text-align: left; }
+.sorten section { background: rgba(28, 24, 54, .94); border-top: 3px solid var(--sorte); padding: 6px 10px 8px; }
+.sorten h3 { color: var(--sorte); margin: 0 0 4px; line-height: 1; }
+.ding { display: flex; gap: 8px; padding: 4px 0; }
+.ding > div { flex: 1; min-width: 0; }
+.ding strong { margin-right: 8px; color: var(--text); }
+.ding u { display: inline-flex; vertical-align: 2px; }
+.ding p { color: var(--leise); font-size: 16px; line-height: 1.1; }
+.ding em { font-style: normal; color: var(--gold); }
+.ding.frei { color: var(--kante); }
 .wahl > .reihe, .wahl > .knopf { flex: none; }
 .liste { min-height: 0; width: min(600px, 80vw); text-align: left; overflow-y: auto; touch-action: pan-y; }
 .liste p { display: flex; gap: 10px; align-items: center; padding: 5px 0; }
@@ -101,4 +115,4 @@ button:active, a:active { transform: translateY(2px); filter: brightness(1.25); 
 .hoch #drehen { display: flex; }
 .handy { width: 62px; height: 112px; border: 4px solid var(--leise); animation: kippen 2.4s steps(6) infinite; }
 @keyframes kippen { 0%, 25% { transform: none; } 65%, 100% { transform: rotate(-90deg); } }
-@media (max-height: 410px) { h1 { font-size: 62px; margin-bottom: 4px; } .meldung { padding: 3px 12px; } .gegner { height: 54px; } .figur { height: 54px; width: 58px; } #fenster > .titel { gap: 6px; } .knopf { min-height: 44px; } .karte { min-height: 176px; padding: 8px; } .karte .zeichen { width: 48px; height: 48px; } .wahl { gap: 8px; } }
+@media (max-height: 410px) { #fenster > .titel .reihe { gap: 6px; } #fenster > .titel .reihe .knopf { padding: 4px 9px 6px; font-size: 17px; } h1 { font-size: 62px; margin-bottom: 4px; } .meldung { padding: 3px 12px; } .gegner { height: 54px; } .figur { height: 54px; width: 58px; } #fenster > .titel { gap: 6px; } .knopf { min-height: 44px; } .karte { min-height: 176px; padding: 8px; } .karte .zeichen { width: 48px; height: 48px; } .wahl { gap: 8px; } }

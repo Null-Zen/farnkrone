@@ -50,14 +50,16 @@ Action-Rollenspiel fürs Handy im Querformat. Levelaufbau wie in klassischen Act
 - **Held:** Paladin im Nahkampf, schlägt von selbst zu, auch im Laufen.
 - **Waffen:** Man wählt vor der Nacht, die Waffe steht dann fest. Sie ändert, wie man sich bewegt, nicht nur den Schaden. Schwert: breiter, schneller Bogen, immer in Bewegung, prallt vorn an Schilden ab. Kriegshammer: holt weit aus, wirft um, geht durch Schilde. Ein Dash bricht den Schlag ohne Kosten ab. Jede Waffe muss jeden Ort schaffen.
 - **Bedienung:** Der erste Finger bewegt, egal wo er aufsetzt. Jedes weitere Antippen ist ein Dash in Laufrichtung, im Stand in Blickrichtung. Kein sichtbarer Knopf dafür. Hebt der Lauffinger ab, übernimmt ein noch liegender Finger die Bewegung nicht.
-- **Dash:** kurz unverwundbar, drei Sekunden Pause. Knappes Ausweichen verkürzt sie, besiegte Gegner nicht. So belohnt der Dash gutes Ausweichen statt Masse.
+- **Dash:** kurz unverwundbar, drei Sekunden Pause, weder knappes Ausweichen noch besiegte Gegner verkürzen sie. Das knappe Ausweichen gab es bis v0.1.4, es ist auf Wunsch des Nutzers entfernt.
 - **Zauber:** lösen von selbst aus. Jeder wirkt auf alles, aber unterschiedlich stark. Drei Plätze, je zwei Evolutionen. Ist alles voll, ersetzt ein neuer Zauber einen alten und übernimmt dessen Stufe.
 - **Karten:** im Level, nur nach besiegten Gruppen, nie nach Zeit. Je Auswahl eine Waffenkarte, ein Zauber und meist eine freie Karte. Nur die erste Auswahl der Nacht bietet stattdessen zwei Zauber. Keine ist als richtige gesetzt. Waffenkarten sind teils für alle Waffen gleich, teils nur für eine (je drei). Jede Karte soll im Test etwa gleich viel bringen, keine überflüssig, keine Pflicht.
 - **Gegner:** drei Arten, höchstens zwölf zugleich, jeder Angriff mit Ankündigung am Boden. Schützen schießen nur, wenn sie im Bild sind. Säulen und Bäume fangen Pfeile ab. Gemischte Gruppen arbeiten zusammen: Schildträger decken Schützen, Klingen kommen von der Seite.
 - **Zwei Orte statt zwei Gegnermischungen:** Gräberfeld (weit, wenig Deckung, Wächter wirft Splitter) und Gruft (eng, viele Säulen). Die Mischung schwankt nur etwas. Grund: Klare Mischungen verraten sofort, welche Karten besser sind.
+- **Pfad:** Ein dezenter, ausgetretener Pfad verbindet die Plätze. Zum Nebenraum zweigt ein schmalerer ab, mit Knochen und Kerzenresten. Nie rot oder leuchtend, damit er nicht wie ein Angriff aussieht.
+- **Drei Sorten, drei Farben:** Waffe orange, Zauber blau, für dich selbst grün, bei der Kartenwahl und im Pausenmenü gleich.
 - **Boss:** Der Wächter wird gegen Säulen gelockt und ist dann benommen.
 - **Tod:** Die Nacht beginnt von vorn, alle Karten sind weg.
-- **Bericht:** Nach jeder Nacht kann man einen Bericht als fertigen GitHub-Eintrag öffnen oder kopieren, dazu zwei freiwillige Fragen (Schwierigkeit, Kartenwahl). Er enthält nur Spielwerte, nichts wird von selbst gesendet. Das Spiel merkt sich die letzten 20 Nächte. Was die Felder bedeuten, steht in `src/regeln/protokoll.js`. Kommt eine Regel oder ein Angriff dazu, gehört er auch ins Protokoll.
+- **Bericht:** Nach jeder Nacht kann man einen Bericht als fertigen GitHub-Eintrag öffnen oder kopieren, dazu zwei freiwillige Fragen (Schwierigkeit, Kartenwahl). Er enthält nur Spielwerte, nichts wird von selbst gesendet. Das Spiel merkt sich die letzten 20 Nächte, auch über neue Fassungen hinweg. Ungesendete löscht nur der Nutzer selbst, im Berichtsfenster oder mit „Zurücksetzen“ im Titel. Was die Felder bedeuten, steht in `src/regeln/protokoll.js`. Kommt eine Regel oder ein Angriff dazu, gehört er auch ins Protokoll.
 - **Neue Wirkungen** (Zauber, Evolutionen, Karten, Beute, Gegner): Eine Wirkung kommt nur hinein, wenn sie eine Entscheidung verändert oder einen spürbaren Moment schafft. Macht sie nur Zahlen größer, gehört sie in einen Wert, den es schon gibt. Keine versteckten Einzelanpassungen: Was eine Fertigkeit anders macht als die allgemeinen Regeln, steht in ihrem Text. Grund: Viele kleine Sonderwerte machen die Balance unübersichtlich.
 - **Später geplant:** Beute (5 bis 6 Plätze, kein Rucksack, Vergleich gesammelt am Ende des Levels), dauerhafte Charakterstufe, Werte wachsen nur mäßig.
 
@@ -85,6 +87,8 @@ Für alle Ideen gilt die Regel für neue Wirkungen aus den freigegebenen Entsche
 - **Risiko:** Mehr Waffen vervielfachen die Kombinationen. Deshalb wenige, sehr verschiedene.
 
 ### Weitere Ideen
+
+Morgenglocke und Stundenglas bauen auf dem entfernten knappen Ausweichen auf. Sie bräuchten einen neuen Auslöser oder fallen weg.
 
 - **Schwarze Kerze** (Stelle auf dem Friedhof): Wer sie anzündet, ruft eine stärkere Gruppe herbei und bekommt dafür mehr. Freiwillig, höchstens eine je Nacht, neben der Truhe am Seitenweg. Solange es keine Beute gibt, ist die Belohnung eine zusätzliche Karte.
 - **Morgenglocke** (Ausrüstung): Knappes Ausweichen betäubt alle Gegner im Umkreis von etwa 3 Kacheln für 1 Sekunde. Betäubte Schildträger sind auch von vorn verwundbar, das muss beim Gegenstand stehen.

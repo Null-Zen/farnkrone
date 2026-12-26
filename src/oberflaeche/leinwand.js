@@ -79,7 +79,7 @@ ivec3 k=ivec3(clamp(c,0.,1.)*63.+.5);o=vec4(texelFetch(l,ivec2(k.r+(k.b&7)*64,k.
   // ---------- Friedhof ----------
   const plaene = new WeakMap(), wuerfel = (i, j, k) => { let h = (i * 374761393 + j * 668265263 + k * 2147483647) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
   function plan(L) {
-    let p = plaene.get(L); if (p) return p; const gruft = L.nacht === 'gruft'; p = { boden: [], wand: [], deko: [] }; const da = (i, j) => i >= 0 && j >= 0 && i < L.breit && j < L.hoch && L.boden[j * L.breit + i] === 1;
+    let p = plaene.get(L); if (p) return p; const gruft = L.nacht === 'gruft'; p = { boden: [], wand: [], deko: [], pfad: [] }; const da = (i, j) => i >= 0 && j >= 0 && i < L.breit && j < L.hoch && L.boden[j * L.breit + i] === 1;
     for (let j = -10; j < L.hoch + 10; j++) for (let i = -14; i < L.breit + 14; i++) {
       const z = wuerfel(i, j, L.saat); if (da(i, j)) { p.boden.push([i, j, (gruft ? 'gruft' : 'boden') + (z < 0.86 ? Math.floor(z / 0.86 * 5) : 5 + Math.floor((z - 0.86) / 0.14 * 3))]); continue; }
       p.boden.push([i, j, (gruft ? 'fels' : 'gras') + (z < 0.5 ? 0 : Math.floor((z - 0.5) * 8))]);
@@ -88,6 +88,11 @@ ivec3 k=ivec3(clamp(c,0.,1.)*63.+.5);o=vec4(texelFetch(l,ivec2(k.r+(k.b&7)*64,k.
       if (gruft) continue; let nah = false; for (let v = -1; v < 5 && !nah; v++) for (let u = -2; u < 3; u++) if (da(i + u, j + v)) { nah = true; break; }
       if (!nah && z < 0.1) p.deko.push([i + 0.5, j + 0.5, z < 0.035 ? 'baum' : z < 0.07 ? 'grab' : 'kreuz']);
     }
+    // Pfad: breit von Platz zu Platz, mit Lücken. Zur Truhe schmaler, daneben Knochen und abgebrannte Kerzen
+    Lv.pfad(L).forEach((q, i) => {
+      const z = wuerfel(i, 3, L.saat), y = wuerfel(i, 7, L.saat), v = Math.floor(z * 4), wo = gruft ? 'gruft' : 'feld'; if (y > 0.12) p.pfad.push([q.x + (z - 0.5) * 0.3, q.y + (y - 0.5) * 0.3, (q.neben ? 'spur' : 'pfad') + wo + v]);
+      if (!q.neben || i % 3) return; const s = i % 2 ? 0.75 : -0.75, x = q.x - Math.sin(q.w) * s, b = q.y + Math.cos(q.w) * s; if (da(Math.floor(x), Math.floor(b)) && !L.fest[Math.floor(b) * L.breit + Math.floor(x)]) p.pfad.push([x, b, y < 0.4 ? 'gebein' : 'stummel' + (z < 0.5 ? 0 : 1)]);
+    });
     plaene.set(L, p); return p;
   }
 
@@ -111,6 +116,7 @@ ivec3 k=ivec3(clamp(c,0.,1.)*63.+.5);o=vec4(texelFetch(l,ivec2(k.r+(k.b&7)*64,k.
     const st = w.stoss > 0 ? w.stoss : 0; kx = Math.round(kam.x * K - W / 2 + Math.sin(zeit * 71) * st * 5); ky = Math.round(kam.y * K - H / 2 + Math.cos(zeit * 83) * st * 5);
     bild.n = licht.n = 0; ziel = bild; const x0 = kx / K - 1, x1 = (kx + W) / K, y0 = ky / K - 1, y1 = (ky + H) / K, drin = (x, y, m) => x > x0 - m && x < x1 + m && y > y0 - m && y < y1 + m + 2;
     for (const [i, j, n] of p.boden) if (i > x0 && i < x1 && j > y0 && j < y1) setze(n, i, j);
+    for (const [x, y, n] of p.pfad) if (drin(x, y, 1)) setze(n, x, y);
     for (const o of L.objekte) if (o.flach && drin(o.x, o.y, 1)) setze(o.art, o.x + 0.5, o.y + 0.5);
     for (const f of w.flecken) if (drin(f.x, f.y, 2)) setze(f.n, f.x, f.y, { f: [0.8, 0.8, 0.8] });
     // Geweihter Boden, Ankündigungen und Steinschlag liegen auf dem Boden und leuchten

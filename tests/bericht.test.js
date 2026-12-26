@@ -10,7 +10,7 @@ function nacht(i, ort = 'feld', waffe = 'schwert') {
 }
 test('Protokoll: Zahlen passen zum Verlauf der Nacht', () => {
   for (const [i, ort, waffe] of [[1, 'feld', 'schwert'], [2, 'gruft', 'hammer'], [3, 'gruft', 'schwert'], [4, 'feld', 'hammer']]) {
-    const { S, n } = nacht(i, ort, waffe); assert.deepEqual([n.ort, n.waffe, n.nr, n.f], [ort, waffe, i, 'v0.1.9']); assert.equal(n.aus, S.ergebnis.sieg ? 'sieg' : 'tot'); assert.equal(n.h.length, S.bilanz.treffer); assert.equal(n.dash[1], S.bilanz.knapp); assert.equal(n.besiegt, S.bilanz.besiegt); assert.deepEqual(n.fps, [60, 48]);
+    const { S, n } = nacht(i, ort, waffe); assert.deepEqual([n.ort, n.waffe, n.nr, n.f], [ort, waffe, i, 'v0.1.9']); assert.equal(n.aus, S.ergebnis.sieg ? 'sieg' : 'tot'); assert.equal(n.h.length, S.bilanz.treffer); assert.equal(n.dash[1], 0); assert.equal(n.besiegt, S.bilanz.besiegt); assert.deepEqual(n.fps, [60, 48]);
     assert.ok(n.g.length >= (n.aus === 'sieg' ? 7 : 1)); assert.equal(n.g[0][0], 'eins'); assert.equal(n.g.reduce((a, g) => a + g[6], 0) <= n.h.length, true); for (const g of n.g) assert.ok(g[2] > 0 && g[2] < 200); for (const h of n.h) assert.ok(typeof h[1] === 'string' && h[2] > 0); if (n.aus === 'sieg') { assert.equal(n.wo, ''); assert.equal(n.boss, undefined); assert.ok(n.k.length >= 5); } else assert.ok(n.wo);
     assert.doesNotMatch(JSON.stringify(n), /null|NaN/);
   }

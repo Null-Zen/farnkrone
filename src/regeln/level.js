@@ -52,8 +52,24 @@
     for (const art of ['mini', 'boss']) tore[art] = wege.filter(w => w.von === art || w.nach === art).flatMap(w => { const q = w.nach === art ? w.x + w.b - 1 : w.x; return Array.from({ length: w.h }, (_, j) => (w.y + j) * breit + q); });
     const s = raeume[0]; return { saat, nacht, breit, hoch: HOCH, boden, fest, raeume, wege, objekte, lichter, urnen, tore, start: { x: s.x + 3.5, y: s.y + s.h / 2 } };
   }
+  // Ausgetretener Pfad, nur zum Zeichnen: Punkte {x, y, w, neben} durch alle Plätze, neben = Abzweigung zur Truhe.
+  // Rechnet ohne den Zufall des Friedhofs, damit alte Friedhöfe gleich bleiben. Hindernissen weicht er aus.
+  function pfad(L) {
+    const mitte = w => w.y + w.h / 2, haupt = [], aus = [], raum = art => L.raeume.find(r => r.art === art);
+    const frei = (x, y) => { const k = Math.floor(y) * L.breit + Math.floor(x); return L.boden[k] === 1 && L.fest[k] === FREI; };
+    const platz = (x, y) => [-0.55, 0, 0.55].every(a => [-0.45, 0, 0.45].every(b => frei(x + a, y + b)));
+    const setzen = (x, y, w, neben) => { for (let d = 0; d < 2.6; d += 0.2) for (const z of [d, -d]) { const a = x - Math.sin(w) * z, b = y + Math.cos(w) * z; if (platz(a, b)) { aus.push({ x: a, y: b, w, neben }); return; } } };
+    const linie = (l, neben) => { let rest = 0; for (let i = 1; i < l.length; i++) { const [a, b] = l[i - 1], [c, d] = l[i], n = Math.hypot(c - a, d - b), w = Math.atan2(d - b, c - a); for (; rest < n; rest += neben ? 0.5 : 0.7) setzen(a + (c - a) * rest / n, b + (d - b) * rest / n, w, neben); rest -= n; } };
+    haupt.push([L.start.x, L.start.y]);
+    for (const w of L.wege.filter(q => q.nach !== 'neben')) {
+      const [x, y] = haupt[haupt.length - 1], y2 = mitte(w), n = Math.max(2, Math.ceil(w.x - x)); for (let i = 1; i <= n; i++) { const v = i / n; haupt.push([x + (w.x - x) * v, y + (y2 - y) * v * v * (3 - 2 * v) + Math.sin(v * Math.PI * 2) * 0.5]); }
+      haupt.push([w.x + w.b, y2]);
+    }
+    const b = raum('boss'), e = haupt[haupt.length - 1]; haupt.push([b.x + 3, e[1]]); linie(haupt, false);
+    const w = L.wege.find(q => q.nach === 'neben'), n = raum('neben'), x = w.x + w.b / 2, ab = aus.reduce((a, q) => Math.abs(q.x - x) < Math.abs(a.x - x) ? q : a); linie([[x, ab.y], [x, w.y < ab.y ? w.y : w.y + w.h], [n.x + n.b / 2, n.y + n.h / 2]], true); return aus;
+  }
   G.Level = {
-    NAECHTE, FREI, NIEDRIG, HOHES,
+    NAECHTE, FREI, NIEDRIG, HOHES, pfad,
     holen(saat, nacht) { const k = nacht + saat; let l = speicher.get(k); if (!l) { l = bauen(saat, nacht); if (speicher.size > 8) speicher.clear(); speicher.set(k, l); } return l; },
     von: S => G.Level.holen(S.saat, S.nacht),
     raum: (L, art) => L.raeume.find(r => r.art === art),
