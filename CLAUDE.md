@@ -68,6 +68,18 @@ Action-Rollenspiel fürs Handy im Querformat. Levelaufbau wie in klassischen Act
 - **WebGL 2**, weil Fackellicht und Farbpalette über das ganze Bild gerechnet werden. Mit Canvas 2D ginge das nicht flüssig.
 - **Fester Takt von 60 Schritten je Sekunde**, Bilder werden dazwischengerechnet. Gleiche Eingaben ergeben denselben Verlauf.
 
+## Ideen, noch nicht zum Bauen freigegeben
+
+Erst nach Rücksprache bauen. Was freigegeben wird, wandert in den Abschnitt oben.
+
+**Grundsatz für Beute:** Ein Stück kommt nur hinein, wenn es eine Entscheidung verändert oder einen spürbaren Moment schafft. Was nur Zahlen größer macht, gehört in einen Wert, den es schon gibt. Jede Wirkung steht beim Gegenstand, nichts ist versteckt.
+
+- **Schwarze Kerze** (Stelle auf dem Friedhof, als Erstes vorgesehen): Wer sie anzündet, ruft eine stärkere Gruppe herbei und bekommt dafür mehr. Freiwillig, höchstens eine je Nacht, neben der Truhe am Seitenweg. Solange es keine Beute gibt, ist die Belohnung eine zusätzliche Karte.
+- **Morgenglocke** (Ausrüstung): Knappes Ausweichen betäubt alle Gegner im Umkreis von etwa 3 Kacheln für 1 Sekunde. Betäubte Schildträger sind auch von vorn verwundbar, das muss beim Gegenstand stehen.
+- **Stundenglas** (Ausrüstung): Nach knappem Ausweichen laufen Gegner, Pfeile und Angriffe 2 Sekunden lang mit halbem Tempo.
+- Morgenglocke und Stundenglas teilen sich einen Ausrüstungsplatz: Die eine hilft beim Zuschlagen, das andere beim Überleben.
+- Grabritter und Wächter werden von beiden nur kurz verlangsamt, nie betäubt. Sonst ließe sich der Ansturm abbrechen und die Säulen würden unwichtig.
+
 ## Aufbau des Codes
 
 - `src/regeln/` Regeln ohne Oberfläche: kein DOM, keine Uhr, kein `Math.random`. `kampf.js` ist der Ablauf, `zauber.js` und `level.js` enthalten die Werte.
