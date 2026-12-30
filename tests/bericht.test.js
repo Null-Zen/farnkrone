@@ -21,7 +21,7 @@ test('Laufendes Protokoll: übersteht Speichern, fremde Reisen fängt es neu an'
 });
 test('Bericht: Rundlauf vom Spiel zum Werkzeug, Adresse nie zu lang, Urteil kommt mit', async () => {
   assert.equal(await Aw.paket(), null); for (let i = 1; i <= 24; i++) Aw.merken(Object.assign(nacht(i, 'wald', i % 3 ? 'schwert' : 'hammer').n)); assert.equal(Aw.alle().length, 20, 'nur die letzten zwanzig');
-  Aw.urteilen('nacht24', 'schwer', 'passt'); Aw.urteilen('nacht24', 'karten', 'gut'); const p = await Aw.paket(); assert.equal(p.neu, 20); assert.ok(p.link.length <= 7600 && p.link.startsWith('https://github.com/Null-Zen/grabwacht/issues/new?')); assert.ok(p.linkIds.length >= 4, `${p.linkIds.length} Reisen je Eintrag`);
+  Aw.urteilen('nacht24', 'schwer', 'passt'); Aw.urteilen('nacht24', 'karten', 'gut'); const p = await Aw.paket(); assert.equal(p.neu, 20); assert.ok(p.link.length <= 7600 && p.link.startsWith('https://github.com/Null-Zen/farnkrone/issues/new?')); assert.ok(p.linkIds.length >= 4, `${p.linkIds.length} Reisen je Eintrag`);
   const u = new URL(p.link), l = Werkzeug.auspacken(u.searchParams.get('body')); assert.deepEqual(l.map(n => n.id), p.linkIds); assert.deepEqual(l[0], Aw.alle()[0].n); assert.equal(Werkzeug.auspacken(p.text).length, 20);
   Aw.abhaken(p.linkIds); const q = await Aw.paket(); assert.equal(q.neu, 20 - p.linkIds.length); assert.ok(!q.linkIds.some(i => p.linkIds.includes(i)), 'danach der Rest'); Aw.abhaken(q.ids); assert.equal((await Aw.paket()).neu, 0);
   Aw.urteilen('nacht24', 'schwer', 'leicht'); assert.equal((await Aw.paket()).neu, 1, 'geändertes Urteil lässt sich nachsenden');

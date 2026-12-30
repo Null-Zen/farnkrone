@@ -1,6 +1,6 @@
 # Farnkrone
 
-Action-Rollenspiel fürs Handy im Querformat. Levelaufbau wie in klassischen Action-Rollenspielen, automatische Angriffe, wenige Gegner, taktische Bosse. Stand: Prototyp mit einem Level, ohne Beute und Charakterstufen. Hieß bis v0.1.5 „Grabwacht“ und spielte auf Friedhöfen, davon ist nichts mehr im Spiel. Das Repository heißt noch `grabwacht`. Benennt der Nutzer es in `farnkrone` um, wechselt die Adresse der Seite, dann README anpassen.
+Action-Rollenspiel fürs Handy im Querformat. Levelaufbau wie in klassischen Action-Rollenspielen, automatische Angriffe, wenige Gegner, taktische Bosse. Stand: Prototyp mit einem Level, ohne Beute und Charakterstufen. Hieß bis v0.1.5 „Grabwacht“ und spielte auf Friedhöfen, davon ist nichts mehr im Spiel.
 
 ## Befehle
 

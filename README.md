@@ -2,7 +2,7 @@
 
 Ein junger Knappe zieht durch einen verwunschenen Wald. Action-Rollenspiel fürs Handy im Querformat, spielbar mit zwei Fingern und ohne Internet.
 
-**Spielen:** https://null-zen.github.io/grabwacht/
+**Spielen:** https://null-zen.github.io/farnkrone/
 
 Auf dem iPhone in Safari öffnen, dann Teilen und „Zum Home-Bildschirm“. Danach startet Farnkrone wie eine App, auch offline. Neue Fassungen bietet das Spiel im Titelbild an, nie mitten in einer Reise. Es braucht iOS 15 oder neuer.
 

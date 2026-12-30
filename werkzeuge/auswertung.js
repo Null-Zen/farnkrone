@@ -3,7 +3,7 @@
 //         npm run berichte -- datei.txt         ein kopierter Text, - liest von der Standardeingabe
 //         ... --voll                            dazu Plätze, Karten und Treffer jeder Reise
 const fs = require('fs'), zlib = require('zlib'), { execFileSync } = require('child_process'), G = require('./regeln-laden');
-const PROJEKT = 'Null-Zen/grabwacht', U = G.Protokoll.URTEILE;
+const PROJEKT = 'Null-Zen/farnkrone', U = G.Protokoll.URTEILE;
 const UEBERGEHEN = [1];   // Einträge, die der Nutzer nicht mehr gewertet haben will. 1: aus v0.1.3 und v0.1.4, vor dem Neuanfang
 
 // Alle Reisen aus einem Text. Doppelt gesendete zählen einmal, die spätere gilt. Unlesbares wird übergangen

@@ -3,7 +3,7 @@
 (function (G) {
   'use strict';
   const LAUFEND = 'farnkrone.protokoll', FERTIG = 'farnkrone.berichte', HOECHSTENS = 20;
-  const ZIEL = 'https://github.com/Null-Zen/grabwacht/issues/new', LAENGE = 7600;   // längere Adressen nimmt GitHub nicht an. Der alte Name des Projekts gilt auch nach dem Umbenennen, GitHub leitet weiter
+  const ZIEL = 'https://github.com/Null-Zen/farnkrone/issues/new', LAENGE = 7600;   // längere Adressen nimmt GitHub nicht an
   const lesen = (k, sonst) => { try { return JSON.parse(localStorage.getItem(k)) || sonst; } catch (e) { return sonst; } };
   const schreiben = (k, x) => { try { if (x == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(x)); } catch (e) { /* kein Speicher verfügbar */ } };
   // Gespeichert ist je Reise { n: Protokoll, weg: schon gesendet oder kopiert }
