@@ -14,4 +14,4 @@
     lesen() { const d = dash; dash = false; if (!lauf) return { x: 0, y: 0, sprint: d }; const x = lauf.x - lauf.x0, y = lauf.y - lauf.y0; return Math.hypot(x, y) < TOT ? { x: 0, y: 0, sprint: d } : { x, y, sprint: d }; },
     loslassen() { lauf = null; dash = false; da.clear(); }, liegt: () => da.size
   };
-})(globalThis.Grabwacht = globalThis.Grabwacht || {});
+})(globalThis.Farnkrone = globalThis.Farnkrone || {});

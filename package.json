@@ -1,8 +1,8 @@
 {
-  "name": "grabwacht",
+  "name": "farnkrone",
   "version": "0.1.0",
   "private": true,
-  "description": "Action-Rollenspiel fürs Handy: ein Paladin, ein Friedhof, vier Zauber",
+  "description": "Action-Rollenspiel fürs Handy: ein Knappe, ein verwunschener Wald, vier Zauber",
   "scripts": {
     "bauen": "node werkzeuge/bauen.js",
     "figuren": "node werkzeuge/figuren.js",

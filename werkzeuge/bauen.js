@@ -1,4 +1,4 @@
-// Baut das Spiel nach dist/: Grabwacht.html (eine Datei, läuft überall) und seite/ für den Home-Bildschirm.
+// Baut das Spiel nach dist/: Farnkrone.html (eine Datei, läuft überall) und seite/ für den Home-Bildschirm.
 // Aufruf: node werkzeuge/bauen.js     Fassungsname über die Umgebungsvariable FASSUNG
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const wurzel = path.join(__dirname, '..'), src = path.join(wurzel, 'src');
@@ -14,22 +14,22 @@ function bauen(ziel, fassung) {
   let erst = true;
   html = html.replace(/<script src="([^"]+)"><\/script>/g, (m, f) => { const v = erst ? '<script>/*FASSUNG*/</script>\n' : ''; erst = false; return v + '<script>\n' + schuetzen(fs.readFileSync(path.join(src, f), 'utf8'), 'script') + '</script>'; });
   // Bilderbogen: PNG als Daten-URI, Lagen als JSON
-  html = html.replace('/*BOGEN*/', () => `Grabwacht.BOGEN={adresse:${JSON.stringify(datenUri(path.join(src, 'bilder/bogen.png')))},daten:${fs.readFileSync(path.join(src, 'bilder/bogen.json'), 'utf8').trim()}};`);
+  html = html.replace('/*BOGEN*/', () => `Farnkrone.BOGEN={adresse:${JSON.stringify(datenUri(path.join(src, 'bilder/bogen.png')))},daten:${fs.readFileSync(path.join(src, 'bilder/bogen.json'), 'utf8').trim()}};`);
   const rest = html.match(/<(?:script|link|img)[^>]+(?:src|href)="(?!data:|\$)[^"]+"/g);
   if (rest) throw new Error('Nicht eingebettet: ' + rest.join(', '));
   const symbole = ['symbol-180.png', 'symbol-192.png', 'symbol-512.png'].map(n => path.join(wurzel, 'symbole', n));
   const sw = fs.readFileSync(path.join(__dirname, 'sw-vorlage.js'), 'utf8');
   const kennung = crypto.createHash('sha256').update(html).update(fassung).update(sw).update(Buffer.concat(symbole.map(f => fs.readFileSync(f)))).digest('hex').slice(0, 12);
-  const einsetzen = (t, k) => t.replace('/*FASSUNG*/', () => `globalThis.Grabwacht={FASSUNG:${JSON.stringify(fassung)},KENNUNG:${JSON.stringify(k)}};`);
+  const einsetzen = (t, k) => t.replace('/*FASSUNG*/', () => `globalThis.Farnkrone={FASSUNG:${JSON.stringify(fassung)},KENNUNG:${JSON.stringify(k)}};`);
 
   fs.rmSync(ziel, { recursive: true, force: true });
   const seite = path.join(ziel, 'seite'); fs.mkdirSync(seite, { recursive: true });
   // Einzeldatei: Symbol eingebettet, ohne Netzfunktionen
-  fs.writeFileSync(path.join(ziel, 'Grabwacht.html'), einsetzen(html, '').replace('</title>', () => '</title>\n<link rel="apple-touch-icon" href="' + datenUri(symbole[0]) + '">\n<link rel="icon" href="' + datenUri(symbole[1]) + '">'));
+  fs.writeFileSync(path.join(ziel, 'Farnkrone.html'), einsetzen(html, '').replace('</title>', () => '</title>\n<link rel="apple-touch-icon" href="' + datenUri(symbole[0]) + '">\n<link rel="icon" href="' + datenUri(symbole[1]) + '">'));
   fs.writeFileSync(path.join(seite, 'index.html'), einsetzen(html, kennung).replace('</title>', '</title>\n<meta name="robots" content="noindex">\n<link rel="apple-touch-icon" href="symbol-180.png">\n<link rel="icon" href="symbol-192.png">\n<link rel="manifest" href="manifest.webmanifest">'));
   for (const f of symbole) fs.copyFileSync(f, path.join(seite, path.basename(f)));
   fs.writeFileSync(path.join(seite, 'manifest.webmanifest'), JSON.stringify({
-    name: 'Grabwacht', short_name: 'Grabwacht', lang: 'de', start_url: './', scope: './', display: 'standalone', orientation: 'landscape',
+    name: 'Farnkrone', short_name: 'Farnkrone', lang: 'de', start_url: './', scope: './', display: 'standalone', orientation: 'landscape',
     background_color: '#0d0b1e', theme_color: '#0d0b1e',
     icons: [{ src: 'symbol-192.png', sizes: '192x192', type: 'image/png' }, { src: 'symbol-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }]
   }, null, 2) + '\n');

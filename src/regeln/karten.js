@@ -14,7 +14,7 @@
       }
       const platz = S.zauber.length < Zb.PLAETZE;
       nimm(waffe); nimm(zahl(S) < (platz ? 0.55 : 0.2) && neue.length ? neue : raenge.length ? raenge : neue);
-      if (!S.zauber.length && !Object.keys(S.gaben).length) nimm(neue);   // erste Auswahl der Nacht: zwei Zauber zum Einstieg
+      if (!S.zauber.length && !Object.keys(S.gaben).length) nimm(neue);   // erste Auswahl der Reise: zwei Zauber zum Einstieg
       else { const w = zahl(S); nimm(w < 0.65 ? frei : w < 0.85 ? [...neue, ...raenge] : waffe); }
       while (aus.length < 3 && nimm([...frei, ...neue, ...raenge, ...waffe]));
       for (let i = aus.length - 1; i > 0; i--) { const j = Math.floor(zahl(S) * (i + 1)); [aus[i], aus[j]] = [aus[j], aus[i]]; } return aus;
@@ -28,4 +28,4 @@
       return { zeichen: id, art: 'Evolution: ' + z.name, name: z.evo[e].name, text: z.evo[e].text };
     }
   };
-})(globalThis.Grabwacht = globalThis.Grabwacht || {});
+})(globalThis.Farnkrone = globalThis.Farnkrone || {});

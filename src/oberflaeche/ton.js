@@ -41,7 +41,7 @@
     wurf: [0.1, () => { zischen(0.25, 0.07, 1500, 2600); glas(880, 0.04); }], lanze: [0.1, () => { klang(880, 0.3, 0.06, 'sine', 1760); klang(1320, 0.25, 0.04, 'triangle', 2200, 0.02); }],
     boden: [0.2, () => { [392, 523, 659].forEach((f, i) => klang(f, 0.5, 0.045, 'sine', f * 1.01, i * 0.05)); }], aura: [0.1, () => { glas(1480, 0.07); klang(440, 0.2, 0.06, 'sine', 880); }], vergeltung: [0.1, () => { zischen(0.18, 0.12, 1800, 6000); glas(988, 0.08); }],
     sturm: [0.2, () => { zischen(0.5, 0.15, 300, 1200); klang(70, 0.5, 0.18, 'sawtooth', 110); }], grollen: [0.3, () => klang(75, 0.7, 0.2, 'sawtooth', 48)],
-    einschlag: [0.08, () => { klang(150, 0.3, 0.2, 'sine', 40); zischen(0.25, 0.15, 900, 200); }], saeule: [0.2, () => { klang(90, 0.7, 0.3, 'sine', 30); zischen(0.5, 0.22, 2200, 160); for (let i = 0; i < 5; i++) klang(300 + Math.random() * 300, 0.06, 0.05, 'square', 120, 0.1 + i * 0.07); }],
+    einschlag: [0.08, () => { klang(150, 0.3, 0.2, 'sine', 40); zischen(0.25, 0.15, 900, 200); }], findling: [0.2, () => { klang(90, 0.7, 0.3, 'sine', 30); zischen(0.5, 0.22, 2200, 160); for (let i = 0; i < 5; i++) klang(300 + Math.random() * 300, 0.06, 0.05, 'square', 120, 0.1 + i * 0.07); }],
     steigt: [0.1, () => { zischen(0.3, 0.05, 300, 700); klang(98, 0.3, 0.05, 'triangle', 130); }], urne: [0.05, () => { for (let i = 0; i < 4; i++) glas(1500 + Math.random() * 1500, 0.035, i * 0.025); zischen(0.12, 0.08, 2800, 1000); }],
     heilung: [0.08, () => { klang(523, 0.14, 0.08, 'sine', 784); klang(784, 0.18, 0.06, 'sine', 1047, 0.06); }], tor: [0.3, () => { klang(110, 0.25, 0.18, 'square', 70); glas(620, 0.06, 0.08); }],
     geschafft: [0.4, () => [440, 554, 659].forEach((f, i) => klang(f, 0.35, 0.08, 'triangle', 0, i * 0.08))], karten: [0.2, () => { glas(880, 0.1); glas(1175, 0.08, 0.08); zischen(0.2, 0.05, 1500, 4000); }], truhe: [0.2, () => { klang(160, 0.12, 0.15, 'square', 110); [659, 880, 1175].forEach((f, i) => glas(f, 0.1, 0.1 + i * 0.07)); }],
@@ -54,4 +54,4 @@
     zuletzt[n] = t; try { TOENE[n][1](); } catch (e) { /* Ton ist entbehrlich */ }
   }
   G.Ton = { wecken, spiele: spielen, schalten(x) { an = x; if (!x && ac) ac.suspend().catch(() => {}); else if (x) wecken(); }, ruhen() { if (ac) ac.suspend().catch(() => {}); } };
-})(globalThis.Grabwacht = globalThis.Grabwacht || {});
+})(globalThis.Farnkrone = globalThis.Farnkrone || {});

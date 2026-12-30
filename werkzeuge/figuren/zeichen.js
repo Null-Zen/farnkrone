@@ -1,5 +1,5 @@
-// Von Hand gezeichnete Zeichen, 12 × 12 Punkte. Buchstaben stehen für Farbnummern der Palette.
-const FARBE = { '.': 255, w: 11, g: 34, h: 35, o: 33, d: 31, r: 22, R: 23, b: 9, B: 7, t: 18, k: 0, v: 37 };
+// Von Hand gezeichnete Zeichen, 12 × 12 Punkte. Jeder Buchstabe steht für eine Farbe.
+const FARBE = { '.': -1, w: 0xf4f6ff, g: 0xffd060, h: 0xfff0a8, o: 0xe8a83c, d: 0x8a5428, r: 0xc23a46, R: 0xe85a50, b: 0x9ba8d0, B: 0x585d92, t: 0x6bf0c8, k: 0x0d0b1e, v: 0xb070f0 };
 module.exports.ZEICHEN = {
   schildwurf: ['............', '.gggggggggg.', '.goooooooog.', '.goohwwhoog.', '.goohwwhoog.', '.gwwwwwwwwg.', '.goohwwhoog.', '.goohwwhoog.', '..gohwwhog..', '..goohhoog..', '...ggoogg...', '.....gg.....'],
   boden: ['.....w......', '..w..h..w...', '..h..g..h...', '..g.wg..g.w.', '..g.hg..g.h.', '..g.gg..g.g.', '.....g......', '..gggggggg..', '.go......og.', '.g..oooo..g.', '.go......og.', '..gggggggg..'],

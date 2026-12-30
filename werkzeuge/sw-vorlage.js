@@ -1,7 +1,8 @@
-// Hält Grabwacht offline bereit. Erzeugt von werkzeuge/bauen.js, nicht von Hand ändern.
-const NAME = 'grabwacht-%KENNUNG%', DATEIEN = %DATEIEN%;
+// Hält Farnkrone offline bereit. Erzeugt von werkzeuge/bauen.js, nicht von Hand ändern.
+const NAME = 'farnkrone-%KENNUNG%', DATEIEN = %DATEIEN%;
 self.addEventListener('install', e => e.waitUntil(caches.open(NAME).then(c => c.addAll(DATEIEN.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
-self.addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(n => n.startsWith('grabwacht-') && n !== NAME).map(n => caches.delete(n)))).then(() => self.clients.claim())));
+// Räumt frühere Fassungen weg, auch die aus der Zeit, als das Spiel Grabwacht hieß
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(n => /^(farnkrone|grabwacht)-/.test(n) && n !== NAME).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || !e.request.url.startsWith(self.registration.scope)) return;

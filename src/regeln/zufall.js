@@ -22,4 +22,4 @@
       return liste[liste.length - 1];
     }
   };
-})(globalThis.Grabwacht = globalThis.Grabwacht || {});
+})(globalThis.Farnkrone = globalThis.Farnkrone || {});

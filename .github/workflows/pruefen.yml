@@ -47,7 +47,7 @@ jobs:
       - uses: actions/setup-node@v7
         with: { node-version: 22 }
       - run: npm run bauen
-      - run: gh release create "$FASSUNG" dist/Grabwacht.html --target "$GITHUB_SHA" --title "Grabwacht $FASSUNG" --notes "Eine Datei, läuft ohne Internet. Fürs iPhone besser die Seite aus der README auf den Home-Bildschirm legen, sie aktualisiert sich selbst."
+      - run: gh release create "$FASSUNG" dist/Farnkrone.html --target "$GITHUB_SHA" --title "Farnkrone $FASSUNG" --notes "Eine Datei, läuft ohne Internet. Fürs iPhone besser die Seite aus der README auf den Home-Bildschirm legen, sie aktualisiert sich selbst."
         env: { GH_TOKEN: "${{ github.token }}" }
   # Verpacken und Veröffentlichen sind getrennt: Hakt GitHub beim Veröffentlichen, lässt sich nur das wiederholen.
   # Der Name enthält den Versuch, denn zwei gleichnamige Pakete in einem Lauf lehnt GitHub ab.
