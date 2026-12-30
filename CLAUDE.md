@@ -83,8 +83,13 @@ Für alle Ideen gilt die Regel für neue Wirkungen aus den freigegebenen Entsche
 ### Weitere Waffen
 
 - **Speer:** lang und schmal, hält Abstand. Erst wenn Schwert und Hammer sich bewährt haben.
-- **Später mit Beute:** Start mit dem Schwert, weitere Waffenarten findet man. Bis dahin sind alle verfügbar.
+- **Vorgabe des Nutzers für den nächsten Umbau:** Man startet nur mit dem Schwert, weitere Waffen werden verdient oder gefunden. Bis dahin sind alle verfügbar.
 - **Risiko:** Mehr Waffen vervielfachen die Kombinationen. Deshalb wenige, sehr verschiedene.
+
+### Neue Optik und Abenteuer statt Friedhofsnacht (Wunsch des Nutzers, Einschätzung gegeben, Freigabe steht aus)
+
+- Optik wie in farbenfrohen 16-Bit-Rollenspielen, eigene Figuren und Grafiken. Figuren etwas kleiner, damit man mehr Landschaft sieht.
+- Zufällig erzeugte, organische Level, die sich in ihrer Gestaltung unterscheiden. Das erste ist ein Wald: breiter, gewundener Weg mit Hindernissen, die Stellungsspiel, Ausweichen und Deckung fördern.
 
 ### Weitere Ideen
 
