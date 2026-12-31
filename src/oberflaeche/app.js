@@ -51,7 +51,11 @@
   function begegnen(s) { const w = s.wahl; if (w.art !== 'gunst') return; const g = A.stand.getroffen, n = g[w.von] = (g[w.von] || 0) + 1, q = G.Gunst.LEUTE[w.von]; A.spruch = n === 1 ? q.erst : q.gruss[(n + s.ort.nr) % q.gruss.length]; }
   // Pause wirkt schon beim Berühren: Liegt der Lauffinger auf, meldet das iPhone für einen zweiten Finger oft kein Tippen
   const druecken = e => { e.preventDefault(); if (A.ansicht !== 'spiel') return; G.Ton.wecken(); G.Ton.spiele('tippen'); TATEN.pause(); };
-  document.addEventListener('click', e => { const k = e.target.closest('[data-tat]'); if (!k || k.id === 'pause' && A.ansicht !== 'spiel') return; G.Ton.wecken(); G.Ton.spiele('tippen'); const [t, ...r] = k.dataset.tat.split(':'); TATEN[t](...r); });
+  // Lag ein Finger schon auf, als das Fenster aufging, gilt sein Loslassen nicht als Tippen. Sonst wählt langes Drücken auf Kaufen blind eine Gabe
+  const unten = new Map(); let fremd = -1e9;
+  document.addEventListener('pointerdown', e => { unten.set(e.pointerId, performance.now()); fremd = -1e9; }, true);
+  for (const n of ['pointerup', 'pointercancel']) document.addEventListener(n, e => { if (unten.get(e.pointerId) < offenSeit) fremd = performance.now(); unten.delete(e.pointerId); }, true);
+  document.addEventListener('click', e => { const k = e.target.closest('[data-tat]'); if (!k || k.id === 'pause' && A.ansicht !== 'spiel' || performance.now() - fremd < 300) return; G.Ton.wecken(); G.Ton.spiele('tippen'); const [t, ...r] = k.dataset.tat.split(':'); TATEN[t](...r); });
 
   // ---------- Schleife ----------
   const merken = s => { vor.clear(); vor.set(0, [s.held.x, s.held.y]); for (const e of s.gegner) vor.set(e.nr, [e.x, e.y]); };
