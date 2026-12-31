@@ -88,6 +88,17 @@ Erst nach Rücksprache bauen. Zu neuen Ideen des Nutzers vor dem Bauen eine ehrl
 
 Für alle Ideen gilt die Regel für neue Wirkungen aus den freigegebenen Entscheidungen oben.
 
+### Geschichte
+
+Grundidee des Nutzers: das Thema aus „Der Brief für den König“ (durch Ungehorsam das Richtige tun und daran wachsen) mit dem aus dem Parzival (durch Gehorsam das Falsche tun und daran wachsen) verbinden. Unterwegs trifft man Figuren, die einen später stärken. Kern: Erst tut der Knappe gehorsam das Falsche, dann ungehorsam das Richtige. Das macht ihn zum Ritter.
+
+- **Auftrag:** Sein Herr schickt ihn los: Krone über die Brücke tragen, nicht anhalten, nicht fragen. Unterwegs gibt es Zeichen, dass etwas nicht stimmt. Anhalten und fragen ist möglich, das Spiel weist aber nicht darauf hin.
+- **Wende:** Nach dem ersten Sieg fragt Ritter Dornfels, wem der Knappe die Krone überhaupt bringt. Er wollte das Land schützen. Ohne die Krone beginnt der Wald zu welken.
+- **Ungehorsam:** Der Knappe widersetzt sich seinem Herrn und will die Krone zurückholen. Einstieg ins zweite Level.
+- **Figuren:** Wem man hilft, der zieht ins Lager und eröffnet neue Möglichkeiten (andere Gaben, ein neues Bündnis), keine höheren Werte. Auch Gegner können dazukommen, Dornfels zum Beispiel als Lehrer für den Aufstieg zum Ritter und die neue Waffe.
+- **Zu beachten:** Die Wende überrascht nur einmal und darf den Sieg nicht entwerten, sie muss etwas Neues öffnen. Helfen kostet etwas (Leben, Münzen, ein schwererer Kampf), sonst ist es keine Entscheidung. Höchstens ein, zwei Sätze je Begegnung. Abstand zum Buch halten: keine Nachtwache, kein Klopfen, kein Brief, eigene Namen und Szenen.
+- **Erster Schritt, falls freigegeben:** nur Auftrag, Wende, Lager und eine einzige Figur. Vorher soll sich der Kampf für den Nutzer richtig anfühlen.
+
 ### Weitere Waffen
 
 - **Kriegshammer:** holt weit aus, wirft um, ein Dash bricht den Schlag ab. War bis v0.1.7 fertig gebaut und müsste an Schlagfolge und Gaben angepasst werden.
@@ -96,13 +107,13 @@ Für alle Ideen gilt die Regel für neue Wirkungen aus den freigegebenen Entsche
 
 ### Weitere Level
 
-- **Zweites Level** jenseits der Grenzbrücke mit einer neuen Waffe als Fund oder Belohnung. Was für ein Ort es wird, ist offen.
+- **Zweites Level** jenseits der Grenzbrücke mit einer neuen Waffe als Fund oder Belohnung. Was für ein Ort es wird, ist offen. Anlass wäre der Ungehorsam aus der Geschichte.
 - **Aufstieg zum Ritter:** Der Knappe könnte später sichtbar zum Ritter werden.
 - **Dash über Wasser:** Wasser hält bisher auch beim Dash auf.
 
 ### Weitere Ideen
 
-- **Fortschritt zwischen den Reisen:** Etwas, das auch nach dem Tod bleibt, zum Beispiel ein Lager, in dem man für gesammelte Dinge Neues freischaltet. Lieber neue Möglichkeiten als höhere Werte, sonst wird die Balance unübersichtlich.
+- **Fortschritt zwischen den Reisen:** Etwas, das auch nach dem Tod bleibt, zum Beispiel ein Lager, in dem man für gesammelte Dinge Neues freischaltet oder in das die Figuren aus der Geschichte einziehen. Lieber neue Möglichkeiten als höhere Werte, sonst wird die Balance unübersichtlich.
 - **Mehr zu erzählen:** Die Fürsprecher könnten auf den Verlauf der Reise eingehen, zum Beispiel darauf, woran man zuletzt gescheitert ist.
 - **Schwarze Kerze** (stammt aus der Friedhofszeit und bräuchte eine andere Gestalt): Wer sie anzündet, ruft eine stärkere Gruppe herbei und bekommt dafür mehr. Hauptleute erfüllen inzwischen einen ähnlichen Zweck.
 
