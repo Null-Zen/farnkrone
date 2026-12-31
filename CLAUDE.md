@@ -99,6 +99,17 @@ Grundidee des Nutzers: das Thema aus „Der Brief für den König“ (durch Unge
 - **Zu beachten:** Die Wende überrascht nur einmal und darf den Sieg nicht entwerten, sie muss etwas Neues öffnen. Helfen kostet etwas (Leben, Münzen, ein schwererer Kampf), sonst ist es keine Entscheidung. Höchstens ein, zwei Sätze je Begegnung. Abstand zum Buch halten: keine Nachtwache, kein Klopfen, kein Brief, eigene Namen und Szenen.
 - **Erster Schritt, falls freigegeben:** nur Auftrag, Wende, Lager und eine einzige Figur. Vorher soll sich der Kampf für den Nutzer richtig anfühlen.
 
+### Offenes Königsland
+
+Frage des Nutzers war eine offene Welt mit natürlichen Grenzen, die mit der Zeit fallen, oder mit zu starken Gegnern abseits des Auftrags. Vorschlag dazu ist ein Mittelweg: verbundene Orte statt einer nahtlosen Welt.
+
+- **Karte:** Man sieht das Land, wählt den Weg frei und kann umkehren. Gekämpft wird weiter auf einzelnen, geschlossenen Plätzen.
+- **Auftrag und Abwege:** Der Auftrag führt geradeaus zur Brücke. Abseits warten Figuren, Geheimnisse und stärkere Gegner. Vom Weg abzuweichen ist in der Geschichte schon Ungehorsam.
+- **Grenzen** fallen durch neue Möglichkeiten, nicht durch höhere Werte: Jemand zeigt einen Pfad durchs Moor, oder der Knappe lernt den Dash über Wasser. Zu starke Gegner sind als Grenze gut, wenn man die Gefahr vorher erkennt.
+- **Tod:** Man wacht im Lager auf. Karte und Figuren bleiben, die Gaben sind weg.
+- **Warum nicht ganz offen:** Der Kampf lebt von dichten Plätzen, in offener Landschaft läuft man weg. Außerdem braucht eine offene Welt überall etwas Lohnendes, der Aufwand steckt im Inhalt.
+- **Technik:** Kein Grund für einen Wechsel auf PC. Gezeichnet wird nur der Bildausschnitt, die Landschaft wird berechnet statt gespeichert. Eine nahtlose Welt müsste die Umgebung beim Laufen nachladen, verbundene Orte brauchen das nicht.
+
 ### Weitere Waffen
 
 - **Kriegshammer:** holt weit aus, wirft um, ein Dash bricht den Schlag ab. War bis v0.1.7 fertig gebaut und müsste an Schlagfolge und Gaben angepasst werden.
@@ -109,7 +120,7 @@ Grundidee des Nutzers: das Thema aus „Der Brief für den König“ (durch Unge
 
 - **Zweites Level** jenseits der Grenzbrücke mit einer neuen Waffe als Fund oder Belohnung. Was für ein Ort es wird, ist offen. Anlass wäre der Ungehorsam aus der Geschichte.
 - **Aufstieg zum Ritter:** Der Knappe könnte später sichtbar zum Ritter werden.
-- **Dash über Wasser:** Wasser hält bisher auch beim Dash auf.
+- **Dash über Wasser:** Wasser hält bisher auch beim Dash auf. Könnte im offenen Königsland eine Grenze öffnen.
 
 ### Weitere Ideen
 
