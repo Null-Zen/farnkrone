@@ -114,6 +114,7 @@ Frage des Nutzers war eine offene Welt mit natürlichen Grenzen, die mit der Zei
 
 - **Kriegshammer:** holt weit aus, wirft um, ein Dash bricht den Schlag ab. War bis v0.1.7 fertig gebaut und müsste an Schlagfolge und Gaben angepasst werden.
 - **Speer:** lang und schmal, hält Abstand. Erst nach dem Hammer.
+- **Waffenwechsel während der Reise, dafür einfachere Boni** (Wunsch des Nutzers, erst darüber nachdenken): Die Waffe soll hauptsächlich die eigene Bewegung und das Angriffsmuster ändern, Gaben und Boni treten dahinter zurück. Dafür spricht: Hieb, Abschluss, Dash und Ruf gibt es bei jeder Waffe, die Gaben dafür könnten also für alle gelten. Die Schwertkünste gelten nur fürs Schwert und könnten in den Waffen aufgehen. Zu klären: Wechsel mitten im Kampf (ein weiterer Knopf) oder nur zwischen den Plätzen, wie viele Waffen man trägt, welche Gaben wegfallen und ob ohne sie jede Reise noch anders verläuft. Jede Waffe braucht Lagen, in denen sie die beste ist, sonst wechselt niemand.
 - **Risiko:** Mehr Waffen vervielfachen die Kombinationen. Deshalb wenige, sehr verschiedene. Waffen ändern, wie man sich bewegt, nicht nur den Schaden.
 
 ### Weitere Level
