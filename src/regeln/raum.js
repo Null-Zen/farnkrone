@@ -41,6 +41,7 @@
       o.x += dx; o.y += dy; let b = -1; for (let n = 0; n < 3; n++) {
         let ruhig = true; const l = L.nahe[Math.floor(o.y) * L.breit + Math.floor(o.x)]; if (l) for (const q of l) if (!(S.truemmer.length && S.truemmer.includes(q.k)) && weg(q)) { b = q.k; ruhig = false; }
         if (S.zu) for (const q of L.sperren[S.zu]) if (weg(q)) { b = b < 0 ? RAND : b; ruhig = false; }
+        for (const q of S.faesser) if (q !== o && weg({ x: q.x, y: q.y, r: 0.34 })) { b = b < 0 ? RAND : b; ruhig = false; }
         const f = W.lesen(L, L.geh, o.x, o.y); if (f < r) { const e = 0.2, gx = W.lesen(L, L.geh, o.x + e, o.y) - W.lesen(L, L.geh, o.x - e, o.y), gy = W.lesen(L, L.geh, o.x, o.y + e) - W.lesen(L, L.geh, o.x, o.y - e), g = Math.hypot(gx, gy); if (g > 1e-4) { o.x += gx / g * (r - f); o.y += gy / g * (r - f); } if (r - f > 0.01) { b = b < 0 ? RAND : b; ruhig = false; } }
         if (ruhig) break;
       }

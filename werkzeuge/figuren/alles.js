@@ -1,17 +1,25 @@
 // Einstieg für werkzeuge/figuren.js: window.erzeugen(teil) liefert alle Bilder eines Teils.
 import { figur, lauf, tot, BLICK_BREIT } from './technik.js';
 import { knappe } from './knappe.js';
-import * as W from './waldwesen.js';
+import * as W from './leute.js';
+import * as T from './tiere.js';
 import * as L from './landschaft.js';
 import { grund } from './grund.js';
-const reihe = f => [0, 1, 2, 3, 4].map(f), held = hammer => a => figur(a, hammer ? 'knappehammer' : 'knappe', p => knappe(Object.assign({ hammer }, p)), { steht: [{ atem: 0 }, { atem: 1 }, { atem: 0, blinzelt: true }], lauf: lauf(8), hieb: reihe(hieb => ({ hieb })), hieblauf: reihe(hieb => ({ hieb, phase: hieb / 8 })), stoss: [{ stoss: true }], tot }, hammer ? 144 : 128);
+import { portraets } from './portraet.js';
+const reihe = (n, f) => Array.from({ length: n }, (_, i) => f(i)), schlag = (art, n) => ({ [art]: reihe(n, hieb => ({ art, hieb })), [art + 'lauf']: reihe(n, hieb => ({ art, hieb, phase: hieb / 8 })) }), ein = (...l) => Object.fromEntries(l.map(n => [n, [{ [n]: true }]]));
 const TEILE = Object.assign({
-  knappe: held(false), knappehammer: held(true),
-  keiler: a => figur(a, 'keiler', W.keiler, { lauf: lauf(6), holt: [{ holt: true }], schlag: [{ schlag: true }], duckt: [{ scharrt: true }], sturm: lauf(3).map(p => Object.assign(p, { stuermt: true })), benommen: [{ benommen: true }], tot }, 112),
-  sporling: a => figur(a, 'sporling', W.sporling, { lauf: lauf(6), zielt: [{ zielt: true }], tot }, 112),
-  wurzelwicht: a => figur(a, 'wurzelwicht', W.wurzelwicht, { lauf: lauf(6), holt: [{ holt: true }], schlag: [{ schlag: true }], tot }, 144),
-  raubritter: a => figur(a, 'raubritter', W.raubritter, { lauf: lauf(6), holt: [{ holt: true }], schlag: [{ schlag: true }], tot }, 224),
-  wurzelkoenig: a => figur(a, 'wurzelkoenig', W.wurzelkoenig, { lauf: lauf(6), holt: [{ holt: true }], schlag: [{ schlag: true }], duckt: [{ duckt: true }], wurf: [{ wurf: true }], benommen: [{ benommen: true }], tot }, 256, { blick: BLICK_BREIT }),
-  grund: a => Object.assign(a, grund())
+  knappe: a => figur(a, 'knappe', knappe, { steht: [{ atem: 0 }, { atem: 1 }, { atem: 0, blinzelt: true }], lauf: lauf(8), stoss: [{ stoss: true }], tot }, 128),
+  schlaege: a => { figur(a, 'knappe', knappe, Object.assign({}, schlag('hieb', 5), schlag('rueck', 5)), 128); },
+  schlaege2: a => { figur(a, 'knappe', knappe, Object.assign({}, schlag('schluss', 5), { stich: reihe(3, hieb => ({ art: 'stich', hieb })), ruft: [{ art: 'ruft', hieb: 0, ruft: true }] }), 144); },
+  wolf: a => figur(a, 'wolf', T.wolf, Object.assign({ lauf: lauf(6), sturm: [{ sturm: 0 }, { sturm: 1 }], tot }, ein('duckt', 'schlag', 'benommen')), 112),
+  strolch: a => figur(a, 'strolch', W.strolch, Object.assign({ lauf: lauf(6), tot }, ein('holt', 'schlag', 'benommen')), 128),
+  wilderer: a => figur(a, 'wilderer', W.wilderer, Object.assign({ lauf: lauf(6), tot }, ein('holt', 'schlag', 'benommen')), 112),
+  zuendler: a => figur(a, 'zuendler', W.zuendler, Object.assign({ lauf: lauf(6), tot }, ein('holt', 'schlag', 'benommen')), 128),
+  schildner: a => figur(a, 'schildner', W.schildner, Object.assign({ lauf: lauf(6), tot }, ein('duckt', 'sturm', 'schlag', 'offen', 'benommen')), 144),
+  scheuche: a => figur(a, 'scheuche', T.scheuche, Object.assign({ lauf: lauf(4), tot }, ein('holt', 'benommen')), 128),
+  voegel: a => { figur(a, 'kraehe', T.flieger('nacht', null, 0.85), { lauf: [{ fluegel: 0.8 }, { fluegel: -0.6 }] }, 64); figur(a, 'falke', T.flieger('fell', 'weiss', 1.15), { lauf: [{ fluegel: 0.9 }, { fluegel: -0.6 }] }, 80); },
+  zoellner: a => figur(a, 'zoellner', W.zoellner, Object.assign({ lauf: lauf(6), tot }, ein('holt', 'schlag', 'hoch', 'wurf', 'benommen', 'erwacht')), 256, { blick: BLICK_BREIT }),
+  dornfels: a => figur(a, 'dornfels', W.dornfels, Object.assign({ lauf: lauf(6), tot }, ein('duckt', 'sturm', 'holt', 'schlag', 'erde', 'wurf', 'ruf', 'benommen', 'erwacht')), 224),
+  grund: a => Object.assign(a, grund()), portraets
 }, L.TEILE);
 window.namen = Object.keys(TEILE); window.erzeugen = teil => { const a = {}; TEILE[teil](a); return a; };

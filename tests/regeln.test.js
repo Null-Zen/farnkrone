@@ -1,130 +1,153 @@
 // Einzelne Regeln
 const test = require('node:test'), assert = require('node:assert/strict'), G = require('../werkzeuge/regeln-laden');
-const { Kampf, Level, Raum, Zauber, Waffen, Karten } = G, W = Waffen.WERTE, ARTEN = G.KI.gegner.ARTEN, STILL = { x: 0, y: 0, sprint: false };
-// Ein leerer Kampf auf dem Platz des Wurzelkönigs, ohne dass eine Gruppe erscheint. frei: ohne Findlinge und Bäume, der Held steht in der Mitte
-function arena(waffe = 'schwert', gaben = {}, saat = 3, frei = true) { const S = Object.assign(Kampf.neu(saat, 'wald', waffe), { gaben }), L = Level.von(S), r = Level.raum(L, 'boss'); for (const g of S.gruppen) g.stand = 'besiegt'; if (frei) S.truemmer = L.objekte.map(o => o.k); S.held.x = r.mx; S.held.y = r.my; return { S, L, r }; }
-function gegner(S, art, x, y, w = Math.PI) { const A = ARTEN[art], e = { nr: S.nr++, art, x, y, w, r: A.r, leben: A.leben, voll: A.leben, tempo: A.tempo, schaden: A.schaden, zu: 'lauf', t: 0, cd: 99, offen: 0, bann: 0, traege: 1, sx: 0, sy: 0, blitz: 0, gruppe: 'test', geht: false }; S.gegner.push(e); return e; }
-const laufen = (S, n, ein = STILL) => { const l = []; for (let i = 0; i < n; i++) l.push(...Kampf.schritt(S, ein)); return l; };
+const { Kampf, Level, Gunst, Schwert, Wald, Raum } = G, H = Schwert.HELD, B = Schwert.SCHLAG, ARTEN = G.KI.gegner.ARTEN, STILL = { x: 0, y: 0 };
+// Auf der Grenzbrücke, ohne dass der Ritter kommt. Der Held steht in der Mitte, Grenzsteine und Krüge sind weg
+function arena(gaben = {}, kunst = [], saat = 3) {
+  const S = Kampf.neu(saat); S.ort.nr = 10; S.wege = [{ art: 'boss', lohn: 'boss', haupt: false }]; S.ziel = 0; for (const [id, r] of Object.entries(gaben)) S.gaben[id] = { r, s: 1 }; S.kunst = kunst; Kampf.wechseln(S);
+  const L = Level.von(S), h = S.held; S.warten = 1e9; S.truemmer = L.objekte.map(o => o.k); S.urnen = []; S.faesser = []; h.x = L.raum.mx; h.y = L.raum.my; h.cd = 0; return { S, L, h };
+}
+// Ein Gegner, der nichts tut. zaeh: übersteht alles
+function gegner(S, art, dx, dy, { haupt = false, w = Math.PI, zaeh = true } = {}) { const e = Kampf.setzen(S, art, S.held.x + dx, S.held.y + dy, haupt); Object.assign(e, { zu: 'lauf', t: 0, cd: 1e9, tempo: 0, w }); if (zaeh) e.leben = e.voll = 5000; return e; }
+const laufen = (S, n, ein = STILL) => { const l = []; for (let i = 0; i < n; i++) l.push(...Kampf.schritt(S, i ? { x: ein.x, y: ein.y } : ein)); return l; }, weg = e => e.voll - e.leben, schuss = (S, x, schaden = 10) => S.schuesse.push({ x: S.held.x + x, y: S.held.y, w: Math.PI, v: 10, t: 2, schaden, art: 'pfeil', von: 0 });
+const schlaege = l => l.filter(e => e.a === 'schlag').map(e => e.art);
 
-test('Dash: in Laufrichtung, im Stand in Blickrichtung, drei Sekunden Pause', () => {
-  const { S } = arena(), x = S.held.x; laufen(S, 1, { x: 0, y: 1, sprint: false }); laufen(S, 1, { x: 0, y: 0, sprint: true }); const y = S.held.y; laufen(S, 12); assert.ok(S.held.y - y > 1.5, 'Blickrichtung unten'); assert.ok(Math.abs(S.held.x - x) < 0.01);
-  const vor = S.held.x; laufen(S, 20, { x: 1, y: 0, sprint: true }); assert.ok(S.held.x - vor < 1.6, 'kein zweiter Dash'); laufen(S, 160); assert.equal(S.held.sprintcd, 0);
+test('Dash: in Laufrichtung, im Stand in Blickrichtung, zwei auf Vorrat, einzeln nachgeladen', () => {
+  const { S, h } = arena(), x = h.x; laufen(S, 1, { x: 0, y: 1 }); const y = h.y; laufen(S, 12, { x: 0, y: 0, sprint: true }); assert.ok(h.y - y > 2, 'Blickrichtung unten'); assert.ok(Math.abs(h.x - x) < 0.01); assert.equal(h.dashs, 1);
+  laufen(S, 12, { x: -1, y: 0, sprint: true }); assert.ok(x - h.x > 2); assert.equal(h.dashs, 0); const vor = h.x; const l = laufen(S, 6, { x: 0, y: 0, sprint: true }); assert.ok(!l.some(e => e.a === 'sprint'), 'leer'); assert.ok(Math.abs(h.x - vor) < 0.01);
+  laufen(S, Math.ceil(H.dashTakt * 60)); assert.equal(h.dashs, 1); laufen(S, Math.ceil(H.dashTakt * 60)); assert.equal(h.dashs, 2); laufen(S, 200); assert.equal(h.dashs, 2);
 });
-test('Dash: unverwundbar, Ausweichen verkürzt die Pause nicht', () => {
-  const { S } = arena(), h = S.held; S.schuesse.push({ x: h.x + 2, y: h.y, w: Math.PI, v: 10, t: 2, schaden: 10, art: 'spore', von: 0 }); const l = laufen(S, 14, { x: 1, y: 0, sprint: true });
-  assert.ok(!l.some(e => e.a === 'verletzt')); assert.equal(h.leben, 100); assert.ok(h.sprintcd > 2.7);
+test('Dash: kurz unverwundbar, auch gegen einen Ring', () => {
+  const { S, h } = arena(); schuss(S, 1.5); S.ringe.push({ x: h.x + 2, y: h.y, r: 1, v: 6.4, bis: 13, schaden: 12, traf: 0 }); const l = laufen(S, 13, { x: 1, y: 0, sprint: true }); assert.ok(!l.some(e => e.a === 'verletzt')); assert.equal(h.leben, h.voll);
+  const b = arena(); schuss(b.S, 1); laufen(b.S, 13); assert.equal(b.h.leben, b.h.voll - 10);
 });
-test('Wurzelwicht: vorn gedeckt, hinten offen, die Lanze bricht die Rinde', () => {
-  const schaden = (w, vorher) => { const { S } = arena(), e = gegner(S, 'wurzelwicht', S.held.x + 1.4, S.held.y, w); if (vorher) vorher(S, e); e.traege = 0; const l = laufen(S, 18); assert.ok(l.some(q => q.a === 'treffer' || q.a === 'gedeckt')); return e.voll - e.leben; };
-  const vorn = schaden(Math.PI), hinten = schaden(0); assert.ok(hinten > vorn * 3, `${hinten} gegen ${vorn}`);
-  const { S } = arena(), e = gegner(S, 'wurzelwicht', S.held.x + 4, S.held.y); S.zauber.push({ id: 'lanze', rang: 1, evo: null, cd: 0 }); laufen(S, 2); assert.equal(e.voll - e.leben, 68, 'doppelt gegen Wurzelwichte'); assert.ok(e.offen > 1);
+test('Schwert: zwei Hiebe, dann der Abschluss, nach einer Pause von vorn', () => {
+  const { S, h } = arena(), e = gegner(S, 'dornfels', 1.5, 0); assert.deepEqual(schlaege(laufen(S, 120)).slice(0, 5), ['hieb', 'rueck', 'schluss', 'hieb', 'rueck']); assert.ok(weg(e) >= B.hieb.schaden * 2 + B.schluss.schaden);
+  h.folge = 2; h.ruhe = Schwert.FENSTER + 0.1; h.cd = 0; h.hieb = 0; assert.equal(schlaege(laufen(S, 20))[0], 'hieb');
 });
-test('Schutzaura fängt alle Geschosse, Spiegelaura wirft zurück', () => {
-  const { S } = arena(), h = S.held, e = gegner(S, 'sporling', h.x + 5, h.y); e.cd = 99; S.zauber.push({ id: 'aura', rang: 1, evo: 'a', cd: 0 }); for (const q of [-0.2, 0, 0.2]) S.schuesse.push({ x: h.x + 2, y: h.y + q, w: Math.PI, v: 10, t: 2, schaden: 10, art: 'spore', von: e.nr });
-  laufen(S, 60); assert.equal(h.leben, 100); assert.ok(e.leben < e.voll, 'Sporling getroffen');
+test('Schwert: trifft nach vorn, nicht nach hinten, schlägt auch im Laufen', () => {
+  const { S } = arena(), vorn = gegner(S, 'dornfels', 1.4, 0), hinten = gegner(S, 'dornfels', -1.9, 0); laufen(S, 8); assert.equal(weg(vorn), B.hieb.schaden); assert.equal(weg(hinten), 0);
+  const b = arena(); gegner(b.S, 'dornfels', 1.2, 1); assert.ok(schlaege(laufen(b.S, 20, { x: 0, y: 1 })).length, 'im Laufen');
 });
-test('Schildwurf bevorzugt Sporlinge und springt weiter', () => {
-  const { S } = arena(), h = S.held, k = gegner(S, 'keiler', h.x + 3, h.y + 0.5), s = gegner(S, 'sporling', h.x + 5, h.y); S.zauber.push({ id: 'schildwurf', rang: 1, evo: null, cd: 0 }); laufen(S, 26); assert.equal(s.leben <= 0 || s.voll - s.leben > 30, true); laufen(S, 20); assert.ok(k.leben < k.voll);
+test('Stich: der erste Schlag gleich nach einem Dash, lang und schmal', () => {
+  const { S } = arena(), e = gegner(S, 'dornfels', 5.6, 0), neben = gegner(S, 'dornfels', 5, 1.9); const l = laufen(S, 30, { x: 1, y: 0, sprint: true }); assert.equal(schlaege(l)[0], 'stich'); assert.ok(weg(e) >= B.stich.schaden); assert.ok(weg(neben) < weg(e) || weg(neben) === 0);
+  const b = arena(); laufen(b.S, 11, { x: 1, y: 0, sprint: true }); laufen(b.S, 30); gegner(b.S, 'dornfels', 1.4, 0); assert.equal(schlaege(laufen(b.S, 12))[0], 'hieb', 'zu spät für den Stich');
 });
-test('Keine versteckten Zuschläge: Evolutionen ändern nur, was ihr Text nennt', () => {
-  const w = (id, rang, evo) => Zauber.werte({ id, rang, evo }), nennt = { 'boden:a': ['radius', 'langsam'], 'boden:b': ['radius', 'heilt'], 'lanze:a': ['laenge', 'breite', 'durchHohes', 'takt'], 'lanze:b': ['bruch', 'schaden'], 'aura:a': ['spiegel'], 'aura:b': ['vergeltung'], 'schildwurf:a': ['spruenge'], 'schildwurf:b': ['spruenge', 'schaden', 'bann'] };
-  for (let r = 1; r <= 3; r++) for (const [k, l] of Object.entries(nennt)) { const [id, evo] = k.split(':'), a = w(id, r, null), b = w(id, r, evo); for (const n of new Set([...Object.keys(a), ...Object.keys(b)])) if (typeof (b[n] ?? a[n]) !== 'object' && !l.includes(n)) assert.equal(b[n], a[n], `${k} ändert ${n}`); }
-  assert.equal(w('lanze', 1, 'b').schaden, w('lanze', 1, null).schaden * 1.5); assert.equal(w('schildwurf', 1, 'a').spruenge, w('schildwurf', 1, null).spruenge + 4);
-  assert.equal(Karten.karte('rang:schildwurf', { zauber: [{ id: 'schildwurf', evo: 'b' }] }).text, 'Mehr Schaden.'); assert.match(Karten.karte('rang:schildwurf', { zauber: [{ id: 'schildwurf', evo: null }] }).text, /Sprung/); assert.match(Zauber.ZAUBER.lanze.text, /Wurzelwichte auf und trifft sie doppelt/);
+test('Abschluss und Stich brechen Angriffe kleiner Gegner ab, Hiebe und Große nicht', () => {
+  const probe = (art, folge, haupt) => { const { S, h } = arena(), e = gegner(S, art, 1.4, 0, { haupt }); e.zu = 'holt'; e.t = 9; if (haupt) e.panzer = e.pvoll = 5000; S.marken.push({ von: e.nr, x: e.x, y: e.y, t: 0, dauer: 9, art: 'kreis', r: 1 }); h.folge = folge; h.ruhe = 0; laufen(S, 11); return [e.zu, S.marken.length]; };
+  assert.deepEqual(probe('strolch', 2), ['lauf', 0]); assert.deepEqual(probe('strolch', 0), ['holt', 1]); assert.deepEqual(probe('zoellner', 2), ['holt', 1]); assert.deepEqual(probe('strolch', 2, true), ['holt', 1], 'Hauptmann in Rüstung');
 });
-test('Zahlen in den Kartentexten stimmen mit den Werten überein', () => {
-  const t = id => Waffen.GABEN[id].text; for (const [id, muster] of Object.entries({ kraft: `${W.kraft * 100} %`, tanz: `${Math.round((W.tanz - 1) * 100)} %`, segen: `um ${W.segen}\\.`, leben: `^${W.leben} mehr Leben und sofort ${W.heilt} `, atem: `mit ${W.atem} Leben` })) assert.match(t(id), new RegExp(muster), id);
-  assert.equal(W.nachhall, 3); assert.match(t('nachhall'), /dritte/); assert.equal(W.sprint, 1); assert.match(t('sprint'), /eine Sekunde/); assert.equal(W.anlauf, 2); assert.match(t('anlauf'), /doppelt/); assert.equal(W.bebenWeit, 5); assert.match(t('beben'), /fünf Schritte/); assert.equal(W.wirbelWeit, 0.5); assert.match(t('wirbel'), /halben Schritt/); assert.equal(1 / W.paradePause, 2); assert.match(t('parade'), /zweimal je Sekunde/);
+test('Schildknecht: vorn gedeckt, hinten offen, der Abschluss schlägt den Schild beiseite', () => {
+  const probe = (w, folge) => { const { S, h } = arena(), e = gegner(S, 'schildner', 1.4, 0, { w }); h.folge = folge; h.ruhe = 0; const l = laufen(S, 11); return [weg(e), l.some(q => q.a === 'gedeckt'), e.offen > 0]; };
+  assert.deepEqual(probe(Math.PI, 0), [0, true, false]); assert.deepEqual(probe(0, 0), [B.hieb.schaden, false, false]); assert.deepEqual(probe(Math.PI, 2), [B.schluss.schaden, false, true]);
 });
-test('Geweihter Boden: Weihefeld verlangsamt, Heilquell heilt', () => {
-  const { S } = arena(), h = S.held; gegner(S, 'wurzelwicht', h.x + 2, h.y); S.zauber.push({ id: 'boden', rang: 1, evo: 'b', cd: 0 }); h.leben = 50; h.schon = 9; laufen(S, 60); assert.ok(h.leben > 51.5);
-  const b = arena(), e = gegner(b.S, 'keiler', b.S.held.x + 2, b.S.held.y); b.S.zauber.push({ id: 'boden', rang: 1, evo: 'a', cd: 0 }); laufen(b.S, 2); assert.equal(e.traege, 0.5);
+test('Hauptmann: erst die Rüstung, sie bricht und er ist benommen', () => {
+  const { S } = arena(), e = gegner(S, 'strolch', 1.4, 0, { haupt: true, zaeh: false }); assert.ok(e.panzer > 0 && e.haupt); e.panzer = 10; const l = laufen(S, 8); assert.ok(l.some(q => q.a === 'gebrochen')); assert.equal(e.zu, 'benommen'); assert.equal(e.leben, e.voll, 'der Rest geht verloren');
 });
-test('Heilkugeln heilen und bleiben bei vollem Leben liegen', () => {
-  const { S } = arena(), h = S.held; S.kugeln.push({ x: h.x, y: h.y, t: 0 }); laufen(S, 60); assert.equal(S.kugeln.length, 1); assert.ok(Number.isFinite(S.kugeln[0].x)); h.leben = 50; laufen(S, 5); assert.equal(h.leben, 63); assert.equal(S.kugeln.length, 0);
+test('Benommen: wehrt sich nicht und nimmt doppelten Schaden, egal wovon', () => {
+  for (const art of ['strolch', 'zoellner']) { const { S, L } = arena(), e = gegner(S, art, 4, 0); e.zu = 'benommen'; e.t = 1; Kampf.treffen(S, L, e, 20, { x: 0, y: 0, quelle: 'schwert' }); assert.equal(weg(e), 40, art); Kampf.treffen(S, L, e, 20, { x: 0, y: 0, quelle: 'glut', still: true }); assert.equal(weg(e), 80); laufen(S, 62); assert.notEqual(e.zu, 'benommen'); }
 });
-test('Schwert: trifft im Bogen, Wirbelhieb rundum und weiter, Klingentanz im Laufen schneller', () => {
-  const probe = (gaben, x) => { const { S } = arena('schwert', gaben), h = S.held; gegner(S, 'raubritter', h.x + 1.5, h.y); const e = gegner(S, 'raubritter', h.x + x, h.y); laufen(S, 10); return e.leben < e.voll; };
-  assert.equal(probe({}, -2), false, 'hinten nicht'); assert.equal(probe({ wirbel: 1 }, -2), true, 'rundum'); assert.equal(probe({ wirbel: 1 }, -3.6), false);
-  const zahl = (gaben, y) => { const { S } = arena('schwert', gaben), h = S.held, e = gegner(S, 'wurzelkoenig', h.x + 1.5, h.y); e.cd = 999; e.tempo = 0; let n = 0; for (let i = 0; i < 240; i++) { e.x = h.x + 1.5; e.y = h.y; e.zu = 'lauf'; e.cd = 9; n += Kampf.schritt(S, { x: 0, y: y ? Math.sin(i / 20) > 0 ? 1 : -1 : 0, sprint: false }).filter(q => q.a === 'schlag').length; } return n; };
-  assert.ok(zahl({ tanz: 1 }, true) > zahl({}, true) * 1.18); assert.equal(zahl({ tanz: 1 }, false), zahl({}, false), 'im Stand nicht');
+test('Schmiedekunst: jede verändert das Schwert so, wie es dasteht', () => {
+  const W = Schwert.WERTE, t = k => Schwert.KUNST[k].text; assert.equal(W.langklinge, 0.5); assert.match(t('langklinge'), /halben Schritt/); assert.equal(W.lanzeWeit, 2); assert.match(t('lanzenstich'), /zwei Schritte.*doppelten/); assert.equal(W.lanzeHart, 2); assert.equal(W.welleWeit, 5); assert.match(t('klingenwelle'), new RegExp(`fünf Schritte.*<b>${W.welle}<`));
+  const reicht = (kunst, x) => { const { S } = arena({}, kunst), e = gegner(S, 'dornfels', x, 0); laufen(S, 10); return weg(e) > 0; }, x = B.hieb.reich + ARTEN.dornfels.r + 0.3; assert.equal(reicht([], x), false); assert.equal(reicht(['langklinge'], x), true);
+  const z = arena({}, ['zweitakt']); gegner(z.S, 'dornfels', 1.4, 0); assert.deepEqual(schlaege(laufen(z.S, 60)).slice(0, 3), ['hieb', 'schluss', 'hieb']);
+  const rund = kunst => { const { S, h } = arena({}, kunst); gegner(S, 'dornfels', 1.4, 0); const e = gegner(S, 'dornfels', -2, 0); h.folge = 2; h.ruhe = 0; laufen(S, 11); return weg(e); }; assert.equal(rund([]), 0); assert.equal(rund(['wirbel']), B.schluss.schaden);
+  const a = Schwert.werte({ kunst: ['lanzenstich'] }, 'stich'); assert.deepEqual([a.reich, a.schaden], [B.stich.reich + 2, B.stich.schaden * 2]);
+  const w = arena({}, ['klingenwelle']); gegner(w.S, 'dornfels', 1.4, 0); const f = gegner(w.S, 'dornfels', 4.5, 0); laufen(w.S, 30); assert.equal(weg(f), W.welle);
 });
-test('Parade: schlägt Geschosse aus der Luft, aber nicht jedes', () => {
-  const { S } = arena('schwert', { parade: 1 }), h = S.held, pfeil = x => S.schuesse.push({ x: h.x + x, y: h.y, w: Math.PI, v: 10, t: 2, schaden: 10, art: 'spore', von: 0 }); pfeil(3); const l = laufen(S, 30); assert.ok(l.some(q => q.a === 'parade')); assert.equal(h.leben, 100); laufen(S, 40); pfeil(3); pfeil(3.4); laufen(S, 40); assert.equal(h.leben, 90, 'der zweite kommt durch');
+
+// ---------- Gaben ----------
+const G1 = (id, r = 0) => Gunst.rechne(id, r, 1);
+test('Jede Gabe für Hieb, Abschluss, Dash und Ruf macht den Schaden, der dasteht', () => {
+  const probe = (id, dx = 1.4) => { const { S, h } = arena({ [id]: 0 }), e = gegner(S, 'strolch', dx, 0); e.tempo = 0; h.ruf = 100; return { S, h, e }; }, von = (S, q) => Math.round(S.bilanz.schaden[q] || 0);
+  let p = probe('glutklinge'); laufen(p.S, 10); p.h.cd = 99; laufen(p.S, 200); assert.ok(Math.abs(von(p.S, 'glut') - G1('glutklinge')) <= G1('glutklinge') / 6 + 1, 'Glut ' + von(p.S, 'glut'));
+  for (const id of ['funkenschlag', 'glockenschlag', 'boee']) { p = probe(id); p.h.folge = 2; p.h.ruhe = 0; laufen(p.S, 10); p.h.cd = 99; laufen(p.S, 40); assert.equal(von(p.S, id), G1(id), id); }
+  p = probe('nachklang'); laufen(p.S, 8); p.h.cd = 99; laufen(p.S, 50); assert.equal(von(p.S, 'nachklang'), 0, 'erst nach einer Sekunde'); laufen(p.S, 20); assert.equal(von(p.S, 'nachklang'), G1('nachklang'));
+  p = probe('faehrte'); p.h.folge = 2; p.h.ruhe = 0; laufen(p.S, 10); const vor = weg(p.e); p.h.cd = 0; laufen(p.S, 40); assert.equal(weg(p.e) - vor >= B.hieb.schaden + G1('faehrte'), true);
+  for (const id of ['falkenstoss', 'windsprung', 'droehnen']) { p = probe(id, id === 'droehnen' ? 1.5 : 3.4); p.h.cd = 99; laufen(p.S, 40, { x: id === 'droehnen' ? 0 : 1, y: id === 'droehnen' ? 1 : 0, sprint: true }); assert.equal(von(p.S, id), G1(id), id); }
+  p = probe('feuerspur', 2); laufen(p.S, 1, { x: 1, y: 0, sprint: true }); p.h.cd = 99; laufen(p.S, 130); assert.ok(Math.abs(von(p.S, 'feuerspur') - G1('feuerspur') * 2) <= G1('feuerspur') * 0.45, 'Feuerspur ' + von(p.S, 'feuerspur'));
+  for (const [id, soll] of [['esse', 5], ['muehlsturm', 4], ['schwarm', 10], ['gelaeut', 1]]) { p = probe(id); p.h.cd = 1e9; laufen(p.S, 330, { x: 0, y: 0, ruf: true }); assert.ok(Math.abs(von(p.S, id) - G1(id) * soll) <= G1(id) * 0.3, `${id} ${von(p.S, id)}`); assert.equal(p.h.ruf < 100, true); }
 });
-test('Hammer: holt aus, wirft um, geht durch Schilde, unterbricht Angriffe', () => {
-  const { S } = arena('hammer'), h = S.held, e = gegner(S, 'wurzelwicht', h.x + 1.6, h.y, Math.PI); e.zu = 'holt'; e.t = 0.6; S.marken.push({ von: e.nr, t: 0, art: 'bogen', dauer: 0.6 }); let l = laufen(S, 20); assert.equal(e.leben, e.voll, 'noch beim Ausholen'); l = laufen(S, 8);
-  assert.ok(l.some(q => q.a === 'schlag' && q.n === 1)); assert.equal(e.voll - e.leben, Waffen.WAFFEN.hammer.schaden, 'voller Schaden von vorn'); assert.equal(e.liegt, 1); assert.equal(S.marken.length, 0, 'Angriff abgebrochen'); laufen(S, 20); assert.equal(h.leben, 100); laufen(S, 30); assert.ok(!e.liegt, 'steht wieder auf');
-  const b = arena('hammer'), r = gegner(b.S, 'raubritter', b.S.held.x + 1.6, b.S.held.y); laufen(b.S, 28); assert.ok(r.leben < r.voll); assert.ok(!r.liegt, 'Große fallen nicht um');
+test('Falkenauge ist so oft kritisch, wie es dasteht, und kritisch ist dreifach', () => {
+  const { S } = arena({ adlerauge: 2 }); gegner(S, 'dornfels', 1.4, 0).leben = 1e6; let n = 0, k = 0; for (let i = 0; i < 9000; i++) for (const e of Kampf.schritt(S, STILL)) if (e.a === 'treffer' && e.schlag !== 'schluss') { n++; if (e.krit) { k++; assert.equal(e.wert, B.hieb.schaden * 3); } }
+  assert.ok(Math.abs(k / n * 100 - G1('adlerauge', 2)) < 7, `${k} von ${n}`); assert.equal(Kampf.KRIT, 3); assert.match(Gunst.LEUTE.wilda.regel, /dreifach/);
 });
-test('Hammer: Ein Dash bricht den Schlag ab, danach ist er sofort wieder bereit', () => {
-  const { S } = arena('hammer'), h = S.held, e = gegner(S, 'raubritter', h.x + 1.5, h.y); laufen(S, 10); assert.ok(h.hieb > 0); const l = laufen(S, 1, { x: 0, y: 1, sprint: true }); assert.ok(l.find(q => q.a === 'sprint').brach); assert.equal(h.hieb, 0); assert.equal(h.cd, 0); assert.equal(e.leben, e.voll);
-  const v = arena('hammer'), x = v.S.held.x; gegner(v.S, 'raubritter', x + 1.6, v.S.held.y).traege = 0; laufen(v.S, 20, { x: -1, y: 0, sprint: false }); assert.ok(x - v.S.held.x < 4.1 * 20 / 60 * 0.7, 'beim Ausholen langsamer');
+test('Wind: stößt fort, der Anprall schadet und mit Hartem Anprall benommen', () => {
+  const probe = gaben => { const { S } = arena(gaben), e = gegner(S, 'strolch', 1.4, 0), z = gegner(S, 'dornfels', 3.6, 0); z.leben = z.voll; laufen(S, 8); S.held.cd = 99; const l = laufen(S, 20); return { S, e, l }; }; let p = probe({ rueckenwind: 0 }); assert.ok(p.l.some(q => q.a === 'anprall')); assert.equal(p.S.bilanz.schaden.anprall, G1('rueckenwind')); assert.notEqual(p.e.zu, 'benommen'); p = probe({ rueckenwind: 0, prallschlag: 0 }); assert.equal(p.e.zu, 'benommen');
+  const b = arena({ windsprung: 0 }); schuss(b.S, 5); laufen(b.S, 12, { x: 1, y: 0, sprint: true }); assert.equal(b.S.schuesse.length, 0, 'bläst Geschosse weg');
 });
-test('Hammerkarten: Anlauf doppelt, Beben trifft dahinter, Dominostein reißt mit', () => {
-  const grund = Waffen.WAFFEN.hammer.schaden, a = arena('hammer', { anlauf: 1 }), h = a.S.held, e = gegner(a.S, 'raubritter', h.x + 1.6, h.y); h.anlauf = 1; laufen(a.S, 27); assert.equal(e.voll - e.leben, grund * 2); assert.equal(h.anlauf, 0);
-  const b = arena('hammer', { beben: 1 }); gegner(b.S, 'raubritter', b.S.held.x + 1.5, b.S.held.y); const f = gegner(b.S, 'raubritter', b.S.held.x + 5, b.S.held.y); laufen(b.S, 27); assert.equal(f.voll - f.leben, grund); const b2 = arena('hammer', { beben: 1 }); gegner(b2.S, 'raubritter', b2.S.held.x + 1.5, b2.S.held.y); const s = gegner(b2.S, 'sporling', b2.S.held.x + 5, b2.S.held.y); laufen(b2.S, 27); assert.equal(s.liegt || s.leben <= 0, true, 'fällt um');
-  const k = arena('hammer', { kegel: 1 }); gegner(k.S, 'wurzelwicht', k.S.held.x + 1.6, k.S.held.y); const g = gegner(k.S, 'wurzelwicht', k.S.held.x + 3.08, k.S.held.y); g.tempo = 0; laufen(k.S, 45); assert.equal(g.voll - g.leben, grund); assert.equal(k.S.bilanz.schaden.kegel, grund); assert.equal(g.liegt, 1);
+test('Nebenher: jede Gabe tut, was dasteht', () => {
+  let { S, h } = arena({ haertung: 0 }); schuss(S, 1); laufen(S, 12); assert.equal(h.leben, h.voll); h.schon = 0; schuss(S, 1); laufen(S, 12); assert.equal(h.leben, h.voll - 10, 'nur der erste');
+  ({ S, h } = arena({ jagdfieber: 0 })); h.dashs = 0; gegner(S, 'strolch', 1.4, 0).leben = 1; laufen(S, 8); assert.equal(h.dashs, 1);
+  ({ S, h } = arena({ fluegel: 0 })); assert.equal(Kampf.vorrat(S), 3); assert.equal(h.dashs, 3);
+  ({ S, h } = arena({ erstschlag: 0 })); const e = gegner(S, 'strolch', 1.4, 0); laufen(S, 8); assert.equal(weg(e), B.hieb.schaden + G1('erstschlag')); laufen(S, 18); assert.equal(weg(e), B.hieb.schaden * 2 + G1('erstschlag'));
+  ({ S, h } = arena({ weissglut: 0, glutklinge: 0 })); const f = gegner(S, 'strolch', 1.4, 0), n = gegner(S, 'dornfels', 2.6, 0.6); f.leben = 1; f.glut = 3; laufen(S, 8); assert.equal(S.bilanz.schaden.weissglut, G1('weissglut')); assert.ok(weg(n) >= G1('weissglut'));
+  ({ S, h } = arena({ schutzengel: 0 })); h.leben = 5; schuss(S, 1, 50); laufen(S, 12); assert.equal(h.leben, G1('schutzengel')); assert.equal(S.phase, 'lauf'); assert.ok(!S.gaben.schutzengel && !Gunst.offen(S, 'schutzengel'), 'nur einmal je Reise'); h.schon = 0; schuss(S, 1, 500); laufen(S, 12); assert.equal(S.phase, 'ende');
+  const T = Kampf.neu(4); T.gaben.andacht = { r: 0, s: 1 }; T.held.leben = 50; T.ziel = 0; Kampf.wechseln(T); assert.equal(T.held.leben, 50 + G1('andacht'));
 });
-test('Gemeinsame Karten: Nachhall jeder dritte Schlag, Letzter Segen heilt, Geweihte Waffe', () => {
-  const { S } = arena('schwert', { nachhall: 1 }), h = S.held, e = gegner(S, 'wurzelkoenig', h.x + 1.6, h.y); e.tempo = 0; const l = laufen(S, 100); assert.equal(l.filter(q => q.a === 'nachhall').length, Math.floor(l.filter(q => q.a === 'schlag').length / 3));
-  const b = arena('schwert', { segen: 1 }), k = gegner(b.S, 'keiler', b.S.held.x + 1.2, b.S.held.y); k.leben = 5; b.S.held.leben = 50; laufen(b.S, 12); assert.equal(b.S.held.leben, 52);
-  const c = arena('schwert', { kraft: 2 }), r = gegner(c.S, 'raubritter', c.S.held.x + 1.5, c.S.held.y); laufen(c.S, 10); assert.ok(Math.abs(r.voll - r.leben - 14 * 1.7) < 1e-9);
+test('Bündnisse: brauchen zwei Leute und verbinden ihre Gaben', () => {
+  let { S } = arena({ boee: 0, funkenflug: 0, haertung: 0 }), e = gegner(S, 'strolch', 1.4, 0); S.held.folge = 2; S.held.ruhe = 0; laufen(S, 14); assert.ok(e.glut > 2 && Math.abs(e.glutd * 3 - 45) < 0.01, 'Wind trägt Glut');
+  ({ S } = arena({ nachklang: 0, weckruf: 0 })); e = gegner(S, 'strolch', 1.4, 0); laufen(S, 8); S.held.cd = 99; laufen(S, 65); assert.equal(S.bilanz.schaden.nachklang, G1('nachklang') * 3);
+  ({ S } = arena({ nachklang: 0, schmiedeglocke: 0 })); gegner(S, 'dornfels', 1.4, 0); e = gegner(S, 'dornfels', 2.2, 1.3); laufen(S, 8); const vor = weg(e); S.held.cd = 99; laufen(S, 65); assert.ok(weg(e) - vor >= G1('nachklang'));
+  ({ S } = arena({ falkenstoss: 0, aufwind: 0 })); gegner(S, 'dornfels', 4, 0); S.held.cd = 99; laufen(S, 60, { x: 0, y: 1, sprint: true }); assert.equal(S.bilanz.schaden.falkenstoss, G1('falkenstoss') * 2);
+  ({ S } = arena({ kirchweih: 0 })); e = gegner(S, 'strolch', 1.4, 0); e.leben = 1; e.zu = 'benommen'; e.t = 9; laufen(S, 8); assert.ok(S.drops.some(d => d.art === 'muenze'));
+  const T = Kampf.neu(3); T.gaben = { glutklinge: { r: 0, s: 1 } }; assert.equal(Gunst.offen(T, 'beutezug'), false); T.gaben.falkenstoss = { r: 0, s: 1 }; assert.equal(Gunst.offen(T, 'beutezug'), true); assert.equal(Gunst.offen(T, 'weckruf'), false);
 });
-test('Karten für dich selbst: Herz, Schritt, Lichtschritt, Zweiter Atem', () => {
-  const nimm = (S, k) => { S.phase = 'karten'; S.wahl = [k]; assert.ok(Kampf.waehlen(S, 0)); }, { S } = arena(), h = S.held; h.leben = 40; nimm(S, 'frei:leben'); assert.deepEqual([h.voll, h.leben], [120, 85]); nimm(S, 'frei:sprint'); assert.equal(h.sprintTakt, 2);
-  nimm(S, 'frei:licht'); const e = gegner(S, 'raubritter', h.x + 1.8, h.y); e.traege = 0; h.cd = 9; h.sprintcd = 0; laufen(S, 12, { x: 1, y: 0, sprint: true }); assert.equal(e.voll - e.leben, W.licht, 'nur einmal je Dash');
-  const b = arena(); nimm(b.S, 'frei:atem'); const treffer = () => b.S.schuesse.push({ x: b.S.held.x + 1, y: b.S.held.y, w: Math.PI, v: 10, t: 2, schaden: 500, art: 'spore', von: 0 }); treffer(); b.S.held.schon = 0; laufen(b.S, 20); assert.equal(b.S.held.leben, 40); assert.equal(b.S.phase, 'lauf'); b.S.held.schon = 0; treffer(); laufen(b.S, 20); assert.equal(b.S.phase, 'ende');
+test('Ein Platz fasst eine Gabe, eine neue ersetzt die alte, Stufen heben den Wert', () => {
+  const { S } = arena({ glutklinge: 0, haertung: 0 }); Gunst.nehmen(S, { id: 'adlerauge', r: 1 }); assert.deepEqual(Object.keys(S.gaben).sort(), ['adlerauge', 'haertung']); Gunst.nehmen(S, { id: 'jagdfieber', r: 0 }); assert.equal(Object.keys(S.gaben).length, 3);
+  const vor = Gunst.wert(S, 'adlerauge'), l = Gunst.brot(S); assert.deepEqual(l, [{ id: 'adlerauge', r: 1, stufe: 2 }]); assert.match(Gunst.text(l[0]), new RegExp(`<s>${vor}</s>`)); Gunst.nehmen(S, l[0]); assert.ok(Gunst.wert(S, 'adlerauge') > vor); S.gaben.adlerauge.s = Gunst.HOECHST; assert.deepEqual(Gunst.brot(S), []);
 });
-test('Auch ohne Zauber kommen ab der zweiten Auswahl Karten für dich selbst', () => {
-  for (const anlass of ['gruppe', 'truhe', 'mini']) {
-    let selbst = 0; for (let i = 0; i < 300; i++) { const S = Kampf.neu(3, 'wald', 'schwert', i); S.gaben = { tanz: 1 }; const k = Karten.ziehen(S, anlass), da = a => k.some(q => q.startsWith(a)); assert.equal(new Set(k).size, 3); assert.ok(da('waffe') && da('neu')); if (da('frei')) selbst++; }
-    assert.ok(selbst > 150 && selbst < 240, `${anlass}: ${selbst} von 300`);
+test('Auswahl: immer drei verschiedene, ein leerer Platz ist dabei, nur was wirkt', () => {
+  for (const wer of Object.keys(Gunst.LEUTE)) for (let i = 0; i < 400; i++) {
+    const S = Kampf.neu(3, i * 977); S.gaben = {}; const k0 = Gunst.ziehen(S, wer, false); assert.equal(new Set(k0.map(k => k.id)).size, 3); assert.ok(k0.some(k => ['hieb', 'schluss', 'dash'].includes(Gunst.GABEN[k.id].platz)));
+    // Eine ganze Folge von Begegnungen, immer mit zufälliger Wahl
+    for (let n = 0; n < 9; n++) { const w = Object.keys(Gunst.LEUTE)[(i + n * 3) % 4], l = Gunst.ziehen(S, w, n > 5); assert.equal(new Set(l.map(k => k.id)).size, 3, JSON.stringify(l)); for (const k of l) { const g = Gunst.GABEN[k.id]; assert.ok(g.von === w || g.bund.includes(w)); assert.ok(k.stufe ? S.gaben[k.id] : Gunst.offen(S, k.id), k.id); } Gunst.nehmen(S, l[(i + n) % 3]); }
   }
 });
-test('Karten: je eine für Waffe, Zauber und frei, nie doppelt, nie für die falsche Waffe', () => {
-  for (const waffe of Waffen.LISTE) for (let i = 0; i < 300; i++) {
-    const S = Kampf.neu(3, 'wald', waffe, i); let k = Karten.ziehen(S, 'gruppe'); const art = a => k.filter(q => q.startsWith(a)).length; assert.equal(new Set(k).size, 3); assert.equal(art('waffe'), 1); assert.equal(art('neu'), 2, 'am Anfang zwei Zauber zur Wahl');
-    S.zauber = [{ id: 'schildwurf', rang: 2, evo: null, cd: 0 }, { id: 'lanze', rang: 1, evo: null, cd: 0 }]; k = Karten.ziehen(S, 'gruppe'); assert.equal(new Set(k).size, 3); assert.ok(art('waffe') >= 1 && art('neu') + art('rang') >= 1);
-    for (const q of k) { const g = Waffen.GABEN[q.split(':')[1]]; assert.ok(!g || !g.fuer || g.fuer === waffe, q); }
-    assert.deepEqual(Karten.ziehen(S, 'mini'), ['evo:schildwurf:a', 'evo:schildwurf:b', 'evo:lanze:a', 'evo:lanze:b']); S.zauber.pop(); k = Karten.ziehen(S, 'mini'); assert.equal(k.length, 3); assert.equal(art('evo'), 2); assert.equal(art('waffe'), 1);
-    S.zauber = Zauber.LISTE.slice(0, 3).map(id => ({ id, rang: 3, evo: 'a', cd: 0 })); for (const [id, g] of Object.entries(Waffen.GABEN)) if (!g.fuer || g.fuer === waffe) S.gaben[id] = g.hoechst; delete S.gaben.licht; k = Karten.ziehen(S, 'gruppe'); assert.ok(k.length >= 2 && new Set(k).size === k.length, 'auch wenn fast alles voll ist'); for (const q of k) assert.ok(Karten.karte(q, S).name);
-  }
+test('Texte: Werte stehen drin, feste Zahlen stimmen, keine Gabe ohne Zeichen', () => {
+  const bilder = require('../src/bilder/bogen.json').bilder; for (const [id, g] of Object.entries(Gunst.GABEN)) { assert.equal(g.text.includes('#'), !!g.w, id); assert.ok(bilder['z_' + id], id); assert.ok(g.von ? Gunst.LEUTE[g.von] : g.bund.every(w => Gunst.LEUTE[w]), id); assert.ok(Gunst.PLATZ[g.platz], id); if (g.w) assert.ok(g.w[0] < g.w[1] && g.w[1] < g.w[2]); for (const b of g.braucht || []) assert.ok(Gunst.GABEN[b], b); }
+  assert.match(Level.LOHN.herz.text, /^25 /); assert.match(Level.LOHN.beutel.text, /^60 /); for (const k of Object.keys(Schwert.KUNST)) assert.ok(bilder['z_' + k], k); for (const w of Object.keys(Gunst.LEUTE)) assert.ok(bilder['bild_' + w] && bilder['lohn_' + w] && Gunst.LEUTE[w].erst && Gunst.LEUTE[w].gruss.length >= 3, w);
 });
-test('Tausch: voller Platz, der neue Zauber übernimmt Rang und Entwicklung', () => {
-  const { S } = arena(); S.zauber = [{ id: 'schildwurf', rang: 2, evo: 'a', cd: 0 }, { id: 'boden', rang: 3, evo: null, cd: 0 }, { id: 'lanze', rang: 1, evo: null, cd: 0 }]; S.phase = 'karten'; S.wahl = ['neu:aura', 'frei:leben', 'rang:lanze'];
-  assert.ok(Kampf.waehlen(S, 0)); assert.equal(S.phase, 'tausch'); Kampf.waehlen(S, -1); assert.equal(S.phase, 'karten'); Kampf.waehlen(S, 0); Kampf.waehlen(S, 0); assert.deepEqual([S.zauber[0].id, S.zauber[0].rang], ['aura', 2]); assert.deepEqual(S.wahl, ['evo:aura:a', 'evo:aura:b']); Kampf.waehlen(S, 1); assert.equal(S.zauber[0].evo, 'b'); assert.equal(S.phase, 'lauf');
+
+// ---------- Orte ----------
+test('Reise: Wege versprechen Verschiedenes, einer führt immer zu einer Gunst', () => {
+  let hauptleute = 0; for (let i = 0; i < 300; i++) { const S = Kampf.neu(i); for (let nr = 1; nr < 12; nr++) { const l = Level.wege(S, nr); if (Level.REISE[nr] !== 'kampf') { assert.equal(l.length, 1); assert.equal(l[0].art, Level.REISE[nr]); continue; } assert.ok(l.length === 2 || l.length === 3); assert.equal(new Set(l.map(w => w.lohn)).size, l.length); assert.ok(l.some(w => w.lohn.startsWith('gunst:'))); assert.ok(!l.some(w => w.lohn === 'brot'), 'ohne Gaben kein Honigbrot'); assert.ok(l.filter(w => w.haupt).length <= (nr > 2 ? 1 : 0)); hauptleute += l.some(w => w.haupt); for (const w of l) assert.ok(Level.lohn(w.lohn).name); } } assert.ok(hauptleute > 500);
+});
+test('Orte: Start frei, Dornen dicht, Belohnung und alle Wege erreichbar', () => {
+  for (let s = 0; s < 8; s++) for (let nr = 0; nr < 12; nr++) {
+    const art = Level.REISE[nr], t = art === 'boss' ? 0 : [5, 6, 10].includes(nr) ? 1 : 2 + (s + nr) % 2, L = Wald.bauen(700 + s, { nr, art, land: Level.landVon(nr), tueren: t }), S = { truemmer: [], zu: null, faesser: [] }, o = { x: L.start.x, y: L.start.y }, wo = `Saat ${700 + s}, Ort ${nr}`; assert.equal(L.tueren.length, t); assert.ok(L.frei(o.x, o.y, 0.3), wo + ' Start');
+    for (const q of L.tueren) assert.equal(L.frei(q.x, q.y, 0.2), false, wo + ' Dornen offen'); const geh = (z, sp) => { S.zu = sp; let m = 0; while (Math.hypot(o.x - z.x, o.y - z.y) > 1 && m++ < 1500) { const w = Raum.richtung(S, L, o, z, 0.34); Raum.schieben(S, L, o, Math.cos(w) * 0.08, Math.sin(w) * 0.08, 0.34); } assert.ok(m < 1500, wo + ' nicht erreichbar'); }; geh(L.auf, 'alle'); for (const q of L.tueren) geh(q, 'hinten');
+  }
 });
 test('Gleiche Eingaben ergeben denselben Verlauf, auch nach Speichern und Laden', () => {
-  for (const waffe of Waffen.LISTE) { const spiel = (n, laden) => { let S = Kampf.neu(77, 'wald', waffe, 5); for (let i = 0; i < n; i++) { if (S.phase !== 'lauf') { if (S.phase === 'ende') break; Kampf.waehlen(S, 0); } Kampf.schritt(S, i % 5 ? S.letzte || STILL : (S.letzte = G.KI.spieler.bewegung(S))); if (laden && i % 400 === 0) S = JSON.parse(JSON.stringify(S)); } return JSON.stringify(S); };
-  assert.equal(spiel(5000, false), spiel(5000, true)); }
+  const a = Kampf.neu(5, 9), ein = i => ({ x: Math.sin(i / 40), y: Math.cos(i / 55), sprint: i % 90 === 0 }); let b = Kampf.neu(5, 9); for (let i = 0; i < 1500; i++) { for (const S of [a, b]) { if (S.phase === 'wahl') Kampf.waehlen(S, 0); if (S.phase === 'wechsel') Kampf.wechseln(S); Kampf.schritt(S, ein(i)); } if (i === 700) b = JSON.parse(JSON.stringify(b)); } assert.deepEqual(JSON.parse(JSON.stringify(a)), JSON.parse(JSON.stringify(b)));
 });
-// ---------- Wald ----------
-const Wald = G.Wald, frei = (L, x, y, r) => Wald.lesen(L, L.geh, x, y) > r - 0.12 && !(L.nahe[Math.floor(y) * L.breit + Math.floor(x)] || []).some(q => Wald.naehe(q, x, y) < q.r + r - 0.12);
-test('Wald: Der Held kommt überall hin, Tore schließen, jede Reise mischt die Plätze neu', () => {
-  const bilder = new Set(), arten = new Set(); for (let saat = 0; saat < 45; saat++) {
-    const L = Level.holen(saat, 'wald'), b = L.breit * 2, erreicht = zu => { const S = { zu, truemmer: [] }, dicht = (x, y) => zu && L.sperren[zu].some(q => Wald.naehe(q, x, y) < q.r + 0.3), da = new Set(), q = [Math.round(L.start.y * 2) * b + Math.round(L.start.x * 2)]; da.add(q[0]); while (q.length) { const p = q.pop(); for (const d of [1, -1, b, -b]) { const n = p + d, x = n % b / 2, y = Math.floor(n / b) / 2; if (!da.has(n) && frei(L, x, y, 0.34) && !dicht(x, y)) { da.add(n); q.push(n); } } } return (x, y) => [0, 1, -1].some(i => [0, 1, -1].some(j => da.has((Math.round(y * 2) + j) * b + Math.round(x * 2) + i))); };
-    const da = erreicht(null); for (const r of L.raeume) assert.ok(da(r.auf.x, r.auf.y), `Saat ${saat}: ${r.art} nicht erreichbar`); for (const u of L.urnen) assert.ok(da(u.x, u.y), `Saat ${saat}: Krug nicht erreichbar`); for (const q of L.bruecken) assert.ok(da(q.x, q.y), `Saat ${saat}: Brücke`);
-    const boss = L.raeume.find(r => r.art === 'boss'), mini = L.raeume.find(r => r.art === 'mini'); assert.ok(!erreicht('boss')(boss.auf.x, boss.auf.y), `Saat ${saat}: Tor zum Endgegner undicht`); assert.ok(!erreicht('mini')(mini.auf.x, mini.auf.y), `Saat ${saat}: Tor zum Raubritter undicht`);
-    for (const r of [boss, mini]) assert.ok(L.objekte.filter(o => o.bruch && Level.drin(L, r, o.x, o.y)).length >= 2, `Saat ${saat}: zu wenig Findlinge bei ${r.art}`);
-    const t = Object.values(L.themen); assert.equal(new Set(t).size, t.length, 'kein Platz doppelt'); t.forEach(n => arten.add(n)); bilder.add(t.join());
+test('Platz gewonnen: Münzen, Belohnung, Auswahl, dann öffnen sich die Wege', () => {
+  const S = Kampf.neu(4), h = S.held; let L = Level.von(S); assert.deepEqual([S.stand, S.zu], ['lohn', 'alle']); h.x = L.auf.x; h.y = L.auf.y; let l = laufen(S, 2); assert.ok(l.some(e => e.a === 'wahl')); assert.equal(S.phase, 'wahl'); assert.equal(Kampf.waehlen(S, 7), false); assert.equal(Kampf.waehlen(S, 1), true); assert.deepEqual([S.stand, S.zu, S.phase, Object.keys(S.gaben).length], ['offen', 'hinten', 'lauf', 1]);
+  h.x = L.tueren[1].x; h.y = L.tueren[1].y; laufen(S, 1); assert.equal(S.phase, 'wechsel'); const lohn = S.wege[1].lohn; Kampf.wechseln(S); assert.deepEqual([S.ort.nr, S.ort.lohn, S.stand, S.phase], [1, lohn, 'kampf', 'lauf']); L = Level.von(S);
+  let m = 0; while (S.stand === 'kampf' && m++ < 3000) { h.leben = h.voll; for (const e of S.gegner) if (e.zu !== 'kommt') Kampf.treffen(S, L, e, 9999, { x: 0, y: 0, quelle: 'schwert' }); laufen(S, 1); } assert.equal(S.stand, 'lohn'); assert.equal(S.welle, S.wellen.length); assert.ok(S.muenzen >= 10); assert.equal(S.lohn.art, lohn);
+});
+test('Rastplatz: Brunnen heilt einmal, Kaufen kostet Münzen, zu wenig reicht nicht', () => {
+  const S = Kampf.neu(6), h = S.held; S.ort.nr = 5; S.wege = [{ art: 'rast', lohn: 'rast', haupt: false }]; S.ziel = 0; Kampf.wechseln(S); assert.equal(S.laden.length, 3); assert.equal(S.stand, 'offen'); h.leben = 20; h.x = S.brunnen.x; h.y = S.brunnen.y; laufen(S, 2); assert.equal(h.leben, 65); h.leben = 20; laufen(S, 5); assert.equal(h.leben, 20);
+  const w = S.laden[0]; assert.equal(w.art, 'trank'); h.x = w.x; h.y = w.y; assert.equal(Kampf.ware(S), w); S.muenzen = w.preis - 1; laufen(S, 1, { x: 0, y: 0, kaufen: true }); assert.ok(!w.weg); S.muenzen = w.preis; const l = laufen(S, 1, { x: 0, y: 0, kaufen: true }); assert.ok(w.weg && S.muenzen === 0 && h.leben === 60); assert.equal(l.find(e => e.a === 'gekauft').art, 'trank');
+  const g = S.laden[2]; S.muenzen = 500; h.x = g.x; h.y = g.y; laufen(S, 1, { x: 0, y: 0, kaufen: true }); assert.equal(S.phase, 'wahl'); Kampf.waehlen(S, 0); assert.deepEqual([S.phase, S.stand], ['lauf', 'offen']);
+});
+test('Herzen heilen und bleiben bei vollem Leben liegen, Münzen kommen von selbst', () => {
+  const { S, h } = arena(); S.drops.push({ art: 'herz', x: h.x, y: h.y, t: 1 }, { art: 'muenze', x: h.x + 2, y: h.y, t: 1 }); laufen(S, 40); assert.equal(S.drops.length, 1); assert.equal(S.muenzen, 6); h.leben = 50; laufen(S, 2); assert.equal(h.leben, 60); assert.equal(S.drops.length, 0);
+});
+test('Pulverfass: ein Schlag zündet, die Explosion trifft alle und auch dich', () => {
+  const { S, h } = arena(), e = gegner(S, 'dornfels', 1.5, 0); S.faesser = [{ x: h.x + 1.2, y: h.y + 0.6, t: 0 }]; laufen(S, 9); assert.ok(S.faesser[0].t > 0); h.cd = 99; laufen(S, 45); assert.equal(S.faesser.length, 0); assert.equal(S.bilanz.schaden.fass, Kampf.PLATZT); assert.ok(h.leben < h.voll);
+});
+
+// ---------- Gegner ----------
+test('Gegner: jeder Angriff kündigt sich an, bevor er trifft', () => {
+  for (const art of ['wolf', 'strolch', 'wilderer', 'zuendler', 'schildner', 'scheuche', 'zoellner', 'dornfels']) {
+    const { S, h } = arena(), e = Kampf.setzen(S, art, h.x + (['wilderer', 'zuendler', 'scheuche'].includes(art) ? 6 : 2.4), h.y); let seit = -1, traf = 0; h.leben = h.voll = 1e6; h.cd = 1e9;
+    for (let i = 0; i < 4000; i++) { const l = Kampf.schritt(S, STILL); h.cd = 1e9; if (seit < 0 && (S.marken.length || S.fallen.length || S.ringe.length || S.schuesse.length || S.felder.length || ['holt', 'duckt', 'wurf', 'erde'].includes(e.zu))) seit = i; if (l.some(q => q.a === 'verletzt')) { traf++; assert.ok(seit >= 0 && i - seit >= 18 || S.felder.length, `${art} trifft nach ${i - seit} Schritten`); seit = -1; } } assert.ok(traf > 1, `${art} trifft einen, der nur dasteht: ${traf}`);
   }
-  assert.ok(bilder.size > 40, `nur ${bilder.size} verschiedene`); assert.equal(arten.size, Object.keys(Wald.THEMEN).length, 'alle Kampfplätze kommen vor'); assert.equal(JSON.stringify(Wald.bauen(7, 'wald').objekte), JSON.stringify(Level.holen(7, 'wald').objekte), 'gleiche Saat, gleicher Wald');
 });
-test('Wald: Hohes fängt Geschosse ab, über Niedriges und Wasser fliegen sie', () => {
-  const L = Level.holen(3, 'wald'), S = { zu: null, truemmer: [] }, hoch = L.objekte.find(o => o.hoch), tief = L.objekte.find(o => !o.hoch), b = L.bruecken[0]; assert.equal(Level.an(S, L, hoch.x, hoch.y), Level.HOHES); assert.equal(Level.an(S, L, tief.x, tief.y), Level.NIEDRIG); assert.equal(Level.an(S, L, b.x, b.y), Level.FREI, 'über die Brücke geht es'); let nass = null; for (let y = b.y + 1.8; y < b.y + 6 && !nass; y += 0.25) for (let x = b.x - 2; x < b.x + 2 && !nass; x += 0.25) if (Wald.lesen(L, L.nass, x, y) > 0.4 && Wald.lesen(L, L.rand, x, y) > 0.2) nass = [x, y]; assert.ok(nass); assert.equal(Level.an(S, L, ...nass), Level.NIEDRIG, 'daneben ist Wasser');
+test('Ritter Dornfels: prallt gegen einen Grenzstein, der zerbricht, und ist benommen', () => {
+  const { S, L, h } = arena(), o = L.objekte.find(q => q.bruch); S.truemmer = []; h.x = o.x + 1.6; h.y = o.y; const e = gegner(S, 'dornfels', -4.2, 0, { w: 0 }); Object.assign(e, { zu: 'duckt', t: 0.05, folge: 2 }); const l = laufen(S, 40); assert.ok(l.some(q => q.a === 'findling')); assert.equal(e.zu, 'benommen'); assert.ok(S.truemmer.includes(o.k)); assert.equal(h.leben, h.voll);
 });
-test('Keiler: prallt der Ansturm gegen ein Hindernis, ist er benommen und nimmt doppelten Schaden', () => {
-  const { S, L } = arena('schwert', {}, 3, false), h = S.held, f = L.objekte.find(o => o.bruch && Level.drin(L, Level.raum(L, 'boss'), o.x, o.y)); h.x = f.x - 6; h.y = f.y; const e = gegner(S, 'keiler', f.x + 3, f.y); e.zu = 'sturm'; e.t = 0.62; const l = laufen(S, 30); assert.ok(l.some(q => q.a === 'prall')); assert.equal(e.zu, 'benommen'); assert.equal(S.truemmer.length, 0, 'der Findling hält');
-  S.zauber.push({ id: 'lanze', rang: 1, evo: null, cd: 0 }); h.x = e.x + 3; h.y = e.y; const vor = e.leben = e.voll = 500; laufen(S, 1); assert.equal(vor - e.leben, 68);
-  const b = arena('schwert', {}, 3, false), r = Level.raum(b.L, 'boss'), k = gegner(b.S, 'keiler', r.auf.x, r.auf.y, 0); b.S.held.x = r.auf.x - 5; b.S.held.y = r.auf.y; k.cd = 0; const m = []; for (let i = 0; i < 40; i++) { Kampf.schritt(b.S, STILL); m.push(...b.S.marken.map(q => q.art)); if (k.zu !== 'duckt' && m.length) break; } assert.ok(m.includes('linie'), 'kündigt sich an');
-});
-test('Der Wurzelkönig zerbricht einen Findling und ist benommen', () => {
-  const { S, L } = arena('schwert', {}, 5, false), f = L.objekte.find(o => o.bruch && Level.drin(L, Level.raum(L, 'boss'), o.x, o.y)), h = S.held; h.x = f.x - 7; h.y = f.y; const e = gegner(S, 'wurzelkoenig', f.x + 3.5, f.y); e.zu = 'sturm'; e.t = 2; const l = laufen(S, 70); assert.ok(l.some(q => q.a === 'findling')); assert.equal(e.zu, 'benommen'); assert.deepEqual(S.truemmer, [f.k]); assert.equal(Level.an(S, L, f.x, f.y), Level.FREI);
-});
-test('Wegsuche: Kleine und Große kommen um Stämme, Findlinge und Wasser herum zum Ziel', () => {
-  for (let saat = 0; saat < 10; saat++) for (const art of ['keiler', 'raubritter', 'wurzelkoenig']) {
-    const { S, L } = arena('schwert', {}, saat, false), h = S.held, plaetze = art === 'keiler' ? L.raeume : L.raeume.filter(r => r.art === (art === 'raubritter' ? 'mini' : 'boss')); h.leben = h.voll = 1e6;
-    for (const r of plaetze) for (const w of [0.4, 2.4, 3.9, 5.6]) { S.gegner = []; S.marken = []; S.wurzeln = []; S.schuesse = []; h.x = r.auf.x; h.y = r.auf.y; const ein = { x: r.mx + Math.cos(w) * r.rx * 0.7, y: r.my + Math.sin(w) * r.ry * 0.7 }, e = gegner(S, art, ein.x, ein.y); Raum.schieben(S, L, e, 0, 0, e.r); let da = false; for (let i = 0; i < 900 && !da; i++) { const v = Raum.richtung(S, L, e, h, e.r); Raum.schieben(S, L, e, Math.cos(v) * e.tempo / 60, Math.sin(v) * e.tempo / 60, e.r); da = Raum.abstand(e, h) < e.r + 0.6; } assert.ok(da, `${art} hängt fest: Saat ${saat}, ${r.art}, Richtung ${w}, bei ${e.x.toFixed(1)}, ${e.y.toFixed(1)}`); }
-  }
+test('Sieg: Fällt der Ritter, ist die Reise geschafft, auch wenn Helfer übrig sind', () => {
+  const { S, L } = arena(); S.warten = 0.01; laufen(S, 200); const e = S.gegner.find(q => q.art === 'dornfels'); assert.ok(e); gegner(S, 'strolch', 5, 0); S.held.leben = 1e6; Kampf.treffen(S, L, e, 1e6, { x: 0, y: 0, quelle: 'schwert' }); laufen(S, 3); assert.equal(S.phase, 'ende'); assert.equal(S.ergebnis.sieg, true);
 });

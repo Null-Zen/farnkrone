@@ -10,6 +10,8 @@ const V = {
   panzer: '14162e 262b4c 3d4770 5e6c98 8e9ec4 ccd8ee', filz: '142a2c 1f4238 316048 4e8456 78aa66 aace84', geweih: '4a3034 8c6a58 bc9a78 e0c6a0 f6e6c8 ffffff',
   laub: '12302f 1c4c42 2b6f45 459743 78c04a c2e868', nadel: '0f2a34 17424a 226050 36835a 5aa860 9ed080', birkenlaub: '274028 3c6636 5e8c3c 8fb646 c4d85a f0f090', farn: '173a30 24603e 3a8a44 62b24a 98d458 d4f284', gras: '1f5236 2e7440 438f44 5fae48 82ca52 b4e468',
   birke: '4e4a5c 9c94a0 c8bfbe eae2d4 faf6ea ffffff', ton: '4a2228 86402e b8623c e08c50 f6ba7a ffe0ae', dorn: '241430 45244a 6b3860 965070 bd7486 e0a4a4', bluete: '7a4a78 c880b0 eca6cc fccce2 ffeaf4 ffffff', pilzgelb: '5c2c20 a85a24 dc8c2e f6ba44 ffde78 fff6c0',
+  wolf: '1c2036 343c5a 566082 818ca8 b2bccc e4e8ea', bauch: '4c4a5e 8a8894 bcb8b4 e2dccc f8f2e2 ffffff', lumpen: '2c1c2c 53343a 80504a a87458 cc9c72 e8c89c', tuch: '4a1626 86222e bc3438 e25c48 f8926a ffc8a0', jagd: '122c2a 1e4c36 2e7040 4c9648 80bc58 bce080', senf: '4a2418 8a4c1c c47a24 eaa83a fcd468 fff2a8',
+  stroh: '5a3618 9a6a28 cc9a3c ecc65c fce690 fffad0', kuerbis: '4c1c14 94381a d2602a f28c3c fcbc64 ffe4a0', rock: '241438 432464 6a3c94 9660bc c494de ead0f8', rot: '3a0e20 6e1a2c a82834 d44a40 f08058 ffc090', nacht: '0e1024 1e2240 343a60 545e88 8490b4 c4cee2', korn: '5a3a1c a07428 d0a038 eec452 fce47c fffac0', segel: '6a5468 a898a4 d2c6bc f0e6d0 fcf8e8 ffffff',
   fels: '2e2e4c 50567a 767fa0 9ea8bc c6ced6 eef2ec', erde: '3a2030 5e3a36 85583e ab7a4c cfa268 ecca92'
 };
 // Einzelne Leuchtfarben ohne Schatten

@@ -1,210 +1,251 @@
-// Der Lauf durch einen Ort: ein Schritt ist 1/60 Sekunde. Der Zustand S ist reines JSON.
+// Der Ablauf der Reise: ein Schritt ist 1/60 Sekunde. Der Zustand S ist reines JSON.
 (function (G) {
   'use strict';
-  const { zahl, zwischen, waehle } = G.Zufall, R = G.Raum, Lv = G.Level, Zb = G.Zauber, Wf = G.Waffen, KI = G.KI.gegner, ARTEN = KI.ARTEN, rolle = KI.rolle, W = Wf.WERTE, hat = Wf.hat;
-  const SCHRITTE = 60, DT = 1 / SCHRITTE;
-  const HELD = { r: 0.34, tempo: 4.1, leben: 100, sprintDauer: 0.18, sprintTempo: 18, sicher: 0.3, sprintTakt: 3, schon: 0.5 };
+  const { zahl, zwischen, waehle } = G.Zufall, R = G.Raum, Lv = G.Level, Gu = G.Gunst, Sw = G.Schwert, KI = G.KI.gegner, ARTEN = KI.ARTEN, HELD = Sw.HELD, hat = Gu.hat, wert = Gu.wert;
+  const SCHRITTE = 60, DT = 1 / SCHRITTE, KRIT = 3, MUENZE = 6, HERZ = 10, PLATZT = 60;   // PLATZT: Schaden eines Pulverfasses an Gegnern
   let meldungen = [];
-  const melden = (S, e) => { meldungen.push(e); };
+  const melden = (S, e) => { meldungen.push(e); }, gross = e => !!ARTEN[e.art].gross, da = e => e.zu !== 'kommt' && e.zu !== 'erwacht' && e.leben > 0, wach = S => S.gegner.filter(da);
 
-  // saat bestimmt den Ort, wuerfel den Verlauf. waffe gilt für die ganze Reise
-  function neu(saat, nacht, waffe, wuerfel = saat) {
-    const L = Lv.holen(saat, nacht), n = Lv.NAECHTE[nacht];
-    const S = { saat, zufall: wuerfel ^ 0x5bd1e995, nacht, waffe, zeit: 0, phase: 'lauf', wahl: null, anlass: null, neuerZauber: null, warten: 0, nr: 1, zu: null, truemmer: [], ergebnis: null,
-      held: { x: L.start.x, y: L.start.y, w: 0, leben: HELD.leben, voll: HELD.leben, cd: 0, hieb: 0, hiebw: 0, hiebd: 0, ziel: 0, traf: 1, schlaege: 0, sprint: 0, sprintw: 0, sprintcd: 0, sicher: 0, schon: 0, geht: false, sprintTakt: HELD.sprintTakt, vergeltung: 0, anlauf: 0, atem: 0, parade: 0, durch: [] },
-      zauber: [], gaben: {}, gegner: [], schuesse: [], marken: [], wurzeln: [], felder: [], schilde: [], kugeln: [], urnen: L.urnen.map(u => ({ x: u.x, y: u.y })), truhe: null, gruppen: [], bilanz: { besiegt: 0, treffer: 0, schaden: {} } };
-    S.gruppen = ['eins', 'zwei', 'neben', 'mini', 'drei', 'vier', 'boss'].map(raum => ({ raum, stand: 'wartet', welle: 0, wellen: n.wellen[raum].map(l => waehle(S, l)) })); return S;
+  // saat bestimmt die Orte, wuerfel den Verlauf
+  function neu(saat, wuerfel = saat) {
+    const S = { saat, zufall: wuerfel ^ 0x5bd1e995, zeit: 0, phase: 'lauf', stand: 'ruhe', ort: null, wege: [], ziel: 0, wahl: null, lohn: null, laden: [], brunnen: null, wellen: [], welle: 0, warten: 0, nr: 1, zu: null, truemmer: [], ergebnis: null, muenzen: 0, engel: 0, hart: 0,
+      held: { x: 0, y: 0, w: 0, leben: HELD.leben, voll: HELD.leben, cd: 0, hieb: 0, hiebw: 0, schlag: 'hieb', folge: 0, ruhe: 9, traf: 1, sprint: 0, sprintw: 0, dashs: HELD.dashs, lade: 0, nach: 0, sicher: 0, schon: 0, geht: false, ruf: 0 },
+      gaben: {}, kunst: [], rufen: null, gegner: [], schuesse: [], marken: [], fallen: [], felder: [], ringe: [], falken: [], glocken: [], drops: [], urnen: [], faesser: [], bilanz: { besiegt: 0, treffer: 0, schaden: {} } };
+    betreten(S, { art: 'start', lohn: 'gunst:' + waehle(S, Object.keys(Gu.LEUTE)), haupt: false }, 0); return S;
   }
+
+  // ---------- Von Ort zu Ort ----------
+  function betreten(S, weg, nr) {
+    S.wege = Lv.wege(S, nr + 1); S.ort = { nr, art: weg.art, land: Lv.landVon(nr), tueren: S.wege.length, lohn: weg.lohn, haupt: weg.haupt }; const L = Lv.von(S), h = S.held;
+    for (const k of ['gegner', 'schuesse', 'marken', 'fallen', 'felder', 'ringe', 'falken', 'glocken', 'drops', 'truemmer', 'laden', 'wellen']) S[k] = []; S.lohn = S.brunnen = S.rufen = null; S.phase = 'lauf'; S.welle = 0; S.warten = 0;
+    S.urnen = L.urnen.map(u => ({ x: u.x, y: u.y })); S.faesser = L.faesser.map(u => ({ x: u.x, y: u.y, t: 0 })); Object.assign(h, { x: L.start.x, y: L.start.y, w: 0, sprint: 0, hieb: 0, traf: 1, cd: 0.2, folge: 0, dashs: vorrat(S), lade: 0, nach: 0 }); S.hart = hat(S, 'haertung') ? 1 : 0;
+    if (hat(S, 'andacht') && nr) { heilen(S, wert(S, 'andacht')); melden(S, { a: 'heilung', x: h.x, y: h.y, wert: wert(S, 'andacht') }); }
+    if (weg.art === 'start') { S.stand = 'lohn'; S.zu = 'alle'; S.lohn = { art: weg.lohn, x: L.auf.x, y: L.auf.y, t: 1 }; return; }
+    if (weg.art === 'rast') { S.stand = 'offen'; S.zu = 'hinten'; S.brunnen = { x: L.brunnen.x, y: L.brunnen.y, voll: true }; S.laden = waren(S).map((art, i) => ({ art, x: L.laden[i].x, y: L.laden[i].y, preis: Lv.PREIS[art.split(':')[0]] })); return; }
+    S.stand = 'kampf'; S.zu = 'alle'; S.warten = weg.art === 'kampf' ? 0.55 : 0.9; if (weg.art === 'kampf') S.wellen = Lv.TRUPPS[nr].map(l => waehle(S, l));
+    if (weg.haupt) { const i = S.wellen.length - 1, l = Lv.HAUPTLEUTE[S.ort.land], c = [...S.wellen[i]].find(q => l.includes(q)) || waehle(S, [...l]); S.wellen[i] = S.wellen[i].replace(c, '') + c.toUpperCase(); }
+  }
+  function waren(S) { const l = ['trank', Object.keys(S.gaben).some(id => Gu.GABEN[id].w && S.gaben[id].s < Gu.HOECHST) && zahl(S) < 0.6 ? 'brot' : 'herz', 'gunst:' + waehle(S, Object.keys(Gu.LEUTE))]; return l; }
+  const wechseln = S => betreten(S, S.wege[S.ziel], S.ort.nr + 1);
+  const vorrat = S => HELD.dashs + (hat(S, 'fluegel') ? 1 : 0);
 
   // ---------- Gegner setzen ----------
-  function setzen(S, art, x, y, gruppe) { const A = ARTEN[art], letzter = A.rolle === 'waechter'; const e = { nr: S.nr++, art, x, y, w: Math.atan2(S.held.y - y, S.held.x - x), r: A.r, leben: A.leben, voll: A.leben, tempo: A.tempo, schaden: A.schaden, zu: letzter ? 'erwacht' : 'steigt', t: letzter ? 1.6 : 0.9, cd: 1, offen: 0, bann: 0, traege: 1, sx: 0, sy: 0, blitz: 0, gruppe, geht: false }; S.gegner.push(e); melden(S, { a: 'steigt', x, y, art }); return e; }
-  function platz(S, L, r, fern) {
-    let best = null, m = -1e9; const h = S.held;
-    for (let i = 0; i < 18; i++) { const x = r.x + 1 + zahl(S) * (r.b - 2), y = r.y + 1 + zahl(S) * (r.h - 2), d = Math.hypot(x - h.x, y - h.y); if (Lv.an(S, L, x, y) || !Lv.drin(L, r, x, y, 0.8) || d < 3) continue; const enge = S.gegner.reduce((s, g) => s + (Math.hypot(g.x - x, g.y - y) < 1.3 ? 3 : 0), 0), g = -Math.abs(d - fern) - enge; if (g > m) { m = g; best = [x, y]; } }
-    return best || [r.auf.x, r.auf.y];
+  function setzen(S, art, x, y, haupt) {
+    const A = ARTEN[art], mehr = A.gross ? 1 : (1 + 0.11 * (S.ort.nr - 1)) * (haupt ? 1.25 : 1), leben = Math.round(A.leben * mehr), panzer = haupt ? Math.round(leben * 0.7) : 0;
+    const e = { nr: S.nr++, art, x, y, w: Math.atan2(S.held.y - y, S.held.x - x), r: A.r * (haupt ? 1.1 : 1), leben, voll: leben, panzer, pvoll: panzer, haupt: !!haupt, tempo: A.tempo, schaden: A.gross ? A.schaden : Math.round(A.schaden * (1 + 0.03 * (S.ort.nr - 1))), zu: A.gross ? 'erwacht' : 'kommt', t: A.gross ? 1.9 : 0.75, cd: 1, offen: 0, taumelt: 0, sx: 0, sy: 0, blitz: 0, glut: 0, glutd: 0, klang: 0, klangd: 0, spur: 0, wind: 0, folge: 0, geht: false };
+    S.gegner.push(e); melden(S, { a: 'kommt', x, y, art }); return e;
   }
-  function welle(S, L, g) {
-    const r = Lv.raum(L, g.raum), arten = Lv.NAECHTE[S.nacht].arten;
-    for (const c of g.wellen[g.welle]) {
-      if (c === 'W' || c === 'R') { setzen(S, arten[c], r.auf.x, r.auf.y, g.raum); melden(S, { a: c === 'W' ? 'boss' : 'ritter' }); }
-      else { const [x, y] = platz(S, L, r, c === 's' ? 6.5 : 4.5); setzen(S, arten[c], x, y, g.raum); }
-    }
-    g.welle++;
+  function platz(S, L, fern) {
+    let best = null, m = -1e9; const h = S.held, r = L.raum;
+    for (let i = 0; i < 22; i++) { const x = r.mx + zwischen(S, -1, 1) * r.rx, y = r.my + zwischen(S, -1, 1) * r.ry, d = Math.hypot(x - h.x, y - h.y); if (d < 3 || !L.frei(x, y, 0.6)) continue; const g = -Math.abs(d - fern) - S.gegner.reduce((s, g) => s + (Math.hypot(g.x - x, g.y - y) < 1.4 ? 3 : 0), 0); if (g > m) { m = g; best = [x, y]; } }
+    return best || [L.gross.x, L.gross.y];
   }
-  function helfer(S, L, n) { const g = S.gruppen.find(q => q.stand === 'laeuft'), r = Lv.raum(L, g ? g.raum : 'boss'); for (let i = 0; i < n; i++) { const N = Lv.NAECHTE[S.nacht], art = N.arten[N.helfer[i % N.helfer.length]], [x, y] = platz(S, L, r, 5.5); setzen(S, art, x, y, r.art); } }
+  const truppe = (S, L, l) => { for (const c of l) { const k = c.toLowerCase(), art = Lv.ARTEN[k], [x, y] = platz(S, L, 'bzv'.includes(k) ? 7.5 : 5.5); setzen(S, art, x, y, c !== k); } };
+  const helfer = (S, L, l) => { if (S.gegner.length < 8) truppe(S, L, l); };
 
   // ---------- Schaden ----------
-  const deckung = (e, x, y) => rolle(e) === 'schild' && !(e.offen > 0) && !(e.bann > 0) && Math.abs(R.winkel(Math.atan2(y - e.y, x - e.x), e.w)) < 1.1;
-  // von: {x, y, quelle, durch: ignoriert Schilde, stoss, waffe: kam von der Waffe}
-  function treffen(S, e, schaden, von) {
-    if (e.zu === 'steigt' || e.zu === 'erwacht' || e.leben <= 0) return false;
-    const gedeckt = !von.durch && deckung(e, von.x, von.y); if (gedeckt) schaden *= 0.25; if (e.zu === 'benommen') schaden *= 2;
-    const wirklich = Math.min(e.leben, schaden); e.leben -= schaden; S.bilanz.schaden[von.quelle] = (S.bilanz.schaden[von.quelle] || 0) + wirklich; e.blitz = 0.1;
-    if (von.stoss && !ARTEN[e.art].gross) { const w = Math.atan2(e.y - von.y, e.x - von.x), k = von.stoss * (gedeckt ? 0.4 : 1); e.sx += Math.cos(w) * k; e.sy += Math.sin(w) * k; }
-    melden(S, { a: gedeckt ? 'gedeckt' : 'treffer', x: e.x, y: e.y, w: Math.atan2(e.y - von.y, e.x - von.x), stark: schaden > 30, wert: Math.round(schaden) });
-    if (e.leben <= 0) { sterben(S, e); if (von.waffe && hat(S, 'segen') && S.held.leben > 0) heilen(S, W.segen); } return true;
-  }
-  // Wer liegt, greift nicht an und hat keine Deckung. Große Gegner stehen fest
-  function umwerfen(S, e, t) { if (ARTEN[e.art].gross || e.leben <= 0) return false; KI.weg(S, e); e.bann = Math.max(e.bann, t); e.liegt = 1; return true; }
-  function kugeln(S, x, y, n) { for (let i = 0; i < n; i++) S.kugeln.push({ x: x + zwischen(S, -0.5, 0.5), y: y + zwischen(S, -0.4, 0.4), t: 0 }); }
-  function sterben(S, e) {
-    KI.weg(S, e); S.bilanz.besiegt++; melden(S, { a: 'tod', x: e.x, y: e.y, art: e.art, w: e.w });
-    if (rolle(e) === 'waechter') { S.gegner = S.gegner.filter(g => g === e); S.schuesse = []; S.wurzeln = []; S.marken = []; } else if (rolle(e) === 'ritter') kugeln(S, e.x, e.y, 4); else if (zahl(S) < (rolle(e) === 'schild' ? 0.15 : 0.05)) kugeln(S, e.x, e.y, 1);
-  }
-  // art: nah | schuss. was: Name des Angriffs für die Auswertung. Gibt zurück, ob der Angriff verbraucht ist.
-  function heldTreffen(S, L, schaden, art, quelle, was) {
-    const h = S.held; if (S.phase !== 'lauf') return false;
-    if (h.sicher > 0) return false;
-    if (h.schon > 0) return art === 'schuss';
-    const z = S.zauber.find(q => q.id === 'aura'), w = z && Zb.werte(z);
-    if (z && z.cd <= 0) {
-      z.cd = w.takt; if (w.vergeltung) h.vergeltung = w.vergeltung; melden(S, { a: 'aura', x: h.x, y: h.y, r: w.radius });
-      for (const e of S.gegner.slice()) if (R.abstand(e, h) < w.radius + e.r) treffen(S, e, w.schaden, { x: h.x, y: h.y, quelle: 'aura', stoss: w.stoss, durch: true });
-      if (art === 'schuss') { for (const s of S.schuesse) if (!s.eigen && Math.hypot(s.x - h.x, s.y - h.y) < w.radius + 0.6) s.t = 0; if (w.spiegel && quelle) S.schuesse.push({ x: h.x, y: h.y, w: Math.atan2(quelle.y - h.y, quelle.x - h.x), v: 14, t: 1.2, schaden: w.spiegel * (1 + 0.35 * (z.rang - 1)), art: 'licht', eigen: true }); return true; }
-      schaden *= 0.8;
+  const vorn = (e, von) => Math.abs(R.winkel(Math.atan2(von.y - e.y, von.x - e.x), e.w)) < 1.15;
+  // von: { x, y, quelle, stoss, schlag: welcher Schlag des Schwerts, krit: Chance in Prozent, still: Glut und Ähnliches, löst nichts weiter aus }
+  // Gibt zurück, ob es gewirkt hat
+  function treffen(S, L, e, schaden, von) {
+    if (!da(e)) return false;
+    if (e.art === 'schildner' && von.schlag && !(e.offen > 0) && e.zu !== 'benommen' && vorn(e, von)) {
+      if (von.schlag !== 'schluss' && von.schlag !== 'stich') { melden(S, { a: 'gedeckt', x: e.x, y: e.y, w: Math.atan2(e.y - von.y, e.x - von.x) }); return false; }
+      e.offen = 1.5; melden(S, { a: 'schildweg', x: e.x, y: e.y });   // Abschluss und Stich schlagen den Schild zur Seite
     }
-    h.leben -= schaden; h.schon = HELD.schon; S.bilanz.treffer++; melden(S, { a: 'verletzt', x: h.x, y: h.y, wert: Math.round(schaden), was });
-    if (h.leben <= 0 && h.atem) { h.atem = 0; h.leben = W.atem; h.schon = 1.5; melden(S, { a: 'atem', x: h.x, y: h.y }); return true; }
+    let krit = false; if (!von.still) {
+      const p = (von.krit || 0) + (von.schlag && e.glut > 0 && hat(S, 'beutezug') ? 20 : 0); if (von.sicherKrit || p && zahl(S) * 100 < p) { krit = true; schaden *= KRIT; }
+      if (hat(S, 'erstschlag') && e.leben >= e.voll && e.panzer >= e.pvoll) schaden += wert(S, 'erstschlag'); if (e.spur > 0) { schaden += e.spur; e.spur = 0; melden(S, { a: 'spur', x: e.x, y: e.y }); }
+    }
+    if (e.zu === 'benommen') schaden *= 2; const inPanzer = e.panzer > 0, wirklich = Math.min(inPanzer ? e.panzer : e.leben, schaden); if (inPanzer) e.panzer -= schaden; else e.leben -= schaden;
+    S.bilanz.schaden[von.quelle] = (S.bilanz.schaden[von.quelle] || 0) + wirklich; e.blitz = 0.09; if (Gu.imPlatz(S, 'ruf') && !S.rufen) { const vor = S.held.ruf; S.held.ruf = Math.min(100, vor + wirklich * 0.055); if (vor < 100 && S.held.ruf >= 100) melden(S, { a: 'rufbereit' }); }
+    melden(S, { a: 'treffer', x: e.x, y: e.y, w: Math.atan2(e.y - von.y, e.x - von.x), wert: Math.round(schaden), krit, still: !!von.still, schlag: von.schlag, panzer: inPanzer, quelle: von.quelle });
+    if (inPanzer && e.panzer <= 0) { e.panzer = 0; melden(S, { a: 'gebrochen', x: e.x, y: e.y }); prallen(S, e, 1.1, true); return true; }
+    if (e.leben <= 0) { sterben(S, L, e); return true; }
+    if (!gross(e) && !inPanzer) {
+      if (von.stoss && !ARTEN[e.art].steht) { const w = Math.atan2(e.y - von.y, e.x - von.x); e.sx += Math.cos(w) * von.stoss; e.sy += Math.sin(w) * von.stoss; }
+      // Jeder Treffer hält kurz auf, Abschluss und Stich brechen auch einen Angriff ab
+      if (von.schlag === 'schluss' || von.schlag === 'stich') { if (['holt', 'duckt'].includes(e.zu)) { KI.weg(S, e); e.zu = 'lauf'; e.cd = Math.max(e.cd, 0.6); melden(S, { a: 'bricht', x: e.x, y: e.y }); } e.taumelt = 0.32; } else if (e.zu === 'lauf' && von.schlag) e.taumelt = 0.14;
+    }
+    return true;
+  }
+  // Benommen: wehrt sich nicht und nimmt doppelten Schaden
+  function prallen(S, e, t, leise) { if (e.leben <= 0) return; KI.weg(S, e); e.zu = 'benommen'; e.t = t; e.taumelt = 0; if (!leise) melden(S, { a: 'prall', x: e.x, y: e.y, art: e.art }); }
+  // Wind stößt fort. Wer dabei gegen etwas prallt, nimmt den Schaden pral
+  function wehen(S, L, e, x, y, kraft, prall) { if (hat(S, 'funkenflug')) entzuenden(e, 45); if (gross(e) || ARTEN[e.art].steht || e.panzer > 0 || !da(e)) return; const w = Math.atan2(e.y - y, e.x - x); e.sx = Math.cos(w) * kraft; e.sy = Math.sin(w) * kraft; e.wind = prall; }
+  const entzuenden = (e, v) => { e.glut = 3; e.glutd = Math.max(e.glutd, v / 3); };
+  const umkreis = (S, x, y, r) => wach(S).filter(e => Math.hypot(e.x - x, e.y - y) < r + e.r);
+  function drop(S, art, x, y) { const w = zwischen(S, 0, 6.28); S.drops.push({ art, x: x + Math.cos(w) * 0.5, y: y + Math.sin(w) * 0.4, t: 0 }); }
+  function sterben(S, L, e) {
+    KI.weg(S, e); S.bilanz.besiegt++; melden(S, { a: 'tod', x: e.x, y: e.y, art: e.art, w: e.w, haupt: e.haupt, letzter: S.gegner.filter(g => g.leben > 0).length === 0 && S.welle >= S.wellen.length });
+    if (e.art === 'dornfels') { S.gegner = S.gegner.filter(g => g === e); for (const k of ['schuesse', 'fallen', 'marken', 'ringe']) S[k] = []; return; }
+    const reich = e.zu === 'benommen' && hat(S, 'kirchweih'); if (gross(e)) for (let i = 0; i < 7; i++) drop(S, i < 3 ? 'herz' : 'muenze', e.x, e.y); else { if (reich || zahl(S) < ARTEN[e.art].muenze || e.haupt) drop(S, 'muenze', e.x, e.y); if (e.haupt) { drop(S, 'muenze', e.x, e.y); drop(S, 'muenze', e.x, e.y); } if (zahl(S) < (reich ? 0.25 : 0.05)) drop(S, 'herz', e.x, e.y); }
+    if (hat(S, 'jagdfieber') && S.held.dashs < vorrat(S)) { S.held.dashs++; melden(S, { a: 'nachgeladen' }); }
+    if (hat(S, 'weissglut') && e.glut > 0) { melden(S, { a: 'explosion', x: e.x, y: e.y, r: 2, von: 'brand' }); for (const g of umkreis(S, e.x, e.y, 2)) treffen(S, L, g, wert(S, 'weissglut'), { x: e.x, y: e.y, quelle: 'weissglut', stoss: 3 }); }
+  }
+  // art: nah | schuss | feuer. was: Name des Angriffs für den Bericht. Gibt zurück, ob der Angriff verbraucht ist
+  function heldTreffen(S, L, schaden, art, quelle, was) {
+    const h = S.held; if (S.phase !== 'lauf' || h.sicher > 0) return false; if (h.schon > 0) return art === 'schuss';
+    if (S.hart) { S.hart = 0; h.schon = HELD.schon; melden(S, { a: 'abgewehrt', x: h.x, y: h.y }); return true; }
+    h.leben -= schaden; h.schon = HELD.schon; S.bilanz.treffer++; S.zuletzt = was; if (Gu.imPlatz(S, 'ruf')) h.ruf = Math.min(100, h.ruf + schaden * 0.8); melden(S, { a: 'verletzt', x: h.x, y: h.y, wert: Math.round(schaden), was });
+    if (h.leben <= 0 && hat(S, 'schutzengel') && !S.engel) { S.engel = 1; h.leben = wert(S, 'schutzengel'); h.schon = 1.6; delete S.gaben.schutzengel; melden(S, { a: 'engel', x: h.x, y: h.y }); stossen(S, L, h, 3.5, 12); return true; }
     if (h.leben <= 0) { h.leben = 0; enden(S, false); } return true;
   }
-  function schuss(S, x, y, w, v, schaden, art, von) { S.schuesse.push({ x, y, w, v, t: 1.8, schaden, art, von }); melden(S, { a: 'schuss', x, y, art }); }
+  function stossen(S, L, von, weit, kraft) { const h = S.held; if (von === h) { for (const e of umkreis(S, h.x, h.y, weit)) wehen(S, L, e, h.x, h.y, kraft, 0); return; } if (R.abstand(von, h) < weit) { const w = Math.atan2(h.y - von.y, h.x - von.x); h.wx = Math.cos(w) * kraft; h.wy = Math.sin(w) * kraft; } }
+  function schuss(S, x, y, w, v, schaden, art, von) { S.schuesse.push({ x, y, w, v, t: art === 'kraehe' ? 2.6 : 2, schaden, art, von }); melden(S, { a: 'schuss', x, y, art }); }
+  const fallen = (S, f) => S.fallen.push(Object.assign({ t: 0 }, f));
+  function brechen(S, L, o) { S.truemmer.push(o.k); melden(S, { a: 'findling', x: o.x, y: o.y }); }
   function enden(S, sieg) { S.phase = 'ende'; S.ergebnis = { sieg, zeit: S.zeit / SCHRITTE }; S.marken = []; melden(S, { a: 'ende', sieg }); }
+  const heilen = (S, n) => { S.held.leben = Math.min(S.held.voll, S.held.leben + n); };
+  // Ein Fass zündet, sobald es etwas trifft, und fliegt kurz darauf in die Luft
+  const zuenden = (S, f, t = 0.7) => { if (f.t > 0) return; f.t = t; f.dauer = t; melden(S, { a: 'lunte', x: f.x, y: f.y }); };
 
   // ---------- Held ----------
-  const wach = S => S.gegner.filter(e => e.zu !== 'steigt' && e.zu !== 'erwacht' && e.leben > 0);
-  const schadenJeSchlag = S => Wf.WAFFEN[S.waffe].schaden * (1 + W.kraft * hat(S, 'kraft'));
-  // Der Schlag kommt an. Schwert: Bogen um den Helden, Hammer: Kreis vor ihm
-  function schlagen(S, L, A) {
-    const h = S.held, grund = schadenJeSchlag(S), schaden = grund * (h.vergeltung || 1) * (h.anlauf ? W.anlauf : 1), rund = hat(S, 'wirbel'), reich = A.reich + (rund ? W.wirbelWeit : 0), traf = [], cx = Math.cos(h.hiebw), cy = Math.sin(h.hiebw);
-    const mitte = A.radius ? { x: h.x + cx * h.hiebd, y: h.y + cy * h.hiebd } : h;
+  function schlagen(S, L) {
+    const h = S.held, art = h.schlag, A = Sw.werte(S, art), schluss = art === 'schluss', cx = Math.cos(h.hiebw), cy = Math.sin(h.hiebw), traf = [];
+    const krit = !schluss && hat(S, 'adlerauge') ? wert(S, 'adlerauge') : 0, wind = !schluss && hat(S, 'rueckenwind'), schaden = A.schaden;
     for (const e of wach(S)) {
-      if (A.radius) { if (R.abstand(e, mitte) - e.r > A.radius) continue; } else { const d = R.abstand(e, h) - e.r; if (d > reich || !(rund || d < 0.4 || Math.abs(R.winkel(Math.atan2(e.y - h.y, e.x - h.x), h.hiebw)) < A.halb)) continue; }
-      if (!treffen(S, e, schaden, { x: h.x, y: h.y, quelle: 'waffe', stoss: A.um && hat(S, 'kegel') ? W.kegelStoss : A.stoss, durch: A.durch, waffe: true })) continue; traf.push(e.nr);
-      if (A.um && umwerfen(S, e, A.um) && hat(S, 'kegel')) { e.kegel = 0.3; e.wucht = grund * W.kegel; }
+      const dx = e.x - h.x, dy = e.y - h.y, d = Math.hypot(dx, dy) - e.r;
+      if (A.breit) { const v = dx * cx + dy * cy, q = Math.abs(dy * cx - dx * cy); if (v < -0.4 || v > A.reich + e.r || q > A.breit + e.r) continue; } else if (d > A.reich || d > 0.35 && Math.abs(R.winkel(Math.atan2(dy, dx), h.hiebw)) > A.halb) continue;
+      if (!treffen(S, L, e, schaden, { x: h.x, y: h.y, quelle: 'schwert', stoss: wind ? 0 : A.stoss, schlag: art, krit })) continue; traf.push(e); if (S.phase !== 'lauf') return;
+      if (!schluss) { if (hat(S, 'glutklinge')) entzuenden(e, wert(S, 'glutklinge')); if (wind) wehen(S, L, e, h.x, h.y, 14, wert(S, 'rueckenwind')); if (hat(S, 'nachklang') && !(e.klang > 0)) { e.klang = 1; e.klangd = wert(S, 'nachklang'); } } else if (hat(S, 'faehrte')) e.spur = wert(S, 'faehrte');
     }
-    h.schlaege++; melden(S, { a: 'schlag', n: traf.length, waffe: S.waffe, x: mitte.x, y: mitte.y, r: A.radius || reich }); if (S.phase !== 'lauf') return;
-    if (traf.length) h.vergeltung = h.anlauf = 0;
-    if (hat(S, 'beben')) {
-      const l = R.strecke(S, L, mitte.x, mitte.y, h.hiebw, W.bebenWeit); melden(S, { a: 'beben', x: mitte.x, y: mitte.y, w: h.hiebw, l });
-      for (const e of wach(S)) { const dx = e.x - mitte.x, dy = e.y - mitte.y, v = dx * cx + dy * cy, q = Math.abs(dy * cx - dx * cy); if (!traf.includes(e.nr) && v > 0 && v < l + e.r && q < W.bebenBreit + e.r && treffen(S, e, grund * W.beben, { x: h.x, y: h.y, quelle: 'beben', stoss: 2, durch: true, waffe: true })) umwerfen(S, e, A.um); }
+    melden(S, { a: 'schlag', n: traf.length, art, x: h.x, y: h.y, w: h.hiebw }); for (const f of S.faesser) if (R.abstand(f, h) < A.reich + 0.3 && Math.abs(R.winkel(Math.atan2(f.y - h.y, f.x - h.x), h.hiebw)) < 1.3) zuenden(S, f);
+    if (schluss && traf.length) {
+      const z = traf[0]; if (hat(S, 'funkenschlag')) { melden(S, { a: 'explosion', x: z.x, y: z.y, r: 2.2, von: 'brand' }); for (const e of umkreis(S, z.x, z.y, 2.2)) treffen(S, L, e, wert(S, 'funkenschlag'), { x: z.x, y: z.y, quelle: 'funkenschlag' }); }
+      if (hat(S, 'boee')) { S.schuesse.push({ x: h.x + cx * 0.6, y: h.y + cy * 0.6, w: h.hiebw, v: 13, t: 0.55, schaden: wert(S, 'boee'), art: 'boee', eigen: true, traf: [] }); melden(S, { a: 'boee', x: h.x, y: h.y }); }
+      if (hat(S, 'glockenschlag')) { melden(S, { a: 'klang', x: h.x, y: h.y, r: 3.2 }); for (const e of umkreis(S, h.x, h.y, 3.2)) treffen(S, L, e, wert(S, 'glockenschlag'), { x: h.x, y: h.y, quelle: 'glockenschlag' }); }
     }
-    if (hat(S, 'nachhall') && h.schlaege % W.nachhall === 0) { melden(S, { a: 'nachhall', x: h.x, y: h.y, r: W.nachhallWeit }); for (const e of wach(S)) if (R.abstand(e, h) - e.r < W.nachhallWeit) treffen(S, e, grund, { x: h.x, y: h.y, quelle: 'nachhall', stoss: 3, waffe: true }); }
+    if (!schluss && S.kunst.includes('klingenwelle')) S.schuesse.push({ x: h.x + cx * 0.7, y: h.y + cy * 0.7, w: h.hiebw, v: 14, t: Sw.WERTE.welleWeit / 14, schaden: Sw.WERTE.welle, art: 'welle', eigen: true, traf: [] });
   }
+  function dashEnde(S, L) {
+    const h = S.held; h.nach = Sw.NACH;
+    if (hat(S, 'windsprung')) { melden(S, { a: 'wind', x: h.x, y: h.y, r: 2.4 }); for (const e of umkreis(S, h.x, h.y, 2.4)) if (treffen(S, L, e, wert(S, 'windsprung'), { x: h.x, y: h.y, quelle: 'windsprung' })) wehen(S, L, e, h.x, h.y, 14, wert(S, 'windsprung')); for (const s of S.schuesse) if (!s.eigen && Math.hypot(s.x - h.x, s.y - h.y) < 2.6) s.t = 0; }
+    if (hat(S, 'falkenstoss')) { const z = wach(S).sort((a, b) => R.abstand(a, h) - R.abstand(b, h))[0]; if (z && R.abstand(z, h) < 8) falke(S, z, 0.28, wert(S, 'falkenstoss'), 'falkenstoss'); }
+  }
+  const falke = (S, z, t, schaden, quelle) => { S.falken.push({ ziel: z.nr, x: z.x, y: z.y, t, dauer: t, schaden, quelle, mal: hat(S, 'aufwind') ? 2 : 1 }); };
   function held(S, L, ein) {
-    const h = S.held, A = Wf.WAFFEN[S.waffe], l = Math.hypot(ein.x, ein.y), holt = h.hieb > 0 && !h.traf;
-    h.cd = Math.max(0, h.cd - DT * (h.geht && hat(S, 'tanz') ? W.tanz : 1)); for (const k of ['sprintcd', 'sicher', 'schon', 'hieb', 'parade']) h[k] = Math.max(0, h[k] - DT);
+    const h = S.held, l = Math.hypot(ein.x, ein.y); for (const k of ['cd', 'hieb', 'sicher', 'schon', 'nach']) h[k] = Math.max(0, h[k] - DT); h.ruhe += DT;
+    if (h.dashs < vorrat(S)) { h.lade += DT; if (h.lade >= HELD.dashTakt) { h.lade = 0; h.dashs++; melden(S, { a: 'nachgeladen' }); } } else h.lade = 0;
     if (l > 0.01) h.w = Math.atan2(ein.y, ein.x);
-    if (ein.sprint && h.sprintcd <= 0 && h.sprint <= 0) {
-      h.sprint = HELD.sprintDauer; h.sicher = HELD.sicher; h.sprintw = h.w; h.sprintcd = h.sprintTakt; h.durch = []; if (hat(S, 'anlauf')) h.anlauf = 1;
-      if (holt) h.cd = 0; h.hieb = 0; h.traf = 1; melden(S, { a: 'sprint', x: h.x, y: h.y, w: h.w, brach: holt });   // ein abgebrochener Schlag kostet nichts
+    if (ein.sprint && h.dashs > 0 && h.sprint <= 0) {
+      h.dashs--; h.sprint = HELD.dashDauer; h.sicher = HELD.sicher; h.sprintw = h.w; h.hieb = 0; h.traf = 1; h.cd = 0; melden(S, { a: 'sprint', x: h.x, y: h.y, w: h.w });
+      if (hat(S, 'droehnen')) S.glocken.push({ x: h.x, y: h.y, t: 0.4, dauer: 0.4 }); if (hat(S, 'feuerspur')) h.spurT = 0;
     }
-    h.geht = false;
+    if (ein.ruf) rufen(S, L); if (ein.kaufen) kaufen(S);
+    h.geht = false; const A = Sw.werte(S, h.schlag), holt = h.hieb > 0 && !h.traf;
     if (h.sprint > 0) {
-      h.sprint -= DT; R.schieben(S, L, h, Math.cos(h.sprintw) * HELD.sprintTempo * DT, Math.sin(h.sprintw) * HELD.sprintTempo * DT, HELD.r);
-      if (hat(S, 'licht')) for (const e of wach(S)) if (!h.durch.includes(e.nr) && R.abstand(e, h) < e.r + 0.6) { h.durch.push(e.nr); treffen(S, e, W.licht, { x: h.x - Math.cos(h.sprintw), y: h.y - Math.sin(h.sprintw), quelle: 'licht', stoss: 1.5 }); }
-    } else if (l > 0.01) { const v = HELD.tempo * (holt ? A.lauf : 1) * DT; h.geht = true; R.schieben(S, L, h, ein.x / l * v, ein.y / l * v, HELD.r); }
-    if (hat(S, 'parade') && h.parade <= 0) {
-      const s = S.schuesse.find(s => !s.eigen && s.t > 0 && Math.hypot(s.x - h.x, s.y - h.y) < 1.6 && Math.abs(R.winkel(Math.atan2(h.y - s.y, h.x - s.x), s.w)) < 0.7);
-      if (s) { s.t = 0; h.parade = W.paradePause; melden(S, { a: 'parade', x: s.x, y: s.y, w: s.w }); }
-    }
-    // Die Waffe schlägt von selbst zu, auch im Laufen
+      h.sprint -= DT; R.schieben(S, L, h, Math.cos(h.sprintw) * HELD.dashTempo * DT, Math.sin(h.sprintw) * HELD.dashTempo * DT, HELD.r);
+      if (hat(S, 'feuerspur') && (h.spurT = (h.spurT || 0) - DT) <= 0) { h.spurT = 0.045; S.felder.push({ x: h.x, y: h.y, r: 0.85, t: 2, dauer: 2, gegner: wert(S, 'feuerspur'), quelle: 'feuerspur', von: 'brand' }); }
+      if (h.sprint <= 0) { h.sprint = 0; dashEnde(S, L); if (S.phase !== 'lauf') return; }
+    } else if (l > 0.01) { const v = HELD.tempo * (h.hieb > 0 ? 0.85 : 1) * Math.min(1, l) * DT; h.geht = true; R.schieben(S, L, h, ein.x / l * v, ein.y / l * v, HELD.r); }
+    else if (holt) R.schieben(S, L, h, Math.cos(h.hiebw) * A.vor / A.holt * DT, Math.sin(h.hiebw) * A.vor / A.holt * DT, HELD.r);
+    if (h.wx || h.wy) { R.schieben(S, L, h, h.wx * DT, h.wy * DT, HELD.r); h.wx *= 0.86; h.wy *= 0.86; if (Math.abs(h.wx) + Math.abs(h.wy) < 0.1) h.wx = h.wy = 0; }
+    // Das Schwert schlägt von selbst zu, auch im Laufen: das nächste Ziel, bei gleicher Nähe das in Laufrichtung
     if (h.sprint <= 0 && h.cd <= 0) {
-      let z = null, m = A.reich + (hat(S, 'wirbel') ? W.wirbelWeit : 0) - 0.1; for (const e of wach(S)) { const d = R.abstand(e, h) - e.r; if (d < m) { m = d; z = e; } }
-      if (z) h.hiebw = Math.atan2(z.y - h.y, z.x - h.x);
-      if (z) { h.cd = A.takt; h.hieb = A.dauer; h.traf = 0; h.ziel = z.nr; h.hiebd = A.weit || 0; melden(S, { a: 'ausholen', x: h.x, y: h.y, w: h.hiebw, waffe: S.waffe, stark: h.vergeltung > 0 || h.anlauf > 0 }); }
+      const stich = h.nach > 0, folge = h.ruhe > Sw.FENSTER ? 0 : h.folge, letzter = S.kunst.includes('zweitakt') ? 1 : 2, art = stich ? 'stich' : folge >= letzter ? 'schluss' : folge ? 'rueck' : 'hieb', B = Sw.werte(S, art), weit = (stich ? B.reich : Math.min(B.reich, SCHLAGWEIT(S))) - 0.12; let z = null, m = 1e9;
+      for (const e of wach(S)) { const d = R.abstand(e, h) - e.r; if (d > weit) continue; const g = d + (l > 0.01 ? Math.abs(R.winkel(Math.atan2(e.y - h.y, e.x - h.x), h.w)) * 0.35 : 0); if (g < m) { m = g; z = e; } }
+      if (z) { h.hiebw = Math.atan2(z.y - h.y, z.x - h.x); h.schlag = art; h.cd = B.takt; h.hieb = B.dauer; h.traf = 0; h.ruhe = 0; h.nach = 0; h.folge = art === 'schluss' ? 0 : stich ? Math.max(1, folge) : folge + 1; melden(S, { a: 'ausholen', x: h.x, y: h.y, w: h.hiebw, art }); if (l <= 0.01) h.w = h.hiebw; }
     }
-    if (h.hieb > 0 && !h.traf) {
-      const z = A.radius && S.gegner.find(e => e.nr === h.ziel && e.leben > 0); if (z) { h.hiebw = Math.atan2(z.y - h.y, z.x - h.x); h.hiebd = Math.max(0.5, Math.min(A.weit, R.abstand(z, h))); }   // der Hammer folgt seinem Ziel, bis er fällt
-      if (h.hieb <= A.dauer - A.holt) { h.traf = 1; schlagen(S, L, A); if (S.phase !== 'lauf') return; }
+    if (h.hieb > 0 && !h.traf && h.hieb <= Sw.SCHLAG[h.schlag].dauer - Sw.SCHLAG[h.schlag].holt) { h.traf = 1; schlagen(S, L); if (S.phase !== 'lauf') return; }
+    for (const u of S.urnen.slice()) { const d = R.abstand(u, h); if (d < 0.6 || h.hieb > 0 && d < 1.8 && Math.abs(R.winkel(Math.atan2(u.y - h.y, u.x - h.x), h.hiebw)) < 1.25) { S.urnen.splice(S.urnen.indexOf(u), 1); melden(S, { a: 'urne', x: u.x, y: u.y }); const w = zahl(S); if (w < 0.4) drop(S, 'muenze', u.x, u.y); else if (w < 0.52) drop(S, 'herz', u.x, u.y); } }
+    for (const k of S.drops.slice()) {
+      k.t += DT; const d = R.abstand(k, h); if (k.art === 'herz' && h.leben >= h.voll) continue; if ((d < 2.6 || S.stand !== 'kampf') && d > 0.05 && k.t > 0.35) { const v = 11 * DT; k.x += (h.x - k.x) / d * Math.min(v, d); k.y += (h.y - k.y) / d * Math.min(v, d); }
+      if (d < 0.55 && k.t > 0.25) { S.drops.splice(S.drops.indexOf(k), 1); if (k.art === 'herz') { heilen(S, HERZ); melden(S, { a: 'heilung', x: h.x, y: h.y, wert: HERZ, kugel: true }); } else { S.muenzen += MUENZE; melden(S, { a: 'muenze', x: h.x, y: h.y }); } }
     }
-    for (const u of S.urnen.slice()) { const d = R.abstand(u, h); if (d < 0.6 || h.hieb > 0 && d < 1.7 && Math.abs(R.winkel(Math.atan2(u.y - h.y, u.x - h.x), h.hiebw)) < 1.25) { S.urnen.splice(S.urnen.indexOf(u), 1); melden(S, { a: 'urne', x: u.x, y: u.y }); if (zahl(S) < 0.4) kugeln(S, u.x, u.y, 1); } }
-    for (const k of S.kugeln.slice()) { k.t += DT; const d = R.abstand(k, h); if (d < 2.2 && d > 0.05 && k.t > 0.3 && h.leben < h.voll) { const v = 7 * DT; k.x += (h.x - k.x) / d * Math.min(v, d); k.y += (h.y - k.y) / d * Math.min(v, d); } if (d < 0.55 && h.leben < h.voll) { S.kugeln.splice(S.kugeln.indexOf(k), 1); heilen(S, 13); melden(S, { a: 'heilung', x: h.x, y: h.y, wert: 13 }); } }
-    if (S.truhe && !S.truhe.offen && R.abstand(S.truhe, h) < 1.1) { S.truhe.offen = true; S.warten = 0.7; S.anlass = 'truhe'; melden(S, { a: 'truhe', x: S.truhe.x, y: S.truhe.y }); }
   }
-  const heilen = (S, n) => { S.held.leben = Math.min(S.held.voll, S.held.leben + n); };
+  const SCHLAGWEIT = S => Sw.SCHLAG.hieb.reich + (S.kunst.includes('langklinge') ? Sw.WERTE.langklinge : 0);
 
-  // ---------- Zauber ----------
-  const WIRKEN = {
-    schildwurf(S, L, z, w, h, da) { const nah = da.filter(e => R.abstand(e, h) < w.reich && R.sieht(S, L, h, e)).sort((a, b) => (rolle(a) === 'schuetze' ? 0 : 20) + R.abstand(a, h) - (rolle(b) === 'schuetze' ? 0 : 20) - R.abstand(b, h)); if (!nah.length) return false; S.schilde.push({ x: h.x, y: h.y, ziel: nah[0].nr, rest: w.spruenge, traf: [], schaden: w.schaden, jagd: w.jagd, bann: w.bann || 0, tempo: w.tempo, t: 3 }); melden(S, { a: 'schildwurf', x: h.x, y: h.y }); return true; },
-    boden(S, L, z, w, h, da) { if (!da.some(e => R.abstand(e, h) < 3.6)) return false; S.felder.push({ x: h.x, y: h.y, r: w.radius, t: w.dauer, dauer: w.dauer, takt: 0, schaden: w.schaden, langsam: w.langsam || 0, heilt: w.heilt || 0 }); melden(S, { a: 'boden', x: h.x, y: h.y, r: w.radius }); return true; },
-    lanze(S, L, z, w, h, da) {
-      const nah = da.filter(e => R.abstand(e, h) < w.laenge && (w.durchHohes || R.sieht(S, L, h, e))); if (!nah.length) return false;
-      const reihe = a => { const l = w.durchHohes ? w.laenge : R.strecke(S, L, h.x, h.y, a, w.laenge); return da.filter(e => { const dx = e.x - h.x, dy = e.y - h.y, v = dx * Math.cos(a) + dy * Math.sin(a), q = Math.abs(dy * Math.cos(a) - dx * Math.sin(a)); return v > -0.3 && v < l + e.r && q < w.breite / 2 + e.r; }).sort((p, q) => R.abstand(p, h) - R.abstand(q, h)); };
-      let best = null; for (const e of nah) { const a = Math.atan2(e.y - h.y, e.x - h.x), g = reihe(a), p = g.length + g.filter(q => rolle(q) === 'schild').length * 0.5; if (!best || p > best.p) best = { a, g, p }; }
-      let l = w.durchHohes ? w.laenge : R.strecke(S, L, h.x, h.y, best.a, w.laenge), g = best.g;
-      if (w.bruch && g.length) { const e = g[0]; l = R.abstand(e, h); melden(S, { a: 'bruch', x: e.x, y: e.y, r: w.bruch }); g = da.filter(q => R.abstand(q, e) < w.bruch + q.r); }
-      melden(S, { a: 'lanze', x: h.x, y: h.y, w: best.a, l, breit: w.breite });
-      for (const e of g) { if (rolle(e) === 'schild') e.offen = Math.max(e.offen, 1.6); treffen(S, e, w.schaden * (rolle(e) === 'schild' ? w.bricht : 1), { x: h.x, y: h.y, quelle: 'lanze', durch: true, stoss: 2 }); } return true;
-    },
-    aura() { return false; }   // wirkt erst, wenn dich etwas trifft
-  };
-  function zauber(S, L) { const da = wach(S); for (const z of S.zauber) { if (z.cd > 0) { z.cd -= DT; if (z.cd <= 0 && z.id === 'aura') melden(S, { a: 'aurabereit' }); continue; } if (z.id === 'aura' || !da.length) continue; const w = Zb.werte(z); z.cd = WIRKEN[z.id](S, L, z, w, S.held, da) ? w.takt : 0.15; } }
+  // ---------- Ruf ----------
+  function rufen(S, L) {
+    const h = S.held, id = Gu.imPlatz(S, 'ruf'); if (!id || h.ruf < 100) return; const v = wert(S, id); h.ruf = 0; h.schon = Math.max(h.schon, 0.8); melden(S, { a: 'ruf', id, x: h.x, y: h.y });
+    if (id === 'gelaeut') { for (const e of wach(S)) { treffen(S, L, e, v, { x: h.x, y: h.y, quelle: id }); if (e.panzer <= 0 || gross(e)) prallen(S, e, gross(e) ? 1 : 3, true); } return; }
+    if (id === 'schwarm') { const l = wach(S).sort((a, b) => R.abstand(a, h) - R.abstand(b, h)); if (l.length) for (let i = 0; i < 10; i++) falke(S, l[i % l.length], 0.3 + i * 0.14, v, id); return; }
+    S.rufen = { id, x: h.x, y: h.y, t: id === 'esse' ? 5 : 4, takt: 0, v };
+  }
+  function rufWirkt(S, L) {
+    const q = S.rufen, h = S.held; if (!q) return; q.t -= DT; q.takt -= DT; const schlag = q.takt <= 0; if (schlag) q.takt += 0.25; if (q.id === 'esse') { q.x = h.x; q.y = h.y; }
+    if (q.id === 'muehlsturm') for (const e of umkreis(S, q.x, q.y, 6)) { if (gross(e) || ARTEN[e.art].steht || e.panzer > 0) continue; const w = Math.atan2(q.y - e.y, q.x - e.x) + 0.7, d = Math.hypot(e.x - q.x, e.y - q.y); if (d > 0.7) R.schieben(S, L, e, Math.cos(w) * 4 * DT, Math.sin(w) * 4 * DT, e.r); if (schlag && hat(S, 'funkenflug')) entzuenden(e, 45); }
+    if (schlag) for (const e of umkreis(S, q.x, q.y, 2.7)) treffen(S, L, e, q.v * 0.25, { x: q.x, y: q.y, quelle: q.id, still: true }); if (q.t <= 0) S.rufen = null;
+  }
+
+  // ---------- Was fliegt, brennt und nachklingt ----------
   function wirkungen(S, L) {
-    const h = S.held; for (const e of S.gegner) e.traege = 1;
-    for (const f of S.felder) { f.t -= DT; f.takt -= DT; const schlag = f.takt <= 0; if (schlag) f.takt += 0.4; for (const e of wach(S)) if (Math.hypot(e.x - f.x, (e.y - f.y)) < f.r + e.r * 0.5) { if (f.langsam) e.traege = f.langsam; if (schlag) treffen(S, e, f.schaden, { x: f.x, y: f.y, quelle: 'boden', durch: true }); } if (f.heilt && Math.hypot(h.x - f.x, h.y - f.y) < f.r) heilen(S, f.heilt * DT); }
-    S.felder = S.felder.filter(f => f.t > 0);
-    for (const s of S.schilde) {
-      s.t -= DT; let z = S.gegner.find(e => e.nr === s.ziel && e.leben > 0); const naechster = () => { const n = wach(S).filter(e => !s.traf.includes(e.nr) && Math.hypot(e.x - s.x, e.y - s.y) < 4.5).sort((a, b) => Math.hypot(a.x - s.x, a.y - s.y) - Math.hypot(b.x - s.x, b.y - s.y))[0]; s.ziel = n ? n.nr : 0; return n; };
-      if (!z) z = naechster(); if (!z) { s.t = 0; continue; }
-      const dx = z.x - s.x, dy = z.y - s.y, d = Math.hypot(dx, dy), v = s.tempo * DT; if (d > v + z.r) { s.x += dx / d * v; s.y += dy / d * v; continue; }
-      const vx = s.x, vy = s.y; s.x = z.x; s.y = z.y; s.traf.push(z.nr); treffen(S, z, s.schaden * (rolle(z) === 'schuetze' || ARTEN[z.art].gross ? s.jagd : 1), { x: vx, y: vy, quelle: 'schildwurf', stoss: 2 }); if (s.bann && !ARTEN[z.art].gross && z.leben > 0) z.bann = s.bann; if (s.rest-- <= 0 || !naechster()) s.t = 0;
+    const h = S.held;
+    for (const e of S.gegner) {
+      if (!(e.leben > 0)) continue; if (e.glut > 0) { e.glut -= DT; if (S.zeit % 30 === e.nr % 30) treffen(S, L, e, e.glutd * 0.5, { x: e.x, y: e.y, quelle: 'glut', still: true }); if (e.glut <= 0) e.glutd = 0; }
+      if (e.klang > 0 && e.leben > 0) { e.klang -= DT; if (e.klang <= 0) { const v = e.klangd, k = hat(S, 'weckruf'); melden(S, { a: 'nachklang', x: e.x, y: e.y }); const l = hat(S, 'schmiedeglocke') ? umkreis(S, e.x, e.y, 1.8) : [e]; for (const g of l) treffen(S, L, g, v, { x: h.x, y: h.y, quelle: 'nachklang', sicherKrit: k }); } }
     }
-    S.schilde = S.schilde.filter(s => s.t > 0);
+    for (const f of S.felder) {
+      f.t -= DT; if (f.gegner) for (const e of umkreis(S, f.x, f.y, f.r)) { e.brennt = e.brennt || {}; if ((e.brennt[f.quelle] || 0) > S.zeit) continue; e.brennt[f.quelle] = S.zeit + 24; treffen(S, L, e, f.gegner * 0.4, { x: f.x, y: f.y, quelle: f.quelle, still: true }); }
+      if (f.held && Math.hypot(h.x - f.x, h.y - f.y) < f.r) heldTreffen(S, L, f.held, 'feuer', null, 'feuer'); if (S.phase !== 'lauf') return;
+    } S.felder = S.felder.filter(f => f.t > 0);
+    for (const q of S.falken) { const z = S.gegner.find(e => e.nr === q.ziel && e.leben > 0); if (z) { q.x = z.x; q.y = z.y; } q.t -= DT; if (q.t > 0) continue; const n = z || wach(S).sort((a, b) => Math.hypot(a.x - q.x, a.y - q.y) - Math.hypot(b.x - q.x, b.y - q.y))[0]; if (!n || !da(n)) { q.mal = 0; continue; } melden(S, { a: 'falke', x: n.x, y: n.y }); treffen(S, L, n, q.schaden, { x: n.x - 1, y: n.y - 1, quelle: q.quelle, stoss: 1 }); if (--q.mal > 0) { q.t = q.dauer = 0.3; q.ziel = n.nr; } }
+    S.falken = S.falken.filter(q => q.t > 0 && q.mal > 0);
+    for (const q of S.glocken) { q.t -= DT; if (q.t <= 0) { melden(S, { a: 'klang', x: q.x, y: q.y, r: 2.1, glocke: true }); for (const e of umkreis(S, q.x, q.y, 2.1)) if (treffen(S, L, e, wert(S, 'droehnen'), { x: q.x, y: q.y, quelle: 'droehnen' }) && !gross(e) && !(e.panzer > 0) && e.leben > 0) prallen(S, e, 0.7, true); } } S.glocken = S.glocken.filter(q => q.t > 0);
     for (const s of S.schuesse) {
-      if (s.t <= 0) continue;   // von der Aura schon abgefangen
-      s.t -= DT; s.x += Math.cos(s.w) * s.v * DT; s.y += Math.sin(s.w) * s.v * DT; if (Lv.an(S, L, s.x, s.y) === Lv.HOHES) { s.t = 0; melden(S, { a: 'splittert', x: s.x, y: s.y }); continue; }
-      if (s.eigen) { const e = wach(S).find(q => Math.hypot(q.x - s.x, q.y - s.y) < q.r + 0.25); if (e) { treffen(S, e, s.schaden, { x: s.x - Math.cos(s.w), y: s.y - Math.sin(s.w), quelle: 'aura', stoss: 2 }); s.t = 0; } }
-      else if (Math.hypot(h.x - s.x, h.y - s.y) < HELD.r + 0.14 && heldTreffen(S, L, s.schaden, 'schuss', S.gegner.find(e => e.nr === s.von), s.art)) s.t = 0;
+      if (s.t <= 0) continue; s.t -= DT; s.x += Math.cos(s.w) * s.v * DT; s.y += Math.sin(s.w) * s.v * DT; if (Lv.an(S, L, s.x, s.y) === Lv.HOHES) { s.t = 0; melden(S, { a: 'splittert', x: s.x, y: s.y, eigen: !!s.eigen }); continue; }
+      if (!s.eigen) { if (Math.hypot(h.x - s.x, h.y - s.y) < HELD.r + 0.13 && heldTreffen(S, L, s.schaden, 'schuss', null, s.art)) s.t = 0; if (S.phase !== 'lauf') return; continue; }
+      const breit = s.art === 'boee' ? 0.9 : 0.55; for (const e of wach(S)) if (!s.traf.includes(e.nr) && Math.hypot(e.x - s.x, e.y - s.y) < e.r + breit) { s.traf.push(e.nr); if (treffen(S, L, e, s.schaden, { x: s.x - Math.cos(s.w), y: s.y - Math.sin(s.w), quelle: s.art === 'boee' ? 'boee' : 'klingenwelle' }) && s.art === 'boee') wehen(S, L, e, s.x - Math.cos(s.w) * 2, s.y - Math.sin(s.w) * 2, 15, s.schaden / 2); }
+    } S.schuesse = S.schuesse.filter(s => s.t > 0);
+    for (const f of S.fallen) { f.t += DT; if (f.t < f.dauer) continue; melden(S, { a: 'einschlag', x: f.x, y: f.y, r: f.r, art: f.art }); if (Math.hypot(h.x - f.x, h.y - f.y) < f.r + 0.1) heldTreffen(S, L, f.schaden, 'nah', null, f.art); if (S.phase !== 'lauf') return; for (const q of S.faesser) if (Math.hypot(q.x - f.x, q.y - f.y) < f.r + 0.3) zuenden(S, q); if (f.feuer) S.felder.push({ x: f.x, y: f.y, r: f.r * 0.9, t: f.feuer, dauer: f.feuer, gegner: 24, held: 8, quelle: 'topf' }); } S.fallen = S.fallen.filter(f => f.t < f.dauer);
+    for (const q of S.ringe) { q.r += q.v * DT; const d = Math.hypot(h.x - q.x, h.y - q.y); if (!q.traf && q.r > 0.4 && Math.abs(d - q.r) < 0.3 && h.sicher <= 0) { if (heldTreffen(S, L, q.schaden, 'nah', null, 'ring')) q.traf = 1; if (S.phase !== 'lauf') return; } } S.ringe = S.ringe.filter(q => q.r < q.bis);
+    for (const f of S.faesser.slice()) {
+      if (!(f.t > 0)) continue; f.t -= DT; if (f.t > 0) continue; S.faesser.splice(S.faesser.indexOf(f), 1); melden(S, { a: 'explosion', x: f.x, y: f.y, r: 2.4, von: 'fass' });
+      for (const e of umkreis(S, f.x, f.y, 2.4)) treffen(S, L, e, PLATZT, { x: f.x, y: f.y, quelle: 'fass', stoss: 9 }); if (Math.hypot(h.x - f.x, h.y - f.y) < 2.4) heldTreffen(S, L, 12, 'nah', null, 'fass'); if (S.phase !== 'lauf') return; for (const q of S.faesser) if (Math.hypot(q.x - f.x, q.y - f.y) < 2.8) zuenden(S, q, 0.25);
     }
-    S.schuesse = S.schuesse.filter(s => s.t > 0);
-    for (const s of S.wurzeln) { s.t -= DT; if (s.t <= 0) { melden(S, { a: 'einschlag', x: s.x, y: s.y, r: s.r }); if (Math.hypot(h.x - s.x, h.y - s.y) < s.r + 0.1) heldTreffen(S, L, s.schaden, 'nah', null, 'wurzeln'); } }
-    S.wurzeln = S.wurzeln.filter(s => s.t > 0);
   }
 
-  // ---------- Karten ----------
-  const fertig = S => { S.phase = 'lauf'; S.wahl = null; S.neuerZauber = null; S.held.schon = Math.max(S.held.schon, 0.8); };
-  function waehlen(S, i) {
-    if (S.phase === 'tausch') {   // alle Plätze voll: Der neue Zauber übernimmt Rang und Entwicklung des alten
-      if (i < 0) { S.phase = 'karten'; S.neuerZauber = null; return true; } const alt = S.zauber[i]; if (!alt) return false; const id = S.neuerZauber; S.zauber[i] = { id, rang: alt.rang, evo: null, cd: 0.5 };
-      if (alt.evo) { S.phase = 'karten'; S.neuerZauber = null; S.wahl = ['evo:' + id + ':a', 'evo:' + id + ':b']; } else fertig(S); return true;
-    }
-    if (S.phase !== 'karten' || !S.wahl || !S.wahl[i]) return false;
-    const [art, id, evo] = S.wahl[i].split(':'), z = S.zauber.find(q => q.id === id), h = S.held;
-    if (art === 'neu') { if (S.zauber.length >= Zb.PLAETZE) { S.phase = 'tausch'; S.neuerZauber = id; return true; } S.zauber.push({ id, rang: 1, evo: null, cd: 0.5 }); }
-    if (art === 'rang') z.rang++; if (art === 'evo') { z.evo = evo; z.cd = Math.min(z.cd, 0.5); }
-    if (art === 'waffe' || art === 'frei') { S.gaben[id] = hat(S, id) + 1; if (id === 'leben') { h.voll += W.leben; heilen(S, W.heilt); } if (id === 'sprint') h.sprintTakt -= W.sprint; if (id === 'atem') h.atem = 1; }
-    fertig(S); return true;
+  // ---------- Belohnungen ----------
+  const oeffnen = S => { S.lohn = null; S.stand = 'offen'; S.zu = 'hinten'; melden(S, { a: 'tor' }); };
+  function geben(S, art, edel) {
+    const [a, wer] = art.split(':'), h = S.held; let karten = null, w = null;
+    if (a === 'gunst') { karten = Gu.ziehen(S, wer, edel); w = { art: 'gunst', von: wer, karten }; } if (a === 'brot') { karten = Gu.brot(S); w = { art: 'brot', karten }; }
+    if (a === 'stein') { const l = Object.keys(Sw.KUNST).filter(k => !S.kunst.includes(k)); karten = []; while (l.length && karten.length < 3) karten.push({ id: l.splice(Math.floor(zahl(S) * l.length), 1)[0] }); w = { art: 'stein', karten }; }
+    if (karten && karten.length) { S.wahl = w; S.phase = 'wahl'; melden(S, { a: 'wahl', art: a, von: wer }); return; }
+    if (a === 'herz') { h.voll += 25; heilen(S, 25); melden(S, { a: 'heilung', x: h.x, y: h.y, wert: 25 }); } else if (a === 'trank') { heilen(S, 40); melden(S, { a: 'heilung', x: h.x, y: h.y, wert: 40 }); } else { S.muenzen += 60; melden(S, { a: 'beutel', x: h.x, y: h.y }); }
   }
+  function waehlen(S, i) {
+    if (S.phase !== 'wahl' || !S.wahl.karten[i]) return false; const k = S.wahl.karten[i]; if (S.wahl.art === 'stein') S.kunst.push(k.id); else Gu.nehmen(S, k);
+    if (k.id === 'haertung') S.hart = 1; if (k.id === 'fluegel') S.held.dashs++; S.phase = 'lauf'; S.wahl = null; S.held.schon = Math.max(S.held.schon, 0.6); if (S.stand === 'lohn') oeffnen(S); return true;
+  }
+  // Ware, vor der du gerade stehst
+  const ware = S => S.laden.find(w => !w.weg && R.abstand(w, S.held) < 1.1) || null;
+  function kaufen(S) { const w = ware(S); if (!w || S.muenzen < w.preis) return; S.muenzen -= w.preis; w.weg = true; melden(S, { a: 'gekauft', art: w.art, x: w.x, y: w.y }); geben(S, w.art, false); }
 
   // ---------- Ablauf ----------
-  function gruppen(S, L) {
+  function ablauf(S, L) {
     const h = S.held;
-    for (const g of S.gruppen) {
-      const r = Lv.raum(L, g.raum);
-      if (g.stand === 'wartet' && Lv.drin(L, r, h.x, h.y, 1.8) && !S.warten) { g.stand = 'laeuft'; if (L.sperren[g.raum]) { S.zu = g.raum; melden(S, { a: 'tor' }); } welle(S, L, g); }
-      if (g.stand !== 'laeuft') continue; const da = S.gegner.filter(e => e.gruppe === g.raum).length;
-      if (g.welle < g.wellen.length) { if (da <= 3) welle(S, L, g); continue; }
-      if (da) continue; g.stand = 'besiegt'; if (S.zu === g.raum) S.zu = null; melden(S, { a: 'geschafft', raum: g.raum });
-      if (g.raum === 'boss') { enden(S, true); return; }
-      if (g.raum === 'neben') { S.truhe = { x: r.auf.x, y: r.auf.y, offen: false }; melden(S, { a: 'truheda' }); } else { S.warten = 0.9; S.anlass = g.raum === 'mini' ? 'mini' : 'gruppe'; }
+    if (S.stand === 'kampf') {
+      if (S.warten > 0) { S.warten -= DT; if (S.warten > 0) return; if (S.ort.art !== 'kampf') { setzen(S, S.ort.art === 'mini' ? 'zoellner' : 'dornfels', L.gross.x, L.gross.y); melden(S, { a: 'boss', art: S.gegner[0].art }); } else truppe(S, L, S.wellen[S.welle++]); return; }
+      if (S.welle < S.wellen.length) { if (S.gegner.length <= 1) { melden(S, { a: 'welle' }); truppe(S, L, S.wellen[S.welle++]); } return; }
+      if (S.gegner.length) return; if (S.ort.art === 'boss') { enden(S, true); return; }
+      for (const k of ['schuesse', 'fallen', 'marken', 'ringe', 'felder']) S[k] = []; S.muenzen += S.ort.haupt ? 25 : 10; S.stand = 'lohn'; S.lohn = { art: S.ort.lohn, x: L.auf.x, y: L.auf.y, t: 0 }; melden(S, { a: 'geschafft' }); return;
     }
-    if (S.warten > 0) { S.warten = Math.max(0, S.warten - DT); if (!S.warten) { S.wahl = G.Karten.ziehen(S, S.anlass); S.phase = 'karten'; melden(S, { a: 'karten' }); } }
+    if (S.lohn) { S.lohn.t += DT; if (S.lohn.t > 0.6 && R.abstand(S.lohn, h) < 0.95) { const l = S.lohn; melden(S, { a: 'lohn', art: l.art, x: l.x, y: l.y }); geben(S, l.art, S.ort.haupt); if (S.phase === 'lauf') oeffnen(S); } return; }
+    if (S.brunnen && S.brunnen.voll && R.abstand(S.brunnen, h) < 1 && h.leben < h.voll) { S.brunnen.voll = false; const n = Math.round(h.voll * 0.45); heilen(S, n); melden(S, { a: 'heilung', x: h.x, y: h.y, wert: n, brunnen: true }); }
+    if (S.stand === 'offen') { const i = L.tueren.findIndex(t => Math.hypot(t.x - h.x, t.y - h.y) < 1.25); if (i >= 0) { S.ziel = i; S.phase = 'wechsel'; melden(S, { a: 'weiter' }); } }
   }
-  // Dominostein: Wer durch die Luft fliegt, wirft andere um. Die reißen niemanden mehr mit
-  function kegeln(S) { for (const a of S.gegner) { if (!(a.kegel > 0)) continue; a.kegel -= DT; for (const e of wach(S)) if (e !== a && !e.liegt && !(e.kegel > 0) && R.abstand(a, e) < a.r + e.r + 0.6) { treffen(S, e, a.wucht, { x: a.x, y: a.y, quelle: 'kegel', stoss: 4, durch: true, waffe: true }); umwerfen(S, e, 0.7); } } }
-  const K = { heldTreffen, melden, schuss, helfer };
-  // ein: {x, y, sprint}. Gibt die Ereignisse des Schritts zurück.
+  const K = { heldTreffen, melden, schuss, helfer, fallen, prallen, stossen, brechen };
+  // ein: { x, y, sprint, ruf, kaufen }. Gibt die Ereignisse des Schritts zurück
   function schritt(S, ein) {
     meldungen = []; if (S.phase !== 'lauf') return meldungen; const L = Lv.von(S); S.zeit++;
-    held(S, L, ein); if (S.phase !== 'lauf') return meldungen; zauber(S, L);
-    for (const e of S.gegner) {
-      if (e.leben <= 0) continue; if (e.blitz > 0) e.blitz -= DT; KI.denken(S, L, e, K); if (S.phase !== 'lauf') return meldungen;
-      if (e.sx || e.sy) { R.schieben(S, L, e, e.sx * DT, e.sy * DT, e.r); e.sx *= 0.86; e.sy *= 0.86; if (Math.abs(e.sx) + Math.abs(e.sy) < 0.05) e.sx = e.sy = 0; }
+    held(S, L, ein); if (S.phase !== 'lauf') return meldungen; rufWirkt(S, L);
+    for (const e of S.gegner.slice()) {
+      if (!(e.leben > 0)) continue; if (e.blitz > 0) e.blitz -= DT; KI.denken(S, L, e, K); if (S.phase !== 'lauf') return meldungen;
+      if (e.sx || e.sy) {
+        const v = Math.hypot(e.sx, e.sy), b = R.schieben(S, L, e, e.sx * DT, e.sy * DT, e.r); let an = b >= 0; if (e.wind && v > 4 && !an) an = S.gegner.some(g => g !== e && da(g) && R.abstand(g, e) < g.r + e.r + 0.05);
+        if (e.wind && v > 4 && an) { const w = e.wind; e.wind = 0; melden(S, { a: 'anprall', x: e.x, y: e.y }); treffen(S, L, e, w, { x: e.x, y: e.y, quelle: 'anprall' }); if (e.leben > 0 && hat(S, 'prallschlag')) prallen(S, e, 1.5, true); }
+        e.sx *= 0.86; e.sy *= 0.86; if (Math.abs(e.sx) + Math.abs(e.sy) < 0.05) e.sx = e.sy = e.wind = 0;
+      }
     }
     // Gegner drängen sich nicht übereinander und nicht in den Helden
-    const da = S.gegner; for (let i = 0; i < da.length; i++) { const a = da[i]; if (a.zu === 'steigt') continue; for (let j = i + 1; j < da.length; j++) { const b = da[j]; if (b.zu === 'steigt') continue; const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 0.01, n = a.r + b.r - d; if (n > 0) { const ga = ARTEN[a.art].gross ? 0.1 : 1, gb = ARTEN[b.art].gross ? 0.1 : 1, k = n * 0.35 / (ga + gb); R.schieben(S, L, a, -dx / d * k * ga, -dy / d * k * ga, a.r); R.schieben(S, L, b, dx / d * k * gb, dy / d * k * gb, b.r); } } if (S.held.sprint <= 0) { const dx = S.held.x - a.x, dy = S.held.y - a.y, d = Math.hypot(dx, dy) || 0.01, n = a.r + HELD.r - d; if (n > 0) R.schieben(S, L, ARTEN[a.art].gross ? S.held : a, (ARTEN[a.art].gross ? 1 : -1) * dx / d * n * 0.5, (ARTEN[a.art].gross ? 1 : -1) * dy / d * n * 0.5, ARTEN[a.art].gross ? HELD.r : a.r); } }
-    kegeln(S); wirkungen(S, L); for (const m of S.marken) m.t += DT; if (S.phase !== 'lauf') return meldungen;
-    S.gegner = S.gegner.filter(e => e.leben > 0); gruppen(S, L); return meldungen;
+    const l = wach(S), h = S.held; for (let i = 0; i < l.length; i++) {
+      const a = l[i], ga = gross(a) || ARTEN[a.art].steht ? 0.05 : 1; for (let j = i + 1; j < l.length; j++) { const b = l[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 0.01, n = a.r + b.r - d; if (n <= 0) continue; const gb = gross(b) || ARTEN[b.art].steht ? 0.05 : 1, k = n * 0.35 / (ga + gb); R.schieben(S, L, a, -dx / d * k * ga, -dy / d * k * ga, a.r); R.schieben(S, L, b, dx / d * k * gb, dy / d * k * gb, b.r); }
+      if (h.sprint > 0) continue; const dx = h.x - a.x, dy = h.y - a.y, d = Math.hypot(dx, dy) || 0.01, n = a.r + HELD.r - d; if (n > 0) { const fest = ga < 1; R.schieben(S, L, fest ? h : a, (fest ? 1 : -1) * dx / d * n * 0.5, (fest ? 1 : -1) * dy / d * n * 0.5, fest ? HELD.r : a.r); }
+    }
+    wirkungen(S, L); for (const m of S.marken) m.t += DT; if (S.phase !== 'lauf') return meldungen;
+    S.gegner = S.gegner.filter(e => e.leben > 0); ablauf(S, L); return meldungen;
   }
-  G.Kampf = { SCHRITTE, DT, HELD, neu, schritt, waehlen };
+  G.Kampf = { SCHRITTE, DT, HELD, KRIT, PLATZT, neu, schritt, waehlen, wechseln, ware, vorrat, setzen, treffen, geben };
 })(globalThis.Farnkrone = globalThis.Farnkrone || {});

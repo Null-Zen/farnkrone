@@ -1,6 +1,6 @@
 # Farnkrone
 
-Ein junger Knappe zieht durch einen verwunschenen Wald. Action-Rollenspiel fürs Handy im Querformat, spielbar mit zwei Fingern und ohne Internet.
+Ein junger Knappe trägt die Krone aus Farn durchs Königsland bis über die Grenzbrücke. Action-Rollenspiel fürs Handy im Querformat, spielbar mit zwei Fingern und ohne Internet.
 
 **Spielen:** https://null-zen.github.io/farnkrone/
 
@@ -8,12 +8,12 @@ Auf dem iPhone in Safari öffnen, dann Teilen und „Zum Home-Bildschirm“. Dan
 
 ## Stand
 
-Prototyp. Er soll zeigen, ob Bewegung, Ausweichen, Kartenwahl und Bosskampf Spaß machen. Beute und Charakterstufen fehlen noch.
+Prototyp. Er soll zeigen, ob Bewegung, Ausweichen, die Wahl der Gaben und die Bosskämpfe Spaß machen. Fortschritt zwischen den Reisen fehlt noch.
 
-- ein Level: Der Alte Wald, mit festen Wegen und Kampfplätzen, die jedes Mal anders aussehen
-- ein Schwert, das von selbst zuschlägt
-- vier Zauber mit je zwei Evolutionen, sechs Karten fürs Schwert, vier für den Knappen selbst
-- Keiler, Sporlinge und Wurzelwichte, dazu der Raubritter und der Wurzelkönig
+- eine Reise über zwölf Orte: Alter Wald, Kornland und Grenzbrücke, jedes Mal neu gewürfelt
+- ein Schwert, das von selbst zuschlägt, mit Hieb, Abschluss und Stich
+- vier Fürsprecher mit 24 Gaben, dazu sechs Bündnisse und fünf Schwertkünste
+- sechs Gegnerarten und ihre Hauptleute, der Zöllner auf halbem Weg und Ritter Dornfels am Ende
 - Tutorial und Regelübersicht im Spiel
 
 ## Bericht senden

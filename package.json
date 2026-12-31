@@ -2,7 +2,7 @@
   "name": "farnkrone",
   "version": "0.1.0",
   "private": true,
-  "description": "Action-Rollenspiel fürs Handy: ein Knappe, ein verwunschener Wald, vier Zauber",
+  "description": "Action-Rollenspiel fürs Handy: ein Knappe, sein Schwert und zwölf Orte bis zur Grenzbrücke",
   "scripts": {
     "bauen": "node werkzeuge/bauen.js",
     "figuren": "node werkzeuge/figuren.js",

@@ -7,7 +7,7 @@
   const lesen = (k, sonst) => { try { return JSON.parse(localStorage.getItem(k)) || sonst; } catch (e) { return sonst; } };
   const schreiben = (k, x) => { try { if (x == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(x)); } catch (e) { /* kein Speicher verfügbar */ } };
   // Gespeichert ist je Reise { n: Protokoll, weg: schon gesendet oder kopiert }
-  const alle = () => { const l = lesen(FERTIG, []); return Array.isArray(l) ? l.filter(x => x && x.n && x.n.id && G.Level.NAECHTE[x.n.ort] && G.Waffen.WAFFEN[x.n.waffe]) : []; };
+  const alle = () => { const l = lesen(FERTIG, []); return Array.isArray(l) ? l.filter(x => x && G.Protokoll.gut(x.n)) : []; };
   const merken = n => schreiben(FERTIG, alle().concat({ n, weg: false }).slice(-HOECHSTENS));
   const abhaken = ids => schreiben(FERTIG, alle().map(x => ids.includes(x.n.id) ? { n: x.n, weg: true } : x));
   // Löscht, was noch nicht gesendet ist, oder alles
@@ -16,8 +16,8 @@
   const urteilen = (id, frage, antwort) => schreiben(FERTIG, alle().map(x => x.n.id === id ? { n: Object.assign({}, x.n, { urteil: Object.assign({}, x.n.urteil, { [frage]: antwort }) }), weg: false } : x));
 
   // JSON zusammenpressen und so schreiben, dass es unverändert in eine Adresse passt. Kann der Browser das nicht, bleibt es ungepresst
-  async function verpacken(naechte) {
-    let art = 'farnkrone-0:', d = new TextEncoder().encode(JSON.stringify(naechte));
+  async function verpacken(reisen) {
+    let art = 'farnkrone-0:', d = new TextEncoder().encode(JSON.stringify(reisen));
     if (typeof CompressionStream !== 'undefined') try { d = new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()); art = 'farnkrone-1:'; } catch (e) { /* ungepresst */ }
     let s = ''; for (const b of d) s += String.fromCharCode(b); return art + btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   }

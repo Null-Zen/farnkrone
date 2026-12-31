@@ -22,19 +22,22 @@ Die vollständigen Lizenztexte liegen im Quellcode unter fonts/.
 <canvas id="bild" aria-label="Spielfeld"></canvas>
 <div id="flaeche"></div>
 <div id="hud" hidden>
-  <div id="werte"><div class="balken leben"><i></i><b></b></div><div class="balken dash"><i></i></div></div>
-  <div id="plaetze"></div>
+  <div id="werte"><div class="balken leben"><i></i><b></b></div><div id="unter"><div id="dashs"></div><div id="muenzen"></div></div><div id="plaetze"></div></div>
+  <div id="reise"></div>
+  <div id="schilder"></div>
   <button id="pause" data-tat="pause" aria-label="Pause"><i></i><i></i></button>
+  <button id="ruf" hidden aria-label="Ruf"><b></b><i></i></button>
+  <button id="kaufen" hidden></button>
   <div id="boss" hidden><span></span><div class="balken"><i></i></div></div>
+  <div id="banner"><strong></strong><span></span></div>
   <div id="ansage"></div>
 </div>
 <div id="fenster" hidden></div>
 <div id="drehen"><div class="handy"></div><p>Bitte dreh dein Handy ins Querformat.</p></div>
 <script src="regeln/zufall.js"></script>
 <script>/*BOGEN*/</script>
-<script src="regeln/zauber.js"></script>
-<script src="regeln/waffen.js"></script>
-<script src="regeln/karten.js"></script>
+<script src="regeln/gunst.js"></script>
+<script src="regeln/schwert.js"></script>
 <script src="regeln/wald.js"></script>
 <script src="regeln/level.js"></script>
 <script src="regeln/raum.js"></script>
@@ -43,7 +46,7 @@ Die vollständigen Lizenztexte liegen im Quellcode unter fonts/.
 <script src="regeln/stand.js"></script>
 <script src="regeln/protokoll.js"></script>
 <script src="oberflaeche/ton.js"></script>
-<script src="oberflaeche/wald.js"></script>
+<script src="oberflaeche/land.js"></script>
 <script src="oberflaeche/leinwand.js"></script>
 <script src="oberflaeche/wirkung.js"></script>
 <script src="oberflaeche/finger.js"></script>
