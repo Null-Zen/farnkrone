@@ -90,6 +90,8 @@ Für alle Ideen gilt die Regel für neue Wirkungen aus den freigegebenen Entsche
 
 ### Geschichte
 
+**Ausgearbeiteter Entwurf: `doku/geschichte.md`** mit Welt, Figuren, Kapiteln, Nebengeschichten und Karte. Er baut auf der Idee des Nutzers auf, dass das Königreich auf schlafenden, riesigen Hirschen lebt, und ersetzt die Skizze hier, sobald er freigegeben ist. Bis dahin nicht bauen.
+
 Grundidee des Nutzers: das Thema aus „Der Brief für den König“ (durch Ungehorsam das Richtige tun und daran wachsen) mit dem aus dem Parzival (durch Gehorsam das Falsche tun und daran wachsen) verbinden. Unterwegs trifft man Figuren, die einen später stärken. Kern: Erst tut der Knappe gehorsam das Falsche, dann ungehorsam das Richtige. Das macht ihn zum Ritter.
 
 - **Auftrag:** Sein Herr schickt ihn los: Krone über die Brücke tragen, nicht anhalten, nicht fragen. Unterwegs gibt es Zeichen, dass etwas nicht stimmt. Anhalten und fragen ist möglich, das Spiel weist aber nicht darauf hin.
