@@ -49,7 +49,7 @@
     weckruf: { bund: ['wilda', 'odo'], platz: 'neben', name: 'Weckruf', braucht: ['nachklang'], text: 'Nachklang ist immer kritisch.' },
     kirchweih: { bund: ['ava', 'odo'], platz: 'neben', name: 'Kirchweih', text: 'Benommene Gegner lassen beim Fallen immer eine Münze und manchmal ein Herz fallen.' }
   };
-  // Glücksfunde der Geschichte: Das Land legt sie hin, Quendel scharrt sie frei. Sie halten bis zum Ende des Abschnitts und sind schwächer als Gaben. Zahlen in Texten müssen zu den Werten passen (Test prüft das). *So* wird das Wichtigste hervorgehoben
+  // Glücksfunde der Geschichte: Das Land legt sie hin, Quendel scharrt sie frei. Sie halten bis zum nächsten Morgen und sind schwächer als Gaben. Zahlen in Texten müssen zu den Werten passen (Test prüft das). *So* wird das Wichtigste hervorgehoben
   const FUNDWERT = { feder: 22, kaefer: 8, kaeferStoss: 13, stein: 30, wabe: 15, klee: 35 };
   const FUNDE = {
     ahorn: { name: 'Ahornflügel', text: 'Du hast *einen Dash mehr*.' },

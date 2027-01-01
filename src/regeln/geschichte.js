@@ -150,7 +150,7 @@
       // Ist der Weg geschafft, wird es am Feuer Abend
       const amFeuer = nah(h, S.lager, 1.5) && !h.geht && h.sprint <= 0; if ((g.tag > 1 ? g.tragen > 1 : fertig) && amFeuer && g.fertig && !h.sitzt && S.lager.weg && !S.rede) { S.lager.weg = false; S.phase = 'abend'; K.melden(S, { a: 'abend' }); return; }
       if (!nah(h, S.lager, 2.4)) S.lager.weg = true;   // wer schon einmal dort saß und wiederkommt, kann schlafen gehen
-      if ((g.tag > 1 ? g.tragen > 1 : fertig) && amFeuer && !g.fertig && !S.rede && q.tut !== 'stöbert') { S.abend += DT; if (!g.feuer && S.abend > 0.3) { g.feuer = 1; K.melden(S, { a: 'feuer', x: S.lager.x, y: S.lager.y }); } if (S.abend > 1) { h.sitzt = true; G.Quendel.tun(q, 'bett', 0); q.ziel = { x: L.raum.mx - 4, y: L.raum.my - 1.5 }; reden(S, g.tag > 1 ? 'abend2' : 'lied', K); g.fertig = true; } }
+      if ((g.tag > 1 ? g.tragen > 1 : fertig) && amFeuer && !g.fertig && !S.rede && q.tut !== 'stöbert') { S.abend += DT; if (!g.feuer && S.abend > 0.3) { g.feuer = 1; K.melden(S, { a: 'feuer', x: S.lager.x, y: S.lager.y }); } if (S.abend > 1) { h.sitzt = true; S.lager.weg = false; G.Quendel.tun(q, 'bett', 0); q.ziel = { x: L.raum.mx - 4, y: L.raum.my - 1.5 }; reden(S, g.tag > 1 ? 'abend2' : 'lied', K); g.fertig = true; } }
       if (h.sitzt) { S.abend = Math.min(3, S.abend + DT * 0.3); if (!S.rede || h.geht) { h.sitzt = false; S.rede = null; S.abend = 3; S.phase = 'abend'; K.melden(S, { a: 'abend' }); } }
     }
   };

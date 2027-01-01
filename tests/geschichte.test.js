@@ -144,3 +144,12 @@ test('Hasso: Schlingen halten fest, ein Dash reißt los, im Rennen fängt er sic
   Object.assign(h, { x: r.mx - 6, y: r.my }); S.schlingen = [{ x: e.x - 2, y: e.y, t: 1 }]; Object.assign(e, { zu: 'sturm', t: 0.5, w: Math.PI, traf: 0 }); const l = laufen(S, 20); assert.equal(e.zu, 'benommen'); assert.ok(l.some(q => q.a === 'schlinge' && q.wer === 'hasso')); assert.equal(S.schlingen.length, 0);
   Object.assign(h, { x: e.x - 1, y: e.y }); e.leben = 1; laufen(S, 60); assert.deepEqual([S.gegner.length, S.stand, !!S.hose], [0, 'offen', true]); assert.equal(S.zu, 'alle', 'erst redet Wilda'); assert.ok(Be.wer(S, 'hasso').tut === 'flieht'); laufen(S, 3000); assert.equal(Be.wer(S, 'hasso'), undefined, 'längst über alle Berge'); assert.deepEqual([S.phase, S.wahl.karten.length], ['wahl', 2]); Kampf.waehlen(S, 0); assert.equal(Object.keys(S.gaben).length, 2); laufen(S, 5); assert.equal(Ge.zurueck(S), LAGER);
 });
+test('Noch umsehen: Das Abendfenster kommt erst wieder, wenn Jost weggeht und zurückkehrt', () => {
+  // Wer am Eingang trödelt, sah das Fenster früher sofort noch einmal
+  for (const warten of [0, 200, 600]) for (const tag of [1, 2]) {
+    const S = tag === 2 ? zweiter(LAGER, ZWEITER, 2, ['faehrte', 'falkenstoss'], ['wachlied']) : Ge.neu(3); if (tag === 1) { for (const id of ABSCHNITT) S.g.ruhig[id] = 1; Ge.betreten(S, LAGER, 'kamm'); }
+    laufen(S, warten); for (let i = 0; i < 9000 && S.phase === 'lauf'; i++) Kampf.schritt(S, G.KI.spieler.bewegung(S, 0.8)); assert.equal(S.phase, 'abend', `Tag ${tag}, gewartet ${warten}`);
+    S.phase = 'lauf'; laufen(S, 600); assert.equal(S.phase, 'lauf', `Tag ${tag}, gewartet ${warten}: geht sofort wieder auf`);
+    const h = S.held, y = h.y; h.y = S.lager.y + 4; laufen(S, 5); h.y = y; laufen(S, 5); assert.equal(S.phase, 'abend', 'wer zurückkommt, kann schlafen gehen');
+  }
+});
