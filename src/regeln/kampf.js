@@ -234,7 +234,7 @@
     }
     if (S.lohn) { S.lohn.t += DT; if (S.lohn.t > 0.6 && R.abstand(S.lohn, h) < 0.95) { const l = S.lohn; melden(S, { a: 'lohn', art: l.art, x: l.x, y: l.y }); geben(S, l.art, S.ort.haupt); if (S.phase === 'lauf') oeffnen(S); } return; }
     if (S.brunnen && S.brunnen.voll && R.abstand(S.brunnen, h) < 1 && h.leben < h.voll) { S.brunnen.voll = false; const n = Math.round(h.voll * 0.45); heilen(S, n); melden(S, { a: 'heilung', x: h.x, y: h.y, wert: n, brunnen: true }); }
-    if (S.stand === 'offen') { const i = L.tueren.findIndex(t => Math.hypot(t.x - h.x, t.y - h.y) < 1.25); if (i >= 0) { S.ziel = i; S.phase = 'wechsel'; melden(S, { a: 'weiter' }); } }
+    if (S.stand === 'offen') { const i = Lv.ausgang(L, h); if (i != null && i >= 0) { S.ziel = i; S.phase = 'wechsel'; melden(S, { a: 'weiter' }); } }
   }
   // Was geschichte.js vom Kampf braucht
   const WERK = { melden, raeumen, truppe, treffen, prallen, heldTreffen, heilen, wach, vorrat };

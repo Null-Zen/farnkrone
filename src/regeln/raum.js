@@ -38,7 +38,7 @@
     // Verschiebt einen Kreis und schiebt ihn aus allem Festen heraus
     schieben(S, L, o, dx, dy, r) {
       const W = G.Wald, weg = q => { const x = q.l && !q.laengs ? Math.max(q.x - q.l, Math.min(q.x + q.l, o.x)) : q.x, y = q.l && q.laengs ? Math.max(q.y - q.l, Math.min(q.y + q.l, o.y)) : q.y, ax = o.x - x, ay = o.y - y, d = Math.hypot(ax, ay), m = r + q.r; if (d >= m) return false; if (d < 1e-6) o.y = y + m; else { o.x = x + ax / d * m; o.y = y + ay / d * m; } return true; };
-      o.x += dx; o.y += dy; let b = -1; for (let n = 0; n < 3; n++) {
+      o.x = Math.max(0.3, Math.min(L.breit - 0.3, o.x + dx)); o.y = Math.max(0.3, Math.min(L.hoch - 0.3, o.y + dy)); let b = -1; for (let n = 0; n < 3; n++) {
         let ruhig = true; const l = L.nahe[Math.floor(o.y) * L.breit + Math.floor(o.x)]; if (l) for (const q of l) if (!(S.truemmer.length && S.truemmer.includes(q.k)) && weg(q)) { b = q.k; ruhig = false; }
         if (S.zu) for (const q of L.sperren[S.zu]) if (weg(q)) { b = b < 0 ? RAND : b; ruhig = false; }
         for (const q of S.faesser) if (q !== o && weg({ x: q.x, y: q.y, r: 0.34 })) { b = b < 0 ? RAND : b; ruhig = false; }

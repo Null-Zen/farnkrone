@@ -143,8 +143,9 @@
   }
   function hinaus(S, L, K, h, q) {
     const raus = i => { S.ziel = i; S.phase = 'wechsel'; S.rede = null; K.melden(S, { a: 'weiter' }); };
-    if (['bockt', 'nickt', 'döst'].includes(q.tut)) { if (nah(h, L.tueren[0], 1.6) && !S.rede) { S.g.gesehen.ohne = 0; reden(S, 'ohne', K); } return; }
-    const i = L.tueren.findIndex((t, n) => S.wege[n].nach && Math.hypot(t.x - h.x, t.y - h.y) < 1.25); if (i >= 0) raus(i); else if (zurueck(S) && Math.hypot(L.eingang.x - h.x, L.eingang.y - h.y) < 1.25) raus(-1);
+    const i = Lv.ausgang(L, h); if (i == null) return; const ohne = ['bockt', 'nickt', 'döst'].includes(q.tut), geht = i >= 0 ? S.wege[i].nach : zurueck(S); if (geht && !ohne) { raus(i); return; }
+    // Hier geht es nicht weiter: Er bleibt am Rand stehen, statt ins Leere zu laufen
+    if (geht && !S.rede) { S.g.gesehen.ohne = 0; reden(S, 'ohne', K); } const w = L.hinaus(h.x, h.y); if (w) R.schieben(S, L, h, w.zurueck[0], w.zurueck[1], G.Schwert.HELD.r);
   }
   const oeffnen = (S, K) => { S.stand = 'offen'; S.zu = ORTE[S.g.ort].geheim != null && !S.g.offen ? 'geheim' : null; K.melden(S, { a: 'tor' }); };
   function welle(S, L, K) { K.truppe(S, L, S.wellen[S.welle++], S.kommt); S.kommt = S.welle < S.wellen.length ? heraus(S, L) : null; }

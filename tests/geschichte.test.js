@@ -24,6 +24,24 @@ test('Orte der Geschichte sehen immer gleich aus, die Plätze dazwischen nicht',
 test('Wege: jeder Ausgang und jeder Fund ist zu erreichen, auch auf gewürfelten Plätzen', () => {
   for (let saat = 0; saat < 25; saat++) for (const id in ORTE) { if (ORTE[id].fest && saat) continue; const S = Ge.neu(saat); Ge.betreten(S, id, null); const L = Level.von(S); for (const z of [...L.tueren.map(t => t.davor), ...(ORTE[id].fund ? L.funde : []), ...(ORTE[id].zurueck ? [L.eingang] : [])]) { const h = { x: L.start.x, y: L.start.y }; let n = 0; S.zu = null; while (G.Raum.abstand(h, z) > 0.9 && n++ < 1500) { const w = G.Raum.richtung(S, L, h, z, 0.3); G.Raum.schieben(S, L, h, Math.cos(w) * 0.08, Math.sin(w) * 0.08, 0.3); } assert.ok(n < 1500, `${id}, Saat ${saat}: kommt nicht nach ${z.x.toFixed(1)}, ${z.y.toFixed(1)}`); } }
 });
+// Setzt den Knappen neben die Wegmitte und lässt ihn stur geradeaus laufen
+const hinaus = (S, t, quer, sprint) => { const c = JSON.parse(JSON.stringify(S)), h = c.held, dx = t.x - t.davor.x, dy = t.y - t.davor.y, l = Math.hypot(dx, dy); h.x = t.davor.x - dy / l * quer; h.y = t.davor.y + dx / l * quer; for (let n = 0; n < 300 && c.phase === 'lauf'; n++) Kampf.schritt(c, { x: dx / l, y: dy / l, sprint: sprint && n % 20 === 0 }); return c; };
+// Wie weit steht er jenseits des Ausgangs, in Richtung des Weges?
+const jenseits = (c, t) => { const dx = t.x - t.davor.x, dy = t.y - t.davor.y; return ((c.held.x - t.x) * dx + (c.held.y - t.y) * dy) / Math.hypot(dx, dy); };
+const offen = (saat, id) => { const S = Ge.neu(saat); S.g.offen = true; for (const i in ORTE) S.g.ruhig[i] = 1; for (const k in Ge.SZENEN) S.g.gesehen[k] = 1; Ge.betreten(S, id, null); S.q.tut = 'folgt'; S.kirsche = null; return S; };
+test('Ausgänge: gelten auf der ganzen Breite des Weges, auch im Dash, gesperrte Enden halten auf', () => {
+  for (let saat = 0; saat < 4; saat++) for (const id in ORTE) for (const quer of [-1.7, -1.2, 0, 1.2, 1.7]) for (const dash of [false, true]) {
+    const S = offen(saat, id), L = Level.von(S), wo = `Saat ${saat}, ${id}, ${quer} neben der Mitte${dash ? ', Dash' : ''}`;
+    [...L.tueren, L.eingang].forEach((t, i) => { const nr = t === L.eingang ? -1 : i, c = hinaus(S, t, quer, dash), nach = nr < 0 ? Ge.zurueck(S) : S.wege[i].nach; if (nach) assert.deepEqual([c.phase, c.ziel], ['wechsel', nr], wo); else { assert.equal(c.phase, 'lauf', wo); assert.ok(jenseits(c, t) < 1, `${wo}: läuft ins Leere`); } });
+    // Ohne Quendel geht er nicht
+    if (!S.wege.length || !S.wege[0].nach || id === 'steg') continue; S.q.tut = 'döst'; S.g.gesehen.ohne = 0; const t = L.tueren[0], c = hinaus(S, t, quer, dash); assert.equal(c.phase, 'lauf', wo); assert.ok(c.g.gesehen.ohne && jenseits(c, t) < 1, `${wo}: läuft ohne Quendel davon`);
+  }
+  // Ein alter Stand, in dem der Knappe schon weit draußen ist, geht am nächsten Ort weiter
+  for (const x of [45, 90, 400]) { const S = offen(2, 'wald1'); S.held.x = x; laufen(S, 1); assert.deepEqual([S.phase, S.ziel], ['wechsel', 0]); laufen(S, 1); Kampf.wechseln(S); assert.equal(S.g.ort, 'hang'); assert.ok(S.held.x < Wald.BREIT); }
+});
+test('Ausgänge der Reise: jeder Weg führt auf ganzer Breite dorthin, wohin seine Tafel zeigt', () => {
+  for (let saat = 0; saat < 6; saat++) { const S = Kampf.neu(saat); S.ort.tueren = 1 + saat % 3; S.ort.nr = saat; S.ort.art = Level.REISE[saat]; S.stand = 'offen'; S.zu = S.lohn = null; S.gegner = []; Level.von(S).tueren.forEach((t, i) => { for (const quer of [-1.7, -1.2, 0, 1.2, 1.7]) for (const dash of [false, true]) { const c = hinaus(S, t, quer, dash); assert.deepEqual([c.phase, c.ziel], ['wechsel', i], `Saat ${saat}, Weg ${i}, ${quer} neben der Mitte`); } }); }
+});
 test('Quendel: versteckt sich im Kampf, nichts trifft es, klemmt nie', () => {
   const { S, h } = platz(); gegner(S, 'wolf', 2, 0); laufen(S, 240); assert.equal(S.q.tut, 'versteckt'); assert.ok(G.Raum.abstand(S.q, S.q.ziel) < 0.4, 'im Versteck'); assert.ok(!S.gegner.some(e => e.ziel === S.q)); S.schuesse.push({ x: S.q.x - 1, y: S.q.y, w: 0, v: 10, t: 2, schaden: 50, art: 'pfeil', von: 0 }); const leben = h.leben; laufen(S, 30); assert.equal(h.leben, leben); assert.ok(!('leben' in S.q), 'kein Lebensbalken');
   // Kreuz und quer über alle Plätze: Es holt den Knappen immer wieder ein

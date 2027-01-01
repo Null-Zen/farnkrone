@@ -76,10 +76,11 @@
     if (g.lohn && !g.wege && s.stand === 'offen' && A.ansageT <= 0.5) sagen('Folge einem Weg. Die Tafel zeigt, was dich am nächsten Ort erwartet.', 1);
     if (!g.ruf && h.ruf >= 100 && s.stand === 'kampf' && A.ansageT <= 0.5) sagen('Dein Ruf ist bereit. Tipp unten rechts auf den Knopf.', 1);
   }
+  const BLEIB = 'Bleib stehen, dann kommt Quendel zu dir.';
   function lernenGeschichte(s, g, h) {
-    const k = s.g, frei = A.ansageT <= 0.5 && !s.rede; if (h.kniet) { g.kalb = true; if (A.ansage) A.ansageT = 0.01; } if (!frei) return;
+    const k = s.g; if (h.kniet) { g.kalb = true; if (A.ansage === BLEIB) A.ansageT = 0.01; } if (A.ansageT > 0.5 || s.rede) return;
     if (!g.fund && s.stand === 'lohn' && s.fundstuecke.length) sagen('Lauf zu einem der beiden Funde. Der andere versinkt wieder.', 1); else if (s.stand !== 'offen') return;
-    else if (!g.kalb && k.gesehen.name && k.ort === 'wald1') sagen('Bleib stehen, dann kommt Quendel zu dir.', 1);
+    else if (!g.kalb && k.gesehen.name && k.ort === 'wald1') sagen(BLEIB, 1);
     else if (s.q.tut === 'döst' && Math.hypot(h.x - s.q.x, h.y - s.q.y) > 1.5) sagen('Bleib kurz bei Quendel, bis es aufwacht.', 1);
     else if (k.ort === G.Geschichte.LAGER && !k.fertig && k.gesehen.hohl | k.gesehen.laub && G.Geschichte.ABSCHNITT.every(id => k.ruhig[id]) && (k.gesehen.tasche || s.zeit % 1500 > 1100)) sagen('Setz dich ans Lagerfeuer.', 1);
   }
