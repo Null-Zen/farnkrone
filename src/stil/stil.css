@@ -50,6 +50,7 @@ u { display: flex; gap: 3px; text-decoration: none; }
 #ruf.voll i { opacity: 1; }
 #ruf.voll b { opacity: .6; }
 #kaufen { position: absolute; left: 50%; bottom: calc(var(--u) + 14px); transform: translateX(-50%); min-width: 170px; min-height: 52px; padding: 6px 22px 9px; font-size: 24px; background: #632440; border: 2px solid var(--gold); box-shadow: 0 3px 0 var(--nacht); pointer-events: auto; touch-action: none; }
+.tun { position: absolute; right: calc(var(--r) + 10px); bottom: calc(var(--u) + 14px); min-width: 118px; min-height: 60px; padding: 6px 20px 10px; font-size: 26px; background: #2f5a3a; border: 2px solid #9be564; box-shadow: 0 3px 0 var(--nacht); pointer-events: auto; touch-action: none; }
 #kaufen.arm { background: var(--tief); border-color: var(--kante); color: var(--leise); }
 #boss { position: absolute; left: 50%; bottom: calc(var(--u) + 6px); transform: translateX(-50%); width: min(460px, 52vw); text-align: center; font-size: 22px; text-shadow: 2px 2px 0 var(--nacht); }
 #boss .balken { height: 15px; margin-top: 2px; border-color: #e8a83c; }
@@ -78,6 +79,7 @@ u { display: flex; gap: 3px; text-decoration: none; }
 #rede.da { visibility: visible; }
 #rede.jost::after { content: ''; position: absolute; left: 50%; bottom: -8px; width: 10px; height: 10px; margin-left: -5px; background: #fbf0cc; box-shadow: 2px 2px 0 var(--nacht); transform: rotate(45deg); }
 /* Der Herr spricht nur in der Erinnerung, das Lied gehört Jost und dem Abend */
+#rede.jost em { display: block; font-style: normal; font-size: 16px; line-height: 1; color: #a8420f; margin-bottom: 2px; }
 #rede.dornfels { width: min(500px, 62vw); max-width: none; display: flex; align-items: center; gap: 6px; padding: 0; text-align: left; background: none; box-shadow: none; color: var(--text); font-size: 25px; line-height: 1.02; text-shadow: 2px 2px 0 var(--nacht), -2px 0 0 var(--nacht), 0 -2px 0 var(--nacht), 0 3px 6px var(--nacht); animation: erscheint .7s steps(8) both; }
 #rede.dornfels::before { content: ''; position: absolute; inset: -70px -60px -40px -30px; background: radial-gradient(closest-side, rgba(28, 20, 58, .84) 45%, rgba(50, 30, 76, .5) 72%, transparent); }
 #rede.dornfels div { position: relative; } #rede.dornfels span { display: block; }
@@ -137,6 +139,7 @@ button:active, a:active { transform: translateY(2px); filter: brightness(1.25); 
 .gabe b, .ding b, .rolle b { font-weight: 400; color: #fff; }
 .gabe .text b { color: var(--gold); }
 .gabe .text s { color: var(--leise); }
+.gabe.an { box-shadow: inset 5px 0 0 var(--a), inset 7px 0 0 var(--b), 0 0 0 3px var(--gold), 0 3px 0 var(--nacht); }
 .gabe .ersetzt { font-size: 16px; color: #ff9a7a; }
 .gabe.r2::after, .gabe.r3::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, .22) 50%, transparent 60%) no-repeat; background-size: 250% 100%; animation: glanz 2.6s linear infinite; pointer-events: none; }
 .regel { color: var(--leise); font-size: 16px; }

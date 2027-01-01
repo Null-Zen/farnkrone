@@ -10,11 +10,12 @@ Auf dem iPhone in Safari öffnen, dann Teilen und „Zum Home-Bildschirm“. Dan
 
 Prototyp. Im Titel liegen zwei Spiele nebeneinander:
 
-**Die Geschichte** ist der Anfang des eigentlichen Abenteuers. Spielbar ist der erste Abschnitt, vom Nackensteig bis zum Feuer unter der Rastlinde.
+**Die Geschichte** ist der Anfang des eigentlichen Abenteuers. Spielbar sind die ersten beiden Abschnitte, vom Nackensteig über die Rastlinde bis zum Kampf gegen Hasso Schlinge.
 
 - Quendel, ein Hirschkalb mit eigenem Kopf. Seinetwegen kann man nie verlieren
 - sechs feste Orte, dazwischen gewürfelte Kampfplätze
 - acht Glücksfunde, ein versteckter Pfad, rutschende Stämme
+- drei Gaben von Wilda, der Falknerin, und Leute, die man etwas fragen kann
 - wer fällt, wacht an der Rastlinde auf und verliert nichts
 
 Der Plan für das ganze erste Kapitel steht in `doku/plan-kapitel-1.md`. Er verrät, was geschieht.

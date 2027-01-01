@@ -11,7 +11,8 @@
     schildner: { name: 'Schildknecht', leben: 92, tempo: 2.2, r: 0.42, schaden: 17, muenze: 0.45 },
     scheuche: { name: 'Vogelscheuche', leben: 105, tempo: 0, r: 0.4, schaden: 11, muenze: 0.45, steht: true },
     zoellner: { name: 'Der Zöllner', titel: 'Hier kommt keiner umsonst durch', leben: 2000, tempo: 2.1, r: 0.75, schaden: 15, gross: true },
-    dornfels: { name: 'Ritter Dornfels', titel: 'Hüter der Grenzbrücke', leben: 5600, tempo: 2.9, r: 0.55, schaden: 14, gross: true }
+    dornfels: { name: 'Ritter Dornfels', titel: 'Hüter der Grenzbrücke', leben: 5600, tempo: 2.9, r: 0.55, schaden: 14, gross: true },
+    hasso: { name: 'Hasso Schlinge', titel: 'Fängt alles, was Geld bringt', leben: 2000, tempo: 2.8, r: 0.5, schaden: 11, gross: true }
   };
   const marke = (S, e, m) => { S.marken.push(Object.assign({ von: e.nr, t: 0, x: e.x, y: e.y }, m)); return S.marken[S.marken.length - 1]; };
   const eigene = (S, e) => S.marken.find(m => m.von === e.nr);
@@ -112,8 +113,30 @@
         if (w === 'erde') { setzen(e, 'erde', 0.75); marke(S, e, { art: 'kreis', r: 1.5, dauer: 0.75 }); if (d < 1.6) K.stossen(S, L, e, 1.8, 5); return; } e.folge = wut; setzen(e, 'wurf', 0.6); K.melden(S, { a: 'grollen', x: e.x, y: e.y }); return;
       }
       if (d > 2.1) gehen(S, L, e, h); else drehen(e, zum(e, h), 7);
+    },
+    // Wirft Schlingen aus, die liegen bleiben, und rennt dann los, ohne hinzusehen. Wer eine Schlinge zwischen sich und ihn bringt, fängt ihn selbst
+    hasso(S, L, e, h, d, K) {
+      const wut = e.rief || 0, erholt = (t) => setzen(e, 'schlag', t);
+      if (e.zu === 'erwacht') { if (e.t <= 0) fertig(S, e, 0.2, 0.3); return; }
+      if (e.zu === 'legt') { if (e.t <= 0) { const w = zum(h, e), n = 2 + wut; for (let i = 0; i < n; i++) { const a = i ? zwischen(S, 0, 6.28) : w, l = i ? zwischen(S, 1.8, 3.4) : 1.9, x = h.x + Math.cos(a) * l, y = h.y + Math.sin(a) * l; if (G.Level.an(S, L, x, y)) continue; K.fallen(S, { art: 'schlinge', x0: e.x, y0: e.y, x, y, r: 0.75, dauer: 0.9 + i * 0.15, schaden: 6 }); } K.melden(S, { a: 'wurf', x: e.x, y: e.y }); erholt(0.5); } return; }
+      if (e.zu === 'netz') { if (e.t <= 0) { for (let i = 0; i < 1 + wut; i++) K.fallen(S, { art: 'netz', x0: e.x, y0: e.y, x: h.x + (i ? zwischen(S, -3, 3) : 0), y: h.y + (i ? zwischen(S, -2.2, 2.2) : 0), r: 1.45, dauer: 1.05 + i * 0.2, schaden: 9 }); K.melden(S, { a: 'wurf', x: e.x, y: e.y }); erholt(0.6); } return; }
+      if (e.zu === 'zielt') { if (e.t > 0.32) { e.w = zum(e, h); S.marken.filter(m => m.von === e.nr).forEach((m, i) => { m.w = e.w + (i - 1) * 0.24; m.l = R.strecke(S, L, e.x, e.y, m.w, 13); }); } if (e.t <= 0) { weg(S, e); for (const k of [-0.24, 0, 0.24]) K.schuss(S, e.x + Math.cos(e.w) * 0.5, e.y + Math.sin(e.w) * 0.5, e.w + k, 11, 9, 'bolzen', e.nr); if (e.folge-- > 0) zielen(S, e, h, 0.7); else erholt(0.6); } return; }
+      if (e.zu === 'rempelt') { if (e.t <= 0) { weg(S, e); if (d < 2.2) { K.heldTreffen(S, L, e.schaden, 'nah', e, 'rempler'); K.stossen(S, L, e, 2.4, 9); } K.melden(S, { a: 'rundschlag', x: e.x, y: e.y, r: 2.1 }); erholt(0.7); } return; }
+      if (e.zu === 'duckt') { const m = eigene(S, e); if (e.t > 0.4) { e.w = zum(e, h); if (m) m.w = e.w; } if (e.t <= 0) { weg(S, e); setzen(e, 'sturm', 0.58); e.traf = 0; K.melden(S, { a: 'sturm', x: e.x, y: e.y, gross: true }); } return; }
+      if (e.zu === 'sturm') { const b = rasen(S, L, e, h, 14, K, 'hassosturm'); if (e.t <= 0 || b >= 0) erholt(1.1); return; }
+      if (e.zu === 'ruf') { if (e.t <= 0) { K.helfer(S, L, wut > 1 ? 'ssb' : 'sb'); erholt(0.4); } return; }
+      if (e.zu === 'schlag') { if (e.t <= 0) fertig(S, e, 0.3, 0.7); return; }
+      const teil = Math.floor((1 - e.leben / e.voll) * 3); if (teil > wut && teil < 3) { e.rief = teil; setzen(e, 'ruf', 0.8); K.melden(S, { a: 'ruftleute' }); return; }
+      if (e.cd <= 0) {
+        // Liegen genug Schlingen, rennt er öfter. So kommt seine Blöße immer bald nach dem Auslegen
+        const voll = S.schlingen.length > 2, w = d < 1.9 && zahl(S) < 0.45 ? 'rempelt' : waehle(S, ['netz', 'zielt', 'sturm', 'sturm', voll ? 'sturm' : 'legt', voll ? 'zielt' : 'legt'].filter(q => q !== e.zuletzt)); e.zuletzt = w; e.w = zum(e, h);
+        if (w === 'rempelt') { setzen(e, 'rempelt', 0.9); marke(S, e, { art: 'kreis', r: 2.1, dauer: 0.9 }); return; } if (w === 'legt') { setzen(e, 'legt', 0.55); return; } if (w === 'netz') { setzen(e, 'netz', 0.5); return; }
+        if (w === 'zielt') { e.folge = wut > 1 ? 1 : 0; zielen(S, e, h, 0.95); return; } setzen(e, 'duckt', 1); marke(S, e, { art: 'linie', w: e.w, l: 8.1, breit: 1.15, dauer: 1, flaeche: true }); return;
+      }
+      if (d > 3.2) gehen(S, L, e, h); else drehen(e, zum(e, h), 7);
     }
   };
+  const zielen = (S, e, h, t) => { e.w = zum(e, h); setzen(e, 'zielt', t); for (const k of [-0.24, 0, 0.24]) marke(S, e, { art: 'linie', w: e.w + k, l: 12, breit: 0.3, dauer: t }); };
   const hoch = (S, e, h, t) => { e.w = zum(e, h); setzen(e, 'hoch', t); marke(S, e, { art: 'linie', w: e.w, l: 6.6, breit: 1.5, dauer: t, flaeche: true }); };
   const ausfall = (S, e, h, t) => { e.w = zum(e, h); setzen(e, 'duckt', t); marke(S, e, { art: 'linie', w: e.w, l: 6.8, breit: 1.2, dauer: t, flaeche: true }); };
   const breit = (S, e, h, t) => { e.w = zum(e, h); setzen(e, 'holt', t); marke(S, e, { art: 'bogen', r: 3, w: e.w, halb: 1.6, dauer: t }); };

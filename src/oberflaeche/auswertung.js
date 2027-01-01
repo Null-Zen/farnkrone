@@ -30,6 +30,8 @@
   async function paket() {
     const da = alle(), neu = da.filter(x => !x.weg), l = (neu.length ? neu : da).map(x => x.n); if (!l.length) return null;
     let n = l.length, link = ''; for (; n > 0; n--) { link = adresse(l.slice(0, n), await text(l.slice(0, n))); if (link.length <= LAENGE) break; }
+    // Ein langes Abenteuer passt allein nicht hinein: dann ohne seine ältesten Treffer
+    if (!n) for (let k = G.Protokoll.kuerzen(l[0]); k; k = G.Protokoll.kuerzen(k)) { const a = adresse([k], await text([k])); if (a.length <= LAENGE) { link = a; n = 1; break; } }
     return { neu: neu.length, link: n ? link : '', linkIds: l.slice(0, n).map(x => x.id), text: await text(l), ids: l.map(x => x.id) };
   }
   async function kopieren(t) {

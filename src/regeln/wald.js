@@ -3,12 +3,13 @@
 (function (G) {
   'use strict';
   const { zwischen, ganz, chance, waehle } = G.Zufall, F = 4, BREIT = 44, HOCH = 28;   // F: Messpunkte je Kachel
-  // hoch: hält Geschosse und Blicke auf. r: Körper, l: halbe Länge, laengs: liegt von oben nach unten statt quer. bruch: zerbricht, wenn ein großer Gegner hineinrennt
+  // still: wird anderswo gezeichnet, steht hier nur im Weg. hoch: hält Geschosse und Blicke auf. r: Körper, l: halbe Länge, laengs: liegt von oben nach unten statt quer. bruch: zerbricht, wenn ein großer Gegner hineinrennt
   const DINGE = {
     findling0: { r: 0.8, hoch: true, bruch: true }, findling1: { r: 0.72, hoch: true, bruch: true }, stein0: { r: 0.4 }, stamm0: { r: 0.36, l: 1.45 }, stumpf: { r: 0.45 }, riesenstumpf: { r: 1.25, hoch: true },
     menhir0: { r: 0.48, hoch: true }, menhir1: { r: 0.48, hoch: true }, ruine0: { r: 0.46, hoch: true }, ruine1: { r: 0.46, hoch: true }, mauer0: { r: 0.4, l: 1.1, hoch: true }, mauer1: { r: 0.44, l: 1.1, laengs: true, hoch: true }, brunnenstein: { r: 0.36 }, birke: { r: 0.26, hoch: true }, riesenpilz: { r: 0.42, hoch: true },
     heuballen: { r: 0.72, hoch: true }, garbe: { r: 0.34 }, zaun0: { r: 0.16, l: 1.35 }, zaun1: { r: 0.16, l: 1.2, laengs: true }, karren: { r: 0.62, l: 0.7, hoch: true },
     grenzstein: { r: 0.55, hoch: true, bruch: true }, lagerfeuer: { r: 0.5 }, zelt: { r: 1.05, hoch: true }, brunnen: { r: 0.72 }, haendler: { r: 0.4 },
+    hochsitz: { r: 0.7, hoch: true }, gesahaus: { r: 1.05, l: 0.85, hoch: true }, gesastuhl: { r: 0.42, still: true }, ohr: { r: 1.9, l: 1.5, still: true }, meiler: { r: 1.02, hoch: true }, netz: { r: 0.2, l: 0.6 },
     rastlinde: { r: 1.55, hoch: true }, eimer: { r: 0.3 }, bank: { r: 0.3, l: 0.6 }, kirschbusch: { r: 0.62 }
   };
   // Was auf einem Kampfplatz steht. p: Platz, an(art, x, y) stellt etwas relativ zur Mitte auf und gibt zurück, ob dort Platz war
@@ -35,7 +36,13 @@
     lichtung: { name: 'Die Kirschlichtung', saat: 13, rx: 7.6, ry: 5, steig: true, dinge: [['kirschbusch', 2.6, -0.9], ['stein0', -2.2, 2.6], ['birke', 4.9, 2.4], ['riesenpilz', -3.8, -2.6]] },
     steg: { name: 'Der Birkensteg', saat: 16, rx: 9.6, ry: 4.9, steig: true, bach: [0.6, 0.3], dinge: [['birke', -4.6, -2.6], ['birke', 5.4, -2.3], ['stein0', -5.2, 2.4], ['riesenpilz', 4.6, 2.5]] },
     kamm: { name: 'Der Nackenkamm', saat: 14, rx: 12.2, ry: 7.1, steig: true, dinge: [['findling1', -1.4, -2.9], ['findling0', 2.2, 2.6], ['menhir0', 7.4, -3], ['menhir1', -7.2, 3.1], ['stumpf', -6.4, -3.4]] },
-    linde: { name: 'Die Rastlinde', saat: 15, rx: 10.6, ry: 6.3, dinge: [['rastlinde', 0.4, -3.3], ['lagerfeuer', -0.3, 1.5], ['bank', -2.3, 2.2], ['eimer', 3.7, -1.9], ['stein0', 6.2, 3]], flach: [['kuhle', -4, -1.5], ['satteltasche', -1.9, -2.3]] }
+    linde: { name: 'Die Rastlinde', saat: 15, rx: 10.6, ry: 6.3, dinge: [['rastlinde', 0.4, -3.3], ['lagerfeuer', -0.3, 1.5], ['bank', -2.3, 2.2], ['eimer', 3.7, -1.9], ['stein0', 6.2, 3]], flach: [['kuhle', -4, -1.5], ['satteltasche', -1.9, -2.3]] },
+    hochsitz: { name: 'Wildas Hochsitz', saat: 21, rx: 11.6, ry: 6.9, dinge: [['hochsitz', 1.2, -3.1], ['findling1', -5.6, -2.4], ['stumpf', 6.4, -1.9], ['stein0', -7.4, 2.6], ['birke', 8, 2.3], ['stamm0', 2.9, 4]] },
+    ohrenbach: { name: 'Der Ohrenbach', saat: 22, rx: 9.6, ry: 5.9, steig: true, zulauf: [[2.4, -14], [0.9, -7], [0.5, -2.7]], dinge: [['ohr', 0.6, -1.2], ['birke', -6.2, -2.4], ['riesenpilz', 6.6, -2], ['stein0', -5.4, 3.2], ['birke', 6.2, 3]], flach: [['trichter', 0.6, -1.2]] },
+    gesa: { name: 'Gesas Haus', saat: 23, rx: 8.4, ry: 5.4, dinge: [['gesahaus', 1.6, -2.5], ['gesastuhl', -1.9, -0.7], ['stein0', 5.6, 1.6], ['birke', -5.4, -2.4], ['garbe', 4.9, -1.7]] },
+    koehler1: { name: 'Die Köhlerlichtung', saat: 24, rx: 12, ry: 7, dinge: [['meiler', -3.4, -2.6], ['meiler', 3.6, 2.4], ['netz', 0.4, -4.3], ['netz', -6.8, 2.2], ['netz', 7.3, -2.4], ['stumpf', -0.6, 3.9]] },
+    quelle: { name: 'Die Moosquelle', saat: 25, rx: 7.2, ry: 4.8, steig: true, brunnen: [1.4, -1.3], dinge: [['brunnen', 1.4, -1.3], ['findling1', -3.9, -2], ['riesenpilz', 4.3, 1.5], ['stein0', -2.6, 2.6]] },
+    koehler2: { name: 'Hassos Versteck', saat: 26, rx: 12.2, ry: 7.2, dinge: [['meiler', -5.2, 2.6], ['meiler', 5.8, -3], ['netz', -4.6, -4.2], ['netz', 5, 4.1], ['stumpf', 8.4, 1.4]] }
   };
   // Umrisse der Plätze: ein bis drei Rundungen, die ineinanderlaufen. [x, y, Breite, Höhe] als Anteil von rx und ry
   const UMRISSE = [[[0, 0, 1, 1]], [[-0.36, -0.12, 0.68, 0.84], [0.36, 0.12, 0.68, 0.84]], [[-0.36, 0.14, 0.68, 0.82], [0.36, -0.14, 0.68, 0.82]], [[-0.42, 0, 0.6, 0.92], [0.12, -0.16, 0.62, 0.8], [0.46, 0.14, 0.56, 0.8]]];
@@ -75,6 +82,8 @@
     const aussen = []; wege.forEach((linie, nr) => { const l = nr ? linie : linie.slice().reverse(), i = l.findIndex(q => platz(q[0], q[1]) < -0.7), tor = { x: l[i][0], y: l[i][1] }; const z = l[Math.min(l.length - 1, i + 3)], davor = l[Math.max(0, i - 5)], tuer = { x: z[0], y: z[1], tor, davor: { x: davor[0] + (nr ? -0.6 : 0.6), y: davor[1] } }; aussen.push({ nr: nr - 1, l, ab: Math.min(l.length - 1, i + 3) }); if (nr) L.tueren.push(tuer); else { L.eingang = tuer; L.start = { x: tuer.davor.x, y: tuer.davor.y }; r.tor = tor; } });
     { let vor = null; const dazu = (x, y) => { if (lesen(L, L.rand, x, y) < -0.45) return; const q = { x, y, r: 0.45, l: 0 }; L.sperren.alle.push(q); (x < r.mx ? L.sperren.hinten : L.sperren.vorn).push(q); if (fester && fester.geheim != null) { const t = L.tueren[fester.geheim].tor; if (x < r.mx || Math.hypot(t.x - x, t.y - y) < 3.2) L.sperren.geheim.push(q); } };
       for (let w = 0; w <= 6.3; w += 0.01) { let t = 1.7; const c = Math.cos(w) * rx, s = Math.sin(w) * ry; while (t > 0.3 && platz(r.mx + c * t, r.my + s * t) < -0.7) t -= 0.01; const x = r.mx + c * t, y = r.my + s * t, d = vor ? Math.hypot(x - vor[0], y - vor[1]) : 9; if (d < 0.45) continue; if (vor && d > 0.6) for (let k = 0.45; k < d; k += 0.45) dazu(vor[0] + (x - vor[0]) * k / d, vor[1] + (y - vor[1]) * k / d); dazu(x, y); vor = [x, y]; } }
+    // An festen Orten kann jeder Weg für sich zugewachsen sein. w5 heißt: offen sind nur die Wege mit den Zahlen 1 und 4. 1 = der Weg zurück, 2, 4, 8 = die Ausgänge
+    if (fester) { const tore = [L.eingang, ...L.tueren].map(t => t.tor), bei = L.sperren.alle.map(q => { let n = 0, m = 1e9; tore.forEach((t, i) => { const d = Math.hypot(t.x - q.x, t.y - q.y); if (d < m) { m = d; n = i; } }); return n; }); for (let k = 0; k < 1 << tore.length; k++) L.sperren['w' + k] = L.sperren.alle.filter((q, i) => !(k >> bei[i] & 1)); }
     // Wer hat den Platz verlassen, und auf welchem Weg? Gibt { nr, zurueck } oder null. nr: Ausgang, -1 = der Weg, auf dem man kam.
     // Es zählt die ganze Breite des Weges und alles dahinter, nicht nur seine Mitte. zurueck: so weit muss er hinein, um wieder davor zu stehen
     L.hinaus = (x, y) => { if (platz(x, y) > -0.6) return null; let best = null, k = 0, m = 1e9; for (const w of aussen) w.l.forEach(([a, b], i) => { const d = Math.hypot(a - x, b - y); if (d < m) { m = d; best = w; k = i; } }); if (k < best.ab) return null; const [a, b] = best.l[k], [c, d] = best.l[best.ab - 1]; return { nr: best.nr, zurueck: [c - a, d - b] }; };
@@ -88,13 +97,14 @@
       }
       q.k = objekte.length; objekte.push(q); return true;
     };
-    const fest = l => { for (const [art, x, y] of l) { const D = DINGE[art]; objekte.push({ art, x: r.mx + x, y: r.my + y, r: D.r, l: D.l || 0, laengs: false, hoch: !!D.hoch, bruch: false, k: objekte.length }); } };
+    const fest = l => { for (const [art, x, y] of l) { const D = DINGE[art]; objekte.push({ art, x: r.mx + x, y: r.my + y, r: D.r, l: D.l || 0, laengs: false, hoch: !!D.hoch, still: !!D.still, bruch: false, k: objekte.length }); } };
     if (kampf) { const t = k.thema || waehle(o, LAENDER[k.land]); L.themen[r.art] = t; r.thema = THEMEN[t].name; THEMEN[t].bauen(o, r, an, w); }
     if (k.art === 'mini') for (const [x, y] of [[-0.42, -0.36], [0.34, -0.42], [-0.3, 0.42], [0.42, 0.36]]) an('findling' + ganz(o, 0, 1), rx * x + zwischen(o, -0.8, 0.8), ry * y + zwischen(o, -0.3, 0.3), 1.6);
     if (k.art === 'boss') for (const [x, y] of [[-0.5, -0.42], [0.14, -0.5], [-0.2, 0.5], [0.46, 0.4]]) an('grenzstein', rx * x + zwischen(o, -0.5, 0.5), ry * y + zwischen(o, -0.2, 0.2), 1.6);
     if (k.art === 'start') fest([['zelt', -3.4, -2.6], ['lagerfeuer', -1.2, -0.4], ['stumpf', -2.9, 0.8]]); if (k.art === 'rast') { fest([['karren', -2.4, -2.9], ['haendler', -0.4, -2.7], ['brunnen', 3.6, -2.1]]); L.laden = [-2.4, 0, 2.4].map(x => ({ x: r.mx + x - 1.2, y: r.my + 0.2 })); L.brunnen = { x: r.mx + 3.6, y: r.my - 0.9 }; }
-    if (fester) { r.thema = fester.name; fest(fester.dinge); L.flach = (fester.flach || []).map(([n, x, y]) => ({ n, x: r.mx + x, y: r.my + y })); }
+    if (fester) { r.thema = fester.name; fest(fester.dinge); if (fester.brunnen) L.brunnen = { x: r.mx + fester.brunnen[0], y: r.my + fester.brunnen[1] + 1.2 }; L.flach = (fester.flach || []).map(([n, x, y]) => ({ n, x: r.mx + x, y: r.my + y })); }
     if (fester && fester.bach) { const [x, y] = fester.bach, a = r.mx + x; w.bach = [[a + 0.8, -2], [a - 0.6, r.my - ry * 0.6], [a, r.my + y], [a + 0.7, r.my + ry * 0.7], [a - 0.5, HOCH + 2]]; w.bruecke = [a, r.my + y]; }
+    if (fester && fester.zulauf) wasser.push({ linie: kurve(fester.zulauf.map(([x, y]) => [r.mx + x, r.my + y])), halb: 0.62 });
     if (w.teich) tief.push({ teich: w.teich }); if (w.bach) { wasser.push({ linie: kurve(w.bach), halb: 0.95 }); bruecken.push({ x: w.bruecke[0], y: w.bruecke[1] }); if (w.furt) furten.push(w.furt); }
     const nass = new Uint8Array(fb * fh), zone = (x, y, R, f) => { for (let b = Math.max(0, Math.floor((y - R) * F)); b < Math.min(fh, (y + R) * F); b++) for (let a = Math.max(0, Math.floor((x - R) * F)); a < Math.min(fb, (x + R) * F); a++) f(b * fb + a, (a + 0.5) / F, (b + 0.5) / F); };
     for (const q of wasser) q.linie.forEach(([x, y], i) => { const h = q.halb + Math.sin(i * 0.35 + x) * 0.16; zone(x, y, h, (k, a, b) => { if (Math.hypot(a - x, b - y) < h) nass[k] = 1; }); });

@@ -5,9 +5,9 @@ const G = () => new THREE.Group();
 
 // Gemeinsamer Körper. k: { rock, hose, stiefel, haut, breit, saum }, p: Haltung mit phase, neig, dreh, kauert, weit (Ausfallschritt)
 // Gibt { g: ganze Figur, t: Oberkörper, kopf, arm(seite, ort) } zurück
-function mensch(p, k) {
+export function mensch(p, k) {
   const g = G(), w = (p.phase || 0) * 6.283, geht = p.phase != null, dick = k.breit || 1, H = 0.4 - (p.kauert || 0), f = p.weit ? [[0.16, 0, 0.3], [-0.16, 0, -0.28]] : p.rennt ? [[0.13, 0.06, 0.32], [-0.13, 0.14, -0.32]] : geht ? fuesse(p.phase, 0.24) : [[0.15, 0, 0.08], [-0.15, 0, -0.04]];
-  f.forEach((q, i) => { const s = i ? -1 : 1, a = V(s * 0.1 * dick, H - 0.02, 0), [kn, e] = gelenk(a, V(q[0] * dick, q[1] + 0.1, q[2]), 0.2, V(s * 0.15, 0, 1)); glied(g, a, kn, 0.1, 0.09, M(k.hose, 0, -0.05)); glied(g, kn, e, 0.095, 0.095, M(k.stiefel || 'leder')); teil(g, kiste(0.18, 0.13, 0.28, 0.05), M(k.stiefel || 'leder'), V(q[0] * dick, q[1] + 0.065, q[2] + 0.05)); });
+  f.forEach((q, i) => { const s = i ? -1 : 1, a = V(s * 0.1 * dick, H - 0.02, 0), [kn, e] = gelenk(a, V(q[0] * dick, q[1] + 0.1, q[2]), 0.2, V(s * 0.15, 0, 1)); glied(g, a, kn, 0.1, 0.09, M(k.hose, 0, -0.05)); glied(g, kn, e, 0.095, 0.095, M(k.wade || k.stiefel || 'leder')); teil(g, kiste(0.18, 0.13, 0.28, 0.05), M(k.stiefel || 'leder'), V(q[0] * dick, q[1] + 0.065, q[2] + 0.05)); });
   const t = G(); t.position.set(0, H + (geht ? Math.abs(Math.sin(w)) * 0.05 : 0), 0); t.rotation.set((p.neig || 0) + 0.06, p.dreh || 0, p.schief || 0); g.add(t); const R = M(k.rock);
   teil(t, rohr(0.2, 0.225, 0.36, 24), R, V(0, 0.17, 0), 0, [dick, 1, 0.88 * dick]); teil(t, kugel(0.215), R, V(0, 0.31, 0), 0, [1.08 * dick, 0.62, 0.92 * dick]); teil(t, rohr(0.2, 0.28, 0.2, 24), R, V(0, -0.05, 0), 0, [dick, 1, 0.92 * dick]); if (k.saum) teil(t, reif(0.272, 0.028), M(k.saum), V(0, -0.14, 0), [Math.PI / 2, 0, 0], [dick, 0.92 * dick, 1]);
   teil(t, reif(0.208, 0.042), M('leder'), V(0, 0.06, 0), [Math.PI / 2, 0, 0], [1.02 * dick, 0.9 * dick, 1.1]); teil(t, kiste(0.11, 0.09, 0.05, 0.02), M(k.schnalle || 'gold'), V(0, 0.06, 0.2 * dick));
@@ -17,9 +17,9 @@ function mensch(p, k) {
 }
 const AUGEN = { r: 0.34, weit: 0.46, hoch: -0.08, auge: ['kk', 'kk', 'wk'], spiegeln: true, schmal: ['k', 'k'], zuMuster: ['kk'] };
 // Bloßer Kopf mit Ohren. boese: Brauen dicht über den Augen
-function gesicht(k, p, mehr = {}) { teil(k, kugel(0.335), M('haut'), V(0, 0, 0), 0, [1, 0.94, 0.96]); for (const s of [-1, 1]) teil(k, kugel(0.07), M('haut'), V(s * 0.335, -0.04, -0.02), 0, [0.6, 1.1, 0.9]); k.userData.gesicht = Object.assign({}, AUGEN, { zu: p.tot != null || p.benommen, mund: p.schlag || p.schreit ? ['mm', 'mm'] : ['mm'] }, mehr); }
-const brauen = (k, stoff, y = 0.09) => { for (const s of [-1, 1]) teil(k, kiste(0.17, 0.05, 0.07, 0.015), stoff, V(s * 0.15, y, 0.3), [0, s * 0.3, s * 0.4]); };
-const zotteln = (k, stoff, l) => { for (const [x, y, z, r, len, a] of l) { const d = V(x, y, z).normalize(), m = teil(k, kegel(r, len, 8), stoff, V(x, y, z)); richten(m, [d.x, d.y - (a || 0), d.z]); } };
+export function gesicht(k, p, mehr = {}) { teil(k, kugel(0.335), M('haut'), V(0, 0, 0), 0, [1, 0.94, 0.96]); for (const s of [-1, 1]) teil(k, kugel(0.07), M('haut'), V(s * 0.335, -0.04, -0.02), 0, [0.6, 1.1, 0.9]); k.userData.gesicht = Object.assign({}, AUGEN, { zu: p.tot != null || p.benommen, mund: p.schlag || p.schreit ? ['mm', 'mm'] : ['mm'] }, mehr); }
+export const brauen = (k, stoff, y = 0.09) => { for (const s of [-1, 1]) teil(k, kiste(0.17, 0.05, 0.07, 0.015), stoff, V(s * 0.15, y, 0.3), [0, s * 0.3, s * 0.4]); };
+export const zotteln = (k, stoff, l) => { for (const [x, y, z, r, len, a] of l) { const d = V(x, y, z).normalize(), m = teil(k, kegel(r, len, 8), stoff, V(x, y, z)); richten(m, [d.x, d.y - (a || 0), d.z]); } };
 
 // Kopftuch, Stoppeln, Knüppel mit Nägeln.   pose: { phase, holt, schlag, benommen, tot }
 export function strolch(p) {

@@ -24,9 +24,9 @@
     esse: { von: 'brand', platz: 'ruf', name: 'Die Esse', w: [70, 92, 114], text: 'Fünf Sekunden lang brennt ein Feuerring um dich: # Schaden je Sekunde.' },
     weissglut: { von: 'brand', platz: 'neben', name: 'Weißglut', w: [44, 59, 74], braucht: ['glutklinge'], text: 'Fällt ein Gegner mit Glut, explodiert er: # Schaden im Umkreis.' },
     haertung: { von: 'brand', platz: 'neben', name: 'Gehärtet', text: 'Der erste Treffer auf jedem Kampfplatz schadet dir nicht.' },
-    adlerauge: { von: 'wilda', platz: 'hieb', name: 'Falkenauge', w: [14, 19, 24], text: 'Hiebe sind mit # % Chance kritisch.' },
-    faehrte: { von: 'wilda', platz: 'schluss', name: 'Fährte', w: [30, 40, 50], text: 'Der Abschluss markiert alle, die er trifft. Der nächste Treffer macht # Schaden mehr.' },
-    falkenstoss: { von: 'wilda', platz: 'dash', name: 'Falkenstoß', w: [30, 40, 50], text: 'Nach jedem Dash stößt dein Falke auf den nächsten Gegner: # Schaden.' },
+    adlerauge: { von: 'wilda', platz: 'hieb', name: 'Falkenauge', w: [14, 19, 24], text: 'Hiebe sind mit # % Chance kritisch.', erzaehlt: 'Jeder dritte Treffer hintereinander auf denselben Gegner macht *doppelten Schaden*.' },
+    faehrte: { von: 'wilda', platz: 'schluss', name: 'Fährte', w: [30, 40, 50], text: 'Der Abschluss markiert alle, die er trifft. Der nächste Treffer macht # Schaden mehr.', erzaehlt: 'Dein Abschluss markiert alle, die er trifft. Der *nächste Treffer* macht # Schaden mehr.' },
+    falkenstoss: { von: 'wilda', platz: 'dash', name: 'Falkenstoß', w: [30, 40, 50], text: 'Nach jedem Dash stößt dein Falke auf den nächsten Gegner: # Schaden.', erzaehlt: 'Nach *jedem Dash* stößt Wildas Falke auf den nächsten Gegner: # Schaden.' },
     schwarm: { von: 'wilda', platz: 'ruf', name: 'Der ganze Schwarm', w: [50, 66, 82], text: 'Zehn Falken stürzen nacheinander auf die Gegner: je # Schaden.' },
     jagdfieber: { von: 'wilda', platz: 'neben', name: 'Jagdfieber', text: 'Jeder besiegte Gegner lädt sofort einen Dash nach.' },
     erstschlag: { von: 'wilda', platz: 'neben', name: 'Aus dem Hinterhalt', w: [22, 30, 38], text: 'Der erste Treffer auf einen unverletzten Gegner macht # Schaden mehr.' },
@@ -86,6 +86,8 @@
     // Honigbrot: bis zu drei Gaben, die eine Stufe steigen können
     brot(S) { const l = Object.keys(S.gaben).filter(id => GABEN[id].w && S.gaben[id].s < HOECHST), aus = []; while (l.length && aus.length < 3) { const id = l.splice(Math.floor(zahl(S) * l.length), 1)[0]; aus.push({ id, r: S.gaben[id].r, stufe: S.gaben[id].s + 1 }); } return aus; },
     nehmen(S, k) { const g = GABEN[k.id]; if (k.stufe) { S.gaben[k.id].s = k.stufe; return; } const alt = imPlatz(S, g.platz); if (alt) delete S.gaben[alt]; S.gaben[k.id] = { r: k.r, s: 1 }; },
+    // So steht sie in der Geschichte da, ohne Ränge und Stufen
+    erzaehlt: k => GABEN[k.id].erzaehlt.replace(/\*(.+?)\*/g, '<b>$1</b>').replace('#', `<b>${rechne(k.id, k.r, 1)}</b>`),
     // Text mit eingesetztem Wert. Bei einer höheren Stufe stehen beide Werte da
     text(k) { const s = k.stufe || k.s || 1, neu = rechne(k.id, k.r, s); return GABEN[k.id].text.replace('#', k.stufe ? `<s>${rechne(k.id, k.r, s - 1)}</s> <b>${neu}</b>` : `<b>${neu}</b>`); }
   };

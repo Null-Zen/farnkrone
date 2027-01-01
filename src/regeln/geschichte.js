@@ -1,8 +1,9 @@
 // Die Geschichte: welche Orte aufeinander folgen, was dort geschieht, wer was sagt. Gekämpft wird nach den Regeln in kampf.js.
-// S.g merkt sich alles, was bleibt: { ort, ruhig, saaten, gesehen, verloren, sinkt, kirsche, knoepfe, offen, feuer, still, rueck, reste }. reste: welche Krüge und Fässer an gewonnenen Orten noch stehen
+// S.g merkt sich alles, was bleibt: { ort, ruhig, saaten, gesehen, verloren, sinkt, kirsche, knoepfe, offen, feuer, still, rueck, reste, tag, tragen, fragen }
+// reste: welche Krüge und Fässer an gewonnenen Orten noch stehen. tag: 1 = der Weg zur Linde, 2 = alles danach bis zu Hasso. tragen: wie viele Gaben Jost tragen darf. fragen: wie viele Fragen er wem gestellt hat
 (function (G) {
   'use strict';
-  const { zahl, zwischen, waehle } = G.Zufall, R = G.Raum, Lv = G.Level, Gu = G.Gunst, DT = 1 / 60;
+  const { zahl, zwischen, waehle } = G.Zufall, R = G.Raum, Lv = G.Level, Gu = G.Gunst, Be = G.Begegnungen, DT = 1 / 60;
   // Erster Abschnitt. nr: wie stark die Gegner sind. fest: Ort der Geschichte, sieht immer gleich aus. Ohne fest wird der Platz gewürfelt.
   // zurueck: nur wo Umkehren einen Sinn hat. Sonst schließt sich der Weg hinter Jost, niemand läuft durch leere Orte
   // wellen: je Welle eine Auswahl, Großbuchstabe = Hauptmann. atem: Holz rutscht, wenn der Hirsch atmet. geheim: welcher Weg erst gefunden werden muss
@@ -15,13 +16,26 @@
     steg: { fest: 'steg', art: 'ruhig', weiter: ['wald3'] },
     wald3: { art: 'kampf', nr: 6, weiter: ['kamm'], fund: true, wellen: [['ssbww', 'wwwbs'], ['ssswwb', 'wwwwsb'], ['ssssbww', 'sswwwbb']] },
     kamm: { fest: 'kamm', art: 'kampf', nr: 9, weiter: ['linde'], atem: true, wellen: [['ssww', 'sswb'], ['wwwwsbs', 'ssswbb'], ['ssswwbS', 'sswwwbS']], unter: 'Der letzte steile Platz' },
-    linde: { fest: 'linde', art: 'ruhig', weiter: [], tueren: 1, unter: 'Hierher trägt das Moos, wer sich verläuft' }
+    linde: { fest: 'linde', art: 'ruhig', weiter: [], tueren: 3, unter: 'Hierher trägt das Moos, wer sich verläuft' },
+    // Zweiter Abschnitt. Die Linde ist die Mitte, von dort führen drei Wege. Gewonnene Waldplätze werden übersprungen
+    pirsch: { name: 'Der Federpfad', art: 'kampf', nr: 6, weiter: ['hochsitz'], fund: true, wellen: [['wwww', 'wwws'], ['wwwwb', 'swwwb'], ['wwwwwb', 'wwwwbb']] },
+    hochsitz: { fest: 'hochsitz', art: 'kampf', nr: 7, weiter: [], zurueck: 'linde', rede: 'dieb', wellen: [['wwwb', 'wwwwb'], ['wwwbb', 'swwbb'], ['wwwwbB', 'wwwsbB']], unter: 'Gebaut aus lauter abgeworfenen Zweigen' },
+    senke: { name: 'Die Bachsenke', art: 'kampf', nr: 6, weiter: ['ohrenbach'], fund: true, wellen: [['wwww', 'ssww'], ['ssswb', 'swwwb'], ['sssswb', 'wwwwss']] },
+    ohrenbach: { fest: 'ohrenbach', art: 'ruhig', weiter: ['gesa'], zurueck: 'linde', unter: 'Hier verschwindet ein ganzer Bach' },
+    gesa: { fest: 'gesa', art: 'ruhig', weiter: [], zurueck: 'linde', unter: 'Das Haus steht schief, und das hat einen Grund' },
+    koehler1: { fest: 'koehler1', art: 'kampf', nr: 8, weiter: ['koehler2', 'quelle'], fund: true, wellen: [['ssbb', 'sssb'], ['ssszb', 'sswbb'], ['ssssbB', 'sszbbS']], unter: 'Die Meiler rauchen, und in den Bäumen hängen Netze' },
+    quelle: { fest: 'quelle', art: 'ruhig', weiter: [], zurueck: 'koehler1' },
+    koehler2: { fest: 'koehler2', art: 'kampf', nr: 7, weiter: [], zurueck: 'linde', rede: 'hasso', wellen: [['!']], unter: 'Überall Seile' }
   };
+  const ZWEITER = ['pirsch', 'hochsitz', 'senke', 'koehler1', 'koehler2'];
+  // Wohin die drei Wege der Linde führen: oben Wilda, in der Mitte die Köhler, unten Ohrenbach und Gesa. null: zugewachsen
+  const bereit = g => !!g.ruhig.hochsitz && g.tragen > 0 && !!g.gesehen.wachlied;
+  const LINDENWEGE = [g => !g.ruhig.pirsch ? 'pirsch' : g.tragen < 2 ? 'hochsitz' : null, g => !bereit(g) ? null : !g.ruhig.koehler1 ? 'koehler1' : g.tragen < 2 ? 'koehler2' : null, g => !g.ruhig.senke ? 'senke' : 'ohrenbach'], HERVON = { pirsch: 0, hochsitz: 0, koehler1: 1, koehler2: 1, senke: 2, ohrenbach: 2, gesa: 2 };
   const ANFANG = 'fuss', LAGER = 'linde', ABSCHNITT = ['wald1', 'hang', 'wald2', 'wald3', 'kamm'];
   // heilt: nach jedem gewonnenen Kampf. kirsche: mehr Leben für immer. atem: Sekunden zwischen zwei Atemzügen
   const WERTE = { heilt: 25, kirsche: 25, atem: 8.5, stamm: 18, stammHart: 45, stammTempo: 7.5, stammLang: 1.35, stammWarnt: 1.15, still: 14 };
   // Wer spricht: jost über seinem Kopf, dornfels nur als Erinnerung am Himmel, lied singt Jost. Jeder Satz nennt beim Namen, wen oder was er meint: Der Prolog fehlt noch, niemand weiß, wer „er“ oder „sie“ ist. Pflichtszenen höchstens zwei Sätze am Stück
-  const SZENEN = {
+  const SZENEN = Object.assign({
     auftrag: [['dornfels', 'Bring das Kalb zum König, Jost. Halte nicht an. Frag nicht.'], ['dornfels', 'Und lass es nicht rufen. Wenn es ruft, wachen die Hirsche auf.']],
     kommst: [['jost', 'Kommst du?']], wohl: [['jost', 'Das heißt dann wohl nein.']],
     ohne: [['jost', 'Nicht ohne dich.']],
@@ -36,18 +50,20 @@
     hohl: [['jost', 'Der Baum ist hohl. Aber trocken.']], laub: [['jost', 'Wo sind wir hier?'], ['jost', 'Und wieso hab ich Laub im Haar?']],
     tasche: [['jost', 'Wollsocken. Eine Dose Tee. Und ein Hirsch aus Holz, glaub ich.'], ['jost', 'Ritter Dornfels schnitzt wirklich schlecht.']], eimer: [['jost', 'Quendel, der Eimer hat keinen Boden. Da ist nichts drin.'], ['jost', 'Von der anderen Seite auch nicht.']],
     lied: [['lied', 'Schlaf, mein Hirsch, der Abend fällt, Moos wächst dir auf deinem Rücken.'], ['lied', 'Trag uns still durch diese Welt, lass uns deine Beeren pflücken.'], ['jost', 'Das war falsch gesungen. Aber gründlich.']]
-  };
+  }, Be.SZENEN);
   // Jede Rückkehr an die Linde bringt eine davon, egal ob Jost verloren hat oder nur vorbeikommt
   const RUECKKEHR = [
     [['jost', 'Heute früh hatte ich noch sechs Knöpfe.']], [['jost', 'Acht Jahre war ich nicht zu Hause.'], ['jost', 'Und dann hab ich meiner Mutter nur zugenickt.']],
     [['jost', 'Ritter Dornfels fragt jeden Morgen, ob ich meinen Kopf dabeihabe.'], ['jost', 'Bisher war er immer dabei.']], [['jost', 'Ritter Dornfels lässt seinen Tee sieben Minuten ziehen.'], ['jost', 'Danach schmeckt der Tee nach Gartenzaun.']],
-    [['jost', 'Quendel, was kaust du da?'], ['jost', 'Ach so. Noch einen Knopf von mir.']], [['jost', 'Ich hab im Herbst einmal einen ganzen Tag nichts gesagt.'], ['jost', 'Es ist niemandem aufgefallen.']]
+    [['jost', 'Quendel, was kaust du da?'], ['jost', 'Ach so. Noch einen Knopf von mir.']], [['jost', 'Ich hab im Herbst einmal einen ganzen Tag nichts gesagt.'], ['jost', 'Es ist niemandem aufgefallen.']],
+    [['jost', 'Ich hab von Kuchen geträumt.'], ['jost', 'Der Kuchen wusste, wie ich heiße.']], [['jost', 'Quendel, das ist meine Socke.'], ['jost', 'Die andere übrigens auch.']],
+    [['jost', 'Der Eimer ist umgefallen. Ganz von allein, was, Quendel?'], ['jost', 'Du musst mich dabei nicht so ansehen.']]
   ];
-  const WICHTIG = ['auftrag', 'name', 'tasche'];   // wird nachgeholt, wenn Jost mittendrin weitergeht
+  const WICHTIG = ['auftrag', 'name', 'tasche', 'wege'];   // wird nachgeholt, wenn Jost mittendrin weitergeht
   const lang = zeile => 1.3 + zeile[1].length * 0.058;
 
   function neu(saat, wuerfel = saat) {
-    const S = G.Kampf.leer(saat, wuerfel); S.g = { ort: ANFANG, ruhig: {}, saaten: {}, gesehen: {}, verloren: null, sinkt: false, kirsche: false, knoepfe: 6, offen: false, tasche: false, feuer: 0, fertig: false, still: 0, rueck: 0, reste: {} };
+    const S = G.Kampf.leer(saat, wuerfel); S.g = { ort: ANFANG, ruhig: {}, saaten: {}, gesehen: {}, verloren: null, sinkt: false, kirsche: false, knoepfe: 6, offen: false, tasche: false, feuer: 0, fertig: false, still: 0, rueck: 0, reste: {}, tag: 1, tragen: 0, fragen: {} };
     for (const id in ORTE) if (!ORTE[id].fest) S.g.saaten[id] = Math.floor(zahl(S) * 1e5);
     betreten(S, ANFANG, null); return S;
   }
@@ -57,18 +73,20 @@
     if (S.rede && WICHTIG.includes(S.rede.id)) S.g.gesehen[S.rede.id] = 0;
     const O = ORTE[id], g = S.g, K = G.Kampf.WERK, kampf = O.art === 'kampf' && !g.ruhig[id]; if (S.ort && g.ruhig[g.ort]) g.reste[g.ort] = { urnen: S.urnen, faesser: S.faesser.filter(f => !(f.t > 0)) }; g.ort = id;
     // Ist der Steig geschafft, führt der Hang geradewegs zur Linde
-    S.wege = O.weiter.map((nach, i) => ({ nach: id === 'hang' && !i && geschafft(g) ? LAGER : nach })); while (S.wege.length < (O.tueren || 0)) S.wege.push({ nach: null });
+    S.wege = O.weiter.map((nach, i) => ({ nach: id === 'hang' && !i && geschafft(g) ? LAGER : nach })); if (id === LAGER) S.wege = LINDENWEGE.map(f => ({ nach: g.tag > 1 ? f(g) : null }));
     S.ort = { id, nr: O.nr || 0, art: O.art, land: 'wald', tueren: S.wege.length, fest: O.fest || null, saat: O.fest ? G.Wald.FEST[O.fest].saat : g.saaten[id], lohn: null, haupt: false };
-    const L = Lv.von(S), i = von ? S.wege.findIndex(w => w.nach === von) : -1, r = L.raum; K.raeumen(S, L, i >= 0 ? L.tueren[i].davor : L.start); if (!kampf && g.reste[id]) Object.assign(S, JSON.parse(JSON.stringify(g.reste[id]))); const h = S.held; if (i >= 0) h.w = Math.PI;
-    Object.assign(S, { rede: null, fundstuecke: [], staemme: [], atem: null, kommt: null, kirsche: null, da: 0, hart: Gu.fund(S, 'nuss') ? 1 : 0, lager: null, tasche: null, abend: 0 }); g.still = 0;
+    const L = Lv.von(S), i = !von ? -1 : id === LAGER ? HERVON[von] ?? -1 : S.wege.findIndex(w => w.nach === von), r = L.raum; K.raeumen(S, L, i >= 0 ? L.tueren[i].davor : L.start); if (!kampf && g.reste[id]) Object.assign(S, JSON.parse(JSON.stringify(g.reste[id]))); const h = S.held; if (i >= 0) h.w = Math.PI;
+    Object.assign(S, { rede: null, fundstuecke: [], staemme: [], atem: null, kommt: null, kirsche: null, da: 0, hart: Gu.fund(S, 'nuss') ? 1 : 0, lager: null, tasche: null, abend: 0, leute: [], spuren: [], schlingen: [], hose: null, stille: 0 }); g.still = 0; h.fest = 0; Be.besetzen(S, L, von);
     if (kampf) {
-      S.stand = 'kampf'; S.zu = 'alle'; S.warten = 0.9; S.wellen = O.wellen.map(l => waehle(S, l)); S.kommt = heraus(S, L); if (O.atem) S.atem = 5;
+      S.stand = 'kampf'; S.zu = 'alle'; S.warten = 0.9; S.wellen = O.wellen.map(l => waehle(S, l)); S.kommt = id === 'koehler2' ? null : heraus(S, L); if (O.atem) S.atem = 5;
+      // Wer hier schon wartet, sagt beim ersten Mal etwas. Der Kampf beginnt danach
+      if (O.rede && !g.gesehen[O.rede]) S.warten = 1.2 + SZENEN[O.rede].reduce((a, z) => a + lang(z), 0);
     } else { S.stand = 'offen'; S.zu = riegel(S); if (O.geheim != null && !g.offen) g.gesehen.spur = 0; }
     if (id === ANFANG && von === null) { h.x = r.mx - 2.6; h.y = r.my + 0.7; }
     if (id === LAGER) {
       S.tasche = { x: r.mx - 1.9, y: r.my - 2.3 }; S.lager = { x: r.mx - 0.3, y: r.my + 1.5 };
-      if (von === 'moos') { h.x = r.mx - 2.2; h.y = r.my - 0.4; h.w = Math.PI * 0.75; h.liegt = 2.4; h.leben = h.voll; h.laub = 20; S.ergebnis = null; } else if (!g.gesehen.hohl) h.leben = h.voll;
-      if (g.gesehen.hohl || g.gesehen.laub) g.rueck++;
+      if (von === 'moos') { h.x = r.mx - 2.2; h.y = r.my - 0.4; h.w = Math.PI * 0.75; h.liegt = 2.4; h.leben = h.voll; h.laub = 20; S.ergebnis = null; } else if (!g.gesehen.hohl || von === 'schlaf') h.leben = h.voll;
+      if (von === 'schlaf') { h.x = r.mx - 1.9; h.y = r.my + 0.7; h.w = Math.PI * 0.75; h.liegt = 1.6; } else if (g.gesehen.hohl || g.gesehen.laub) g.rueck++;
     }
     if (id === 'lichtung' && !g.kirsche) S.kirsche = { x: r.mx + 2.6, y: r.my - 0.9, t: 0, da: false };
     G.Quendel.setzen(S, L, von);
@@ -78,13 +96,17 @@
     if (S.ziel >= 0) { betreten(S, S.wege[S.ziel].nach, hier); return; }
     const z = zurueck(S) || hier; betreten(S, z, z === g.verloren || z === hier ? null : hier);
   }
+  // Nach dem ersten Abend: Die Wege hinter der Linde sind offen, und das Glück von gestern ist gefressen
+  function morgen(S) { const g = S.g; g.tag = 2; g.fertig = false; S.funde = []; S.ergebnis = null; betreten(S, LAGER, 'schlaf'); }
   const geschafft = g => ABSCHNITT.every(id => g.ruhig[id]);
   // Wohin führt der Weg, auf dem man gekommen ist? Von der Linde zum verlorenen Kampf oder zu den verpassten Kirschen
-  const zurueck = S => { const g = S.g; return g.ort === LAGER ? g.verloren || (geschafft(g) && !g.kirsche ? 'hang' : null) : ORTE[g.ort].zurueck || null; };
+  const zurueck = S => { const g = S.g; return g.ort === LAGER ? ABSCHNITT.includes(g.verloren) && g.verloren || (geschafft(g) && !g.kirsche ? 'hang' : null) : gebunden(g) ? null : ORTE[g.ort].zurueck || null; };
+  // Hier geht es erst weiter, wenn alles gesagt ist
+  const gebunden = g => g.ort === 'hochsitz' ? !g.tragen : g.ort === 'gesa' ? !g.gesehen.wachlied : g.ort === 'koehler2' ? g.tragen < 2 : g.ort === LAGER && g.tag > 1 && !g.gesehen.aufbruch;
   // Was an einem ruhigen Ort zugewachsen ist
-  const riegel = S => { const g = S.g, O = ORTE[g.ort], hin = zurueck(S); return O.geheim != null && !g.offen ? 'geheim' : g.ort === LAGER ? hin ? 'vorn' : 'alle' : hin ? null : 'hinten'; };
+  const riegel = S => { const g = S.g, O = ORTE[g.ort], hin = zurueck(S); return O.geheim != null && !g.offen ? 'geheim' : gebunden(g) ? 'alle' : g.ort === LAGER ? g.tag > 1 ? 'w' + S.wege.reduce((a, w, i) => a + (w.nach ? 2 << i : 0), hin ? 1 : 0) : hin ? 'vorn' : 'alle' : hin ? null : 'hinten'; };
   // Ein Ort, den man nicht kennt, hat noch keinen Namen auf dem Schild
-  const name = (S, id) => ORTE[id].fest ? G.Wald.FEST[ORTE[id].fest].name : 'Alter Wald';
+  const name = (S, id) => ORTE[id].fest ? G.Wald.FEST[ORTE[id].fest].name : ORTE[id].name || 'Alter Wald';
   // Der Knappe geht zu Boden. Er verliert nichts, das Moos trägt ihn zur Linde
   function sinken(S, K) { S.g.verloren = S.g.ort; S.g.sinkt = true; S.ergebnis = { sieg: false, zeit: 0 }; S.marken = []; S.rede = null; S.phase = 'wechsel'; K.melden(S, { a: 'sinkt', x: S.held.x, y: S.held.y }); }
   // Dort kommt die nächste Welle heraus: am Rand, nicht beim Knappen
@@ -92,6 +114,7 @@
 
   // ---------- Reden ----------
   function reden(S, id, K, zeilen = SZENEN[id]) { if (S.g.gesehen[id]) return false; S.g.gesehen[id] = 1; S.rede = { id, zeilen, i: 0, t: 0 }; S.g.still = 0; K.melden(S, { a: 'rede', wer: zeilen[0][0] }); return true; }
+  // Im Kampf redet nur, wer hier ist
   function weiterreden(S, K) { const q = S.rede; if (!q) return; S.g.still = 0; q.t += DT; if (q.t < lang(q.zeilen[q.i])) return; q.t = 0; if (++q.i >= q.zeilen.length) S.rede = null; else K.melden(S, { a: 'rede', wer: q.zeilen[q.i][0] }); }
   const sagt = S => { const q = S.rede; return q ? { wer: q.zeilen[q.i][0], text: q.zeilen[q.i][1] } : null; };
   // Was an einem ruhigen Ort der Reihe nach geschieht. Gibt es gerade nichts zu sagen, prüft das jeder Schritt neu
@@ -117,6 +140,7 @@
     linde(S, L, K, h, q) {
       const g = S.g, fertig = geschafft(g); if (h.liegt > 0 || S.da < 2.2) return;
       if (!S.rede && !g.gesehen.hohl && !g.gesehen.laub) { reden(S, h.laub ? 'laub' : 'hohl', K); return; }
+      if (g.tag > 1) { if (!S.rede && reden(S, 'morgen', K)) return; if (!g.gesehen.aufbruch) { if (S.rede && !S.rede.i) return; g.gesehen.aufbruch = 1; S.zu = riegel(S); K.melden(S, { a: 'tor' }); } if (!S.rede && !g.ruhig.pirsch && !g.ruhig.senke && reden(S, 'wege', K)) return; if (!S.rede && bereit(g) && g.tragen < 2 && reden(S, 'rauch', K)) return; if (!S.rede && g.tragen > 1 && reden(S, 'oben', K)) return; }
       // Jede Rückkehr erzählt weiter
       if (!S.rede && g.rueck > 0 && RUECKKEHR[g.rueck - 1]) { const n = g.rueck; if (reden(S, 'rueck' + n, K, RUECKKEHR[n - 1]) && (n === 1 || n === 5)) knopf(S, K); }
       if (!g.tasche && nah(h, S.tasche, 1.35) && (!S.rede || S.rede.i || S.rede.t > 1.6)) { g.tasche = true; K.melden(S, { a: 'auf', x: S.tasche.x, y: S.tasche.y }); S.rede = null; reden(S, 'tasche', K); }
@@ -124,19 +148,22 @@
       const e = { x: L.raum.mx + 3.7, y: L.raum.my - 1.9 }, seite = s => ({ x: e.x + s * 0.85, y: e.y + 0.3 }); if (!S.rede && !g.gesehen.eimer && !g.fertig && ['folgt', 'genießt'].includes(q.tut)) { h.kniet = false; G.Quendel.tun(q, 'stöbert', 0); q.ziel = seite(-1); q.ruht = 0; }
       if (q.tut === 'stöbert') { if (nah(q, q.ziel, 0.35)) { q.w = Math.atan2(e.y - q.y, e.x - q.x); q.ruht += DT; if (q.ruht > 0.6 && !S.rede) reden(S, 'eimer', K); } if (g.gesehen.eimer) { if (!S.rede || S.rede.id !== 'eimer') G.Quendel.tun(q, 'folgt', 0); else if (S.rede.i && q.ziel.x < e.x) { q.ziel = seite(1); } } }
       // Ist der Weg geschafft, wird es am Feuer Abend
-      const amFeuer = nah(h, S.lager, 1.5) && !h.geht && h.sprint <= 0; if (fertig && amFeuer && !g.fertig && !S.rede && q.tut !== 'stöbert') { S.abend += DT; if (!g.feuer && S.abend > 0.3) { g.feuer = 1; K.melden(S, { a: 'feuer', x: S.lager.x, y: S.lager.y }); } if (S.abend > 1) { h.sitzt = true; G.Quendel.tun(q, 'bett', 0); q.ziel = { x: L.raum.mx - 4, y: L.raum.my - 1.5 }; reden(S, 'lied', K); g.fertig = true; } }
+      const amFeuer = nah(h, S.lager, 1.5) && !h.geht && h.sprint <= 0; if ((g.tag > 1 ? g.tragen > 1 : fertig) && amFeuer && g.fertig && !h.sitzt && S.lager.weg && !S.rede) { S.lager.weg = false; S.phase = 'abend'; K.melden(S, { a: 'abend' }); return; }
+      if (!nah(h, S.lager, 2.4)) S.lager.weg = true;   // wer schon einmal dort saß und wiederkommt, kann schlafen gehen
+      if ((g.tag > 1 ? g.tragen > 1 : fertig) && amFeuer && !g.fertig && !S.rede && q.tut !== 'stöbert') { S.abend += DT; if (!g.feuer && S.abend > 0.3) { g.feuer = 1; K.melden(S, { a: 'feuer', x: S.lager.x, y: S.lager.y }); } if (S.abend > 1) { h.sitzt = true; G.Quendel.tun(q, 'bett', 0); q.ziel = { x: L.raum.mx - 4, y: L.raum.my - 1.5 }; reden(S, g.tag > 1 ? 'abend2' : 'lied', K); g.fertig = true; } }
       if (h.sitzt) { S.abend = Math.min(3, S.abend + DT * 0.3); if (!S.rede || h.geht) { h.sitzt = false; S.rede = null; S.abend = 3; S.phase = 'abend'; K.melden(S, { a: 'abend' }); } }
     }
   };
+  Object.assign(ABLAUF, Be.ABLAUF);
   const knopf = (S, K) => { const g = S.g; if (g.knoepfe < 2) return; g.knoepfe--; K.melden(S, { a: 'knopf', x: S.q.x, y: S.q.y }); };
 
   // ---------- Ablauf ----------
   function ablauf(S, L, K) {
     const h = S.held, q = S.q, g = S.g, O = ORTE[g.ort]; S.da += DT; if (h.liegt > 0) { h.liegt -= DT; if (h.geht || h.sprint > 0) h.liegt = 0; } if (h.laub > 0) h.laub = Math.max(0, h.laub - DT);
-    weiterreden(S, K); atmen(S, L, K); if (S.phase !== 'lauf') return; G.Quendel.schritt(S, L, K);
+    if (O.rede && S.stand === 'kampf' && S.da > 0.7 && !S.rede) reden(S, O.rede, K); weiterreden(S, K); Be.gehen(S, L); atmen(S, L, K); if (S.phase !== 'lauf') return; Be.schlingen(S, L, K); if (S.phase !== 'lauf') return; G.Quendel.schritt(S, L, K);
     if (S.stand === 'kampf') {
       g.still = 0; if (S.warten > 0) { S.warten -= DT; if (S.warten <= 0) welle(S, L, K); return; } if (S.welle < S.wellen.length) { if (S.gegner.length <= 1) { K.melden(S, { a: 'welle' }); welle(S, L, K); } return; } if (S.gegner.length) return;
-      for (const k of ['schuesse', 'fallen', 'marken', 'ringe', 'felder', 'staemme']) S[k] = []; S.atem = S.kommt = null; g.ruhig[g.ort] = 1; if (g.verloren === g.ort) g.verloren = null;
+      for (const k of ['schuesse', 'fallen', 'marken', 'ringe', 'felder', 'staemme', 'schlingen']) S[k] = []; S.atem = S.kommt = null; g.ruhig[g.ort] = 1; if (g.verloren === g.ort) g.verloren = null;
       const n = WERTE.heilt + (Gu.fund(S, 'wabe') ? Gu.FUNDWERT.wabe : 0), fehlt = Math.min(n, Math.ceil(h.voll - h.leben)); if (fehlt > 0) { K.heilen(S, n); K.melden(S, { a: 'heilung', x: h.x, y: h.y, wert: fehlt }); } K.melden(S, { a: 'geschafft' });
       if (O.fund) { S.stand = 'lohn'; S.warten = 0; G.Quendel.tun(q, 'sucht', 0); q.ziel = { x: L.auf.x, y: L.auf.y }; } else oeffnen(S, K); return;
     }
@@ -150,16 +177,16 @@
   }
   function hinaus(S, L, K, h, q) {
     const raus = i => { S.ziel = i; S.phase = 'wechsel'; S.rede = null; K.melden(S, { a: 'weiter' }); };
-    const i = Lv.ausgang(L, h); if (i == null) return; const ohne = ['bockt', 'nickt', 'döst'].includes(q.tut), geht = i >= 0 ? S.wege[i].nach : zurueck(S); if (geht && !ohne) { raus(i); return; }
+    const i = Lv.ausgang(L, h); if (i == null) return; const ohne = ['bockt', 'nickt', 'döst', 'lauscht'].includes(q.tut), geht = i >= 0 ? S.wege[i].nach : zurueck(S); if (geht && !ohne) { raus(i); return; }
     // Hier geht es nicht weiter: Er bleibt am Rand stehen, statt ins Leere zu laufen
     if (geht && !S.rede) { S.g.gesehen.ohne = 0; reden(S, 'ohne', K); } const w = L.hinaus(h.x, h.y); if (w) R.schieben(S, L, h, w.zurueck[0], w.zurueck[1], G.Schwert.HELD.r);
   }
   const oeffnen = (S, K) => { S.stand = 'offen'; S.zu = riegel(S); K.melden(S, { a: 'tor' }); };
-  function welle(S, L, K) { K.truppe(S, L, S.wellen[S.welle++], S.kommt); S.kommt = S.welle < S.wellen.length ? heraus(S, L) : null; }
+  function welle(S, L, K) { if (S.wellen[S.welle] === '!') { S.welle++; S.leute = []; K.setzen(S, 'hasso', L.gross.x, L.gross.y); K.melden(S, { a: 'boss', art: 'hasso' }); return; } K.truppe(S, L, S.wellen[S.welle++], S.kommt); S.kommt = S.welle < S.wellen.length ? heraus(S, L) : null; }
   // Was Jost unterwegs einfällt
   function plaudern(S, L, K, h) {
     const g = S.g, ist = id => g.ort === id && g.ruhig[id]; if (S.rede) return;
-    if (!g.gesehen.name && g.ruhig[g.ort]) reden(S, 'name', K); else if (ist('wald2') && !g.gesehen.nach && h.geht) reden(S, 'nach', K); else if (ist('kamm')) { if (!g.gesehen.strolche) reden(S, 'strolche', K); else if (h.x > L.raum.mx + 4) reden(S, 'baum', K); }
+    if (!g.gesehen.name && g.ruhig[g.ort]) reden(S, 'name', K); else if (ist('pirsch') && !g.gesehen.hufe) reden(S, 'hufe', K); else if (ist('senke') && !g.gesehen.trichter) reden(S, 'trichter', K); else if (ist('wald2') && !g.gesehen.nach && h.geht) reden(S, 'nach', K); else if (ist('kamm')) { if (!g.gesehen.strolche) reden(S, 'strolche', K); else if (h.x > L.raum.mx + 4) reden(S, 'baum', K); }
   }
 
   // ---------- Glücksfunde ----------
@@ -191,5 +218,5 @@
     }
     S.staemme = S.staemme.filter(s => s.y < s.bis);
   }
-  G.Geschichte = { ORTE, WERTE, SZENEN, RUECKKEHR, ABSCHNITT, LAGER, geschafft, neu, betreten, wechseln, zurueck, name, sinken, ablauf, sagt, lang, reden };
+  G.Geschichte = { ORTE, WERTE, SZENEN, RUECKKEHR, ABSCHNITT, ZWEITER, LAGER, WEGE: ['hochsitz', 'koehler1', 'ohrenbach'], geschafft, bereit, morgen, riegel, neu, betreten, wechseln, zurueck, name, sinken, ablauf, sagt, lang, reden, NAMEN: Be.NAMEN, fragbar: Be.fragbar, wechselbar: Be.wechselbar };
 })(globalThis.Farnkrone = globalThis.Farnkrone || {});

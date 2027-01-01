@@ -1,6 +1,6 @@
 // Quendel, das Hirschkalb. S.q = { x, y, w, tut, t, dann, ziel, geht, klemmt, springt }
 // Kein Gegner trifft es, es versperrt niemandem den Weg, und es bleibt nie hängen: Klemmt es, springt es einfach darüber.
-// tut: bockt | folgt | vor (läuft voraus) | versteckt | sucht | scharrt | frisst | droht | schnuppert | genießt | schlaeft | bett | huepft | schaut | nickt (läuft auf die Brücke) | döst | stöbert (am Eimer)
+// tut: bockt | folgt | vor (läuft voraus) | versteckt | sucht | scharrt | frisst | droht | schnuppert | genießt | schlaeft | bett | huepft | schaut | nickt (läuft auf die Brücke) | döst | stöbert (am Eimer, bei Gesa) | lauscht (am Ohrenbach)
 (function (G) {
   'use strict';
   const { zahl, waehle } = G.Zufall, R = G.Raum, DT = 1 / 60, TEMPO = 4.7, EILIG = 6.4;
@@ -38,6 +38,7 @@
     sucht(S, L, q) { laufen(S, L, q, q.ziel, EILIG); }, scharrt(S, L, q, h, K) { if (S.zeit % 9 === 0) K.melden(S, { a: 'scharrt', x: q.x, y: q.y }); }, frisst() {}, huepft() {},
     droht(S, L, q) { if (R.abstand(q, q.ziel) > 0.3) laufen(S, L, q, q.ziel, EILIG * 1.15); },
     stöbert(S, L, q) { if (R.abstand(q, q.ziel) > 0.3) laufen(S, L, q, q.ziel, TEMPO); },
+    lauscht(S, L, q) { if (R.abstand(q, q.ziel) > 0.3) laufen(S, L, q, q.ziel, EILIG); },
     // Steht vor dem versteckten Pfad und riecht daran, bis Jost es ruft
     schnuppert(S, L, q, h, K) { if (S.zu !== 'geheim') { tun(q, 'folgt', 0); return; } const t = L.tueren[G.Geschichte.ORTE[S.g.ort].geheim], z = { x: t.davor.x - 0.9, y: t.davor.y - 0.5 }; if (R.abstand(q, z) > 0.4) laufen(S, L, q, z, EILIG); else { q.ruht += DT; q.w += R.winkel(zum(q, t.tor), q.w) * 0.1; if (S.zeit % 40 === 0) K.melden(S, { a: 'raschelt', x: t.tor.x, y: t.tor.y }); } },
     genießt(S, L, q, h, K) { q.ruht += DT; if (S.zeit % 70 === 0) K.melden(S, { a: 'duftet', x: q.x, y: q.y }); if (h.geht || h.sprint > 0 || R.abstand(q, h) > 1.6) { h.kniet = false; tun(q, 'folgt', 0); q.ruht = 0; } else if (q.ruht > 8) { h.kniet = false; tun(q, 'schlaeft', 0); K.melden(S, { a: 'schlaeft', x: q.x, y: q.y }); } },

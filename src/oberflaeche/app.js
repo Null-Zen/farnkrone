@@ -33,9 +33,9 @@
     A.spielt = 'reise'; if (S() && S().phase !== 'ende') abschliessen(); A.stand.lauf = G.Kampf.neu(G.Stand.wuerfeln(A.stand), wuerfeln()); A.stand.bilanz.versuche++; A.stand.reisen++; P = protokoll(); A.meldung = ''; angekommen(); speichern(); oeffnen(null);
   }
   // Neuer Ort: Blende auf, Schriftzug, frische Sicht
-  function angekommen() {
+  function angekommen(titel) {
     const s = S(), nr = s.ort.nr, L = G.Level.von(s); G.Wirkung.zuruecksetzen(); G.Leinwand.neueSicht(); G.Menue.vergessen(); vor.clear(); rest = 0; A.ansage = '';
-    if (s.g) { const O = G.Geschichte.ORTE[s.g.ort], k = '@' + s.g.ort, erst = !!O.fest && !s.g.gesehen[k]; s.g.gesehen[k] = 1; G.Menue.banner(G.Geschichte.name(s, s.g.ort), erst || s.ergebnis ? O.unter || '' : '', erst); return; }
+    if (s.g) { const O = G.Geschichte.ORTE[s.g.ort], k = '@' + s.g.ort, erst = !!O.fest && !s.g.gesehen[k]; s.g.gesehen[k] = 1; G.Menue.banner(titel || G.Geschichte.name(s, s.g.ort), erst || s.ergebnis ? O.unter || '' : '', erst); return; }
     const neu = !nr || G.Level.landVon(nr) !== G.Level.landVon(nr - 1);
     A.stand.bilanz.weit = Math.max(A.stand.bilanz.weit, nr + 1); const o = { rast: 'Der Rastplatz', mini: 'Das Zollhaus', boss: '', start: 'Dein Lager' }[s.ort.art]; G.Menue.banner(neu ? G.Level.LAENDER[s.ort.land].name : o || L.raum.thema || '', neu ? o ?? L.raum.thema ?? '' : '', neu);
   }
@@ -43,6 +43,7 @@
     // Eine angefangene Reise geht nie ungefragt verloren
     neu() { const l = A.stand.lauf; if (l && l.phase !== 'ende') oeffnen('aufbruch'); else beginnen(); }, beginn: beginnen,
     geschichte() { A.spielt = 'geschichte'; if (S()) TATEN.weiter(); else TATEN.vornja(); }, vorn() { vorher = A.ansicht; oeffnen('vorn'); }, vornja() { festhalten(); A.spielt = 'geschichte'; A.stand.geschichten++; A.stand.geschichte = G.Geschichte.neu(G.Stand.wuerfeln(A.stand), wuerfeln()); E = mitschrift(); A.meldung = ''; angekommen(); speichern(); oeffnen(null); }, umsehen() { S().phase = 'lauf'; speichern(); oeffnen(null); },
+    morgen() { G.Geschichte.morgen(S()); angekommen('Der nächste Morgen'); speichern(); oeffnen(null); }, fertig() { if (!G.Kampf.waehlen(S(), -1)) return; speichern(); vor.clear(); oeffnen(passend()); },
     // Im Titel führt „weiter“ immer zur Reise, die Geschichte hat dort ihren eigenen Knopf
     weiter(was) { if (was === 'reise') A.spielt = 'reise'; G.Leinwand.neueSicht(); G.Menue.vergessen(); vor.clear(); oeffnen(passend()); }, pause() { if (A.ansicht !== 'spiel' || S().phase !== 'lauf') return; speichern(); oeffnen('pause'); },
     titel() { if (A.stand.lauf && A.stand.lauf.phase === 'ende') A.stand.lauf = null; if (!S()) A.spielt = A.stand.geschichte || !A.stand.lauf ? 'geschichte' : 'reise'; speichern(); G.Wirkung.zuruecksetzen(); G.Leinwand.neueSicht(); schaukasten = null; oeffnen('titel'); }, regeln() { vorher = A.ansicht; oeffnen('regeln'); }, zurueck() { oeffnen(vorher); },
@@ -55,7 +56,7 @@
     karte(i) { if (performance.now() - offenSeit < 450) return; if (!waehlen(S(), +i)) return; speichern(); vor.clear(); oeffnen(passend()); }, erneuern() { speichern(); location.reload(); }
   };
   function packen() { A.paket = undefined; oeffnen('bericht'); Aw.paket().then(p => { A.paket = p; if (A.ansicht === 'bericht') oeffnen('bericht'); }); }
-  function waehlen(s, i) { const w = s.wahl, k = w && w.karten[i], g = k && G.Gunst.GABEN[k.id]; if (!G.Kampf.waehlen(s, i)) return false; if (P) Pr.karte(P, s, w, i, (performance.now() - offenSeit) / 1000); G.Wirkung.aus([{ a: 'gewaehlt', x: s.held.x, y: s.held.y, f: g ? G.Gunst.LEUTE[g.von || g.bund[0]].farbe : 'c5d0ea' }], s); return true; }
+  function waehlen(s, i) { const w = s.wahl, k = w && w.karten[i], g = k && G.Gunst.GABEN[k.id]; const art = w && w.art; if (!G.Kampf.waehlen(s, i)) return false; if (s.g) { if (E) Pr.gabe(E, s, art, k.id, (performance.now() - offenSeit) / 1000); } else if (P) Pr.karte(P, s, w, i, (performance.now() - offenSeit) / 1000); G.Wirkung.aus([{ a: 'gewaehlt', x: s.held.x, y: s.held.y, f: g ? G.Gunst.LEUTE[g.von || g.bund[0]].farbe : 'c5d0ea' }], s); return true; }
   // Ruf und Kaufen wirken beim nächsten Schritt
   const taste = n => e => { e.preventDefault(); G.Ton.wecken(); A[n] = true; };
   // Wer spricht, sagt beim ersten Mal etwas anderes als später
@@ -69,7 +70,7 @@
   document.addEventListener('click', e => { const k = e.target.closest('[data-tat]'); if (!k || k.id === 'pause' && A.ansicht !== 'spiel' || performance.now() - fremd < 300) return; G.Ton.wecken(); G.Ton.spiele('tippen'); const [t, ...r] = k.dataset.tat.split(':'); TATEN[t](...r); });
 
   // ---------- Schleife ----------
-  const merken = s => { vor.clear(); vor.set(0, [s.held.x, s.held.y]); if (s.q) vor.set('q', [s.q.x, s.q.y]); for (const e of s.gegner) vor.set(e.nr, [e.x, e.y]); };
+  const merken = s => { vor.clear(); vor.set(0, [s.held.x, s.held.y]); if (s.q) { vor.set('q', [s.q.x, s.q.y]); for (const p of s.leute) vor.set(p.nr, [p.x, p.y]); } for (const e of s.gegner) vor.set(e.nr, [e.x, e.y]); };
   // Das Tutorial: kurze Hinweise, jeder nur, bis man es einmal getan hat
   function lernen(s, ein) {
     const g = A.stand.gelernt, h = s.held; if (s.rede && !(ein.x || ein.y)) return;
@@ -83,18 +84,20 @@
   }
   const BLEIB = 'Bleib stehen, dann kommt Quendel zu dir.';
   function lernenGeschichte(s, g, h) {
-    const k = s.g; if (h.kniet) { g.kalb = true; if (A.ansage === BLEIB) A.ansageT = 0.01; } if (A.ansageT > 0.5 || s.rede) return;
+    const k = s.g; if (h.kniet) { g.kalb = true; if (A.ansage === BLEIB) A.ansageT = 0.01; } if (A.ansageT > 0.5) return; if (h.fest > 0 && !g.schlinge) { if (h.sprint > 0) g.schlinge = true; else sagen('Du hängst in einer Schlinge. Ein Dash reißt dich los.', 1); return; } if (s.rede) return;
     if (!g.fund && s.stand === 'lohn' && s.fundstuecke.length) sagen('Lauf zu einem der beiden Funde. Der andere versinkt wieder.', 1); else if (s.stand !== 'offen') return;
+    else if (!g.frage && G.Geschichte.fragbar(s)) sagen('Tipp unten rechts auf Fragen.', 1);
+    else if (k.ort === 'hochsitz' && !k.tragen && k.gesehen.wilda && s.spuren.some(q => !q.da)) sagen('Lauf zu den drei Spuren und sieh sie dir an.', 1);
     else if (!g.kalb && k.gesehen.name && k.ort === 'wald1') sagen(BLEIB, 1);
     else if (s.q.tut === 'döst' && Math.hypot(h.x - s.q.x, h.y - s.q.y) > 1.5) sagen('Bleib kurz bei Quendel, bis es aufwacht.', 1);
-    else if (k.ort === G.Geschichte.LAGER && !k.fertig && k.gesehen.hohl | k.gesehen.laub && G.Geschichte.ABSCHNITT.every(id => k.ruhig[id]) && (k.gesehen.tasche || s.zeit % 1500 > 1100)) sagen('Setz dich ans Lagerfeuer.', 1);
+    else if (k.ort === G.Geschichte.LAGER && !k.fertig && k.gesehen.hohl | k.gesehen.laub && (k.tag > 1 ? k.tragen > 1 : G.Geschichte.geschafft(k)) && (k.gesehen.tasche || s.zeit % 1500 > 1100)) sagen('Setz dich ans Lagerfeuer.', 1);
   }
   function ansagen(l, s) {
     const g = A.stand.gelernt, N = G.KI.gegner.ARTEN;
-    for (const e of l) { if (e.a === 'boss') G.Menue.banner(N[e.art].name, N[e.art].titel, true); if (e.a === 'findling' && s.ort.art === 'boss') sagen('Benommen! Jetzt zuschlagen', 2); if (e.a === 'weiter') g.wege = true; if (e.a === 'ruf') g.ruf = true; if (e.a === 'nimmt') g.fund = true; if (e.a === 'wahl') { g.lohn = true; begegnen(s); } }
+    for (const e of l) { if (e.a === 'boss') G.Menue.banner(N[e.art].name, N[e.art].titel, true); if (e.a === 'findling' && s.ort.art === 'boss') sagen('Benommen! Jetzt zuschlagen', 2); if (e.a === 'weiter') g.wege = true; if (e.a === 'ruf') g.ruf = true; if (e.a === 'nimmt') g.fund = true; if (e.a === 'schlinge' && e.wer === 'hasso') sagen('Hasso hängt fest! Jetzt zuschlagen', 2); if (e.a === 'frage') g.frage = true; if (e.a === 'wahl') { g.lohn = true; begegnen(s); } }
   }
   function schritt() {
-    const s = S(), ein = Object.assign(G.Finger.lesen(), { ruf: A.ruf, kaufen: A.kaufen }); A.ruf = A.kaufen = false; merken(s); lernen(s, ein); const l = G.Kampf.schritt(s, ein); if (P && reise()) Pr.schritt(P, s, l); else if (E && !reise()) Pr.erzaehlt(E, s, l); if (l.length) { G.Wirkung.aus(l, s); ansagen(l, s); }
+    const s = S(), ein = Object.assign(G.Finger.lesen(), { ruf: A.ruf, kaufen: A.kaufen, frage: A.frage, gaben: A.gaben }); A.ruf = A.kaufen = A.frage = A.gaben = false; merken(s); lernen(s, ein); const l = G.Kampf.schritt(s, ein); if (P && reise()) Pr.schritt(P, s, l); else if (E && !reise()) Pr.erzaehlt(E, s, l); if (l.length) { G.Wirkung.aus(l, s); ansagen(l, s); }
     if (A.ansageT > 0) { A.ansageT -= DT; if (A.ansageT <= 0) A.ansage = ''; }
     if (s.phase === 'abend') { festhalten(); speichern(); A.wahlT = A.tempo > 1 ? 0 : 1.6; } else if (s.phase === 'wahl') { speichern(); A.wahlT = A.tempo > 1 ? 0 : 0.3; } else if (s.phase === 'ende') { const b = A.stand.bilanz, e = s.ergebnis; abschliessen(); if (e.sieg) { b.siege++; b.beste = b.beste ? Math.min(b.beste, e.zeit) : e.zeit; } speichern(); }
     if (s.zeit - gespeichert > 300 || s.zeit < gespeichert) { gespeichert = s.zeit; speichern(); }
@@ -126,7 +129,7 @@
   async function pruefen() { if (!G.KENNUNG || !/^http/.test(location.protocol)) return; try { const f = await (await fetch('fassung.json', { cache: 'no-store' })).json(); if (f.kennung && f.kennung !== G.KENNUNG) { A.fassungNeu = true; if (A.ansicht === 'titel') oeffnen('titel'); } } catch (e) { /* offline */ } }
   async function los() {
     laden(); G.Ton.schalten(A.stand.optionen.ton); await Promise.all([G.Leinwand.laden(document.getElementById('bild'), G.BOGEN.adresse, G.BOGEN.daten), document.fonts ? Promise.all([document.fonts.load('20px Jersey'), document.fonts.load('20px Jacquard')]) : 0]);
-    document.getElementById('pause').addEventListener('pointerdown', druecken); for (const n of ['ruf', 'kaufen']) document.getElementById(n).addEventListener('pointerdown', taste(n)); G.Finger.einrichten(document.getElementById('flaeche'), G.Ton.wecken); addEventListener('resize', passt); addEventListener('orientationchange', () => setTimeout(passt, 200)); passt(); oeffnen('titel'); starten(); A.bereit = true;
+    document.getElementById('pause').addEventListener('pointerdown', druecken); for (const n of ['ruf', 'kaufen', 'frage', 'gaben']) document.getElementById(n).addEventListener('pointerdown', taste(n)); G.Finger.einrichten(document.getElementById('flaeche'), G.Ton.wecken); addEventListener('resize', passt); addEventListener('orientationchange', () => setTimeout(passt, 200)); passt(); oeffnen('titel'); starten(); A.bereit = true;
     document.addEventListener('visibilitychange', () => { if (document.hidden) { verdeckt = performance.now(); TATEN.pause(); speichern(); G.Ton.ruhen(); laeuft = false; } else { offenSeit += performance.now() - verdeckt; starten(); neuMalen(); pruefen(); } }); addEventListener('pagehide', speichern);
     for (const n of ['touchmove', 'gesturestart', 'contextmenu', 'dblclick']) document.addEventListener(n, e => { if (!e.target.closest || !e.target.closest('.rolle, .liste')) e.preventDefault(); }, { passive: false });
     if ('serviceWorker' in navigator && G.KENNUNG && /^http/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {}); pruefen();

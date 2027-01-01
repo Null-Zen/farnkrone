@@ -7,6 +7,7 @@ import * as L from './landschaft.js';
 import { grund } from './grund.js';
 import { portraets } from './portraet.js';
 import { TEILE_GESCHICHTE } from './geschichte.js';
+import { TEILE_MENSCHEN } from './menschen.js';
 const reihe = (n, f) => Array.from({ length: n }, (_, i) => f(i)), schlag = (art, n) => ({ [art]: reihe(n, hieb => ({ art, hieb })), [art + 'lauf']: reihe(n, hieb => ({ art, hieb, phase: hieb / 8 })) }), ein = (...l) => Object.fromEntries(l.map(n => [n, [{ [n]: true }]]));
 const TEILE = Object.assign({
   knappe: a => figur(a, 'knappe', knappe, { steht: [{ atem: 0 }, { atem: 1 }, { atem: 0, blinzelt: true }], lauf: lauf(8), stoss: [{ stoss: true }], kniet: [{ kniet: true }], sitzt: [{ sitzt: true }, { sitzt: true, singt: true }], tot }, 128),
@@ -22,5 +23,5 @@ const TEILE = Object.assign({
   zoellner: a => figur(a, 'zoellner', W.zoellner, Object.assign({ lauf: lauf(6), tot }, ein('holt', 'schlag', 'hoch', 'wurf', 'benommen', 'erwacht')), 256, { blick: BLICK_BREIT }),
   dornfels: a => figur(a, 'dornfels', W.dornfels, Object.assign({ lauf: lauf(6), tot }, ein('duckt', 'sturm', 'holt', 'schlag', 'erde', 'wurf', 'ruf', 'benommen', 'erwacht')), 224),
   grund: a => Object.assign(a, grund()), portraets
-}, L.TEILE, TEILE_GESCHICHTE);
+}, L.TEILE, TEILE_GESCHICHTE, TEILE_MENSCHEN);
 window.namen = Object.keys(TEILE); window.erzeugen = teil => { const a = {}; TEILE[teil](a); return a; };

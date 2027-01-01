@@ -95,7 +95,8 @@ o=vec4(c*.5,1.);}`;
     p.flach.sort((a, c) => (a.zuletzt || 0) - (c.zuletzt || 0)); p.steht.sort((a, c) => a.y - c.y); plaene.set(L, p); return p;
   }
   // Der Weg zurück zeigt sich erst, wenn man in seine Nähe kommt
-  const zurueckNah = (S, L) => G.Geschichte.zurueck(S) && Math.hypot(S.held.x - L.eingang.tor.x, S.held.y - L.eingang.tor.y) < 4.5;
+  // Der Weg zurück zeigt sich, wenn man davorsteht. Geht es nur dort weiter, immer
+  const zurueckNah = (S, L) => G.Geschichte.zurueck(S) && (!S.wege.some(w => w.nach) && S.g.ort !== G.Geschichte.LAGER || Math.hypot(S.held.x - L.eingang.tor.x, S.held.y - L.eingang.tor.y) < 4.5);
   // Steht jemand hinter dieser Krone? Dann wird sie durchsichtig
   const dahinter = (S, x, y, halb, unten, oben) => { const l = S.gegner; const da = o => Math.abs(o.x - x) < halb && o.y < y - 0.1 && o.y > y - oben; if (da(S.held) || S.q && da(S.q)) return true; for (const e of l) if (da(e)) return true; for (const s of S.schuesse) if (da(s)) return true; return false; };
 
@@ -132,9 +133,9 @@ o=vec4(c*.5,1.);}`;
       let a = 0, b = l.length; while (a < b) { const m = (a + b) >> 1; if (l[m].y < Z.y0 - 1) a = m + 1; else b = m; }
       // Schatten zuerst, damit sie unter allem liegen
       const da = []; for (; a < l.length && l[a].y < Z.y1 + 6; a++) { const o = l[a]; if (o.x > Z.x0 - 3 && o.x < Z.x1 + 3) da.push(o); }
-      for (const o of da) if (o.o && !S.truemmer.includes(o.o.k)) { const q = o.o; oval(o.x + 0.16 + (q.laengs ? 0.15 : 0), o.y + 0.12, (q.laengs ? q.r : q.r + q.l) * 1.3 + 0.12, (q.laengs ? q.r + q.l : q.r) * 0.85 + 0.1, 0.3); } else if (o.baum) oval(o.x + 0.5, o.y - HOCH + 0.1, 1.5, 0.7, 0.28); else if (o.n[0] === 'b' && o.n[1] === 'u') oval(o.x + 0.1, o.y - HOCH + 0.05, 0.75, 0.32, 0.25);
+      for (const o of da) if (o.o && o.o.still) continue; else if (o.o && !S.truemmer.includes(o.o.k)) { const q = o.o; oval(o.x + 0.16 + (q.laengs ? 0.15 : 0), o.y + 0.12, (q.laengs ? q.r : q.r + q.l) * 1.3 + 0.12, (q.laengs ? q.r + q.l : q.r) * 0.85 + 0.1, 0.3); } else if (o.baum) oval(o.x + 0.5, o.y - HOCH + 0.1, 1.5, 0.7, 0.28); else if (o.n[0] === 'b' && o.n[1] === 'u') oval(o.x + 0.1, o.y - HOCH + 0.05, 0.75, 0.32, 0.25);
       for (const o of da) {
-        const q = o.o; if (q && S.truemmer.includes(q.k)) { for (const [i, x, y] of [[0, -0.4, 0], [1, 0.4, 0.15], [2, 0, 0.35], [0, 0.15, -0.25]]) setze('schutt' + i, o.x + x, o.y + y); continue; }
+        const q = o.o; if (q && q.still) continue; if (q && S.truemmer.includes(q.k)) { for (const [i, x, y] of [[0, -0.4, 0], [1, 0.4, 0.15], [2, 0, 0.35], [0, 0.15, -0.25]]) setze('schutt' + i, o.x + x, o.y + y); continue; }
         if (o.baum && o.n.startsWith('baum') || o.n.startsWith('birke') || o.n === 'rastlinde') {
           const wiegt = Math.sin(zeit * 0.9 + o.x) * 0.03; let v = 1; if (!q && o.y - Z.held.y < 6) v = dahinter(S, o.x, o.y - HOCH, 1.6, 1.5, 4.4) ? 0.35 : 1; if (q) v = dahinter(S, o.x, o.y, ...o.n === 'rastlinde' ? [3.3, 1.5, 6] : [1.25, 1.5, 4.3]) ? 0.3 : 1;
           o.sicht = (o.sicht ?? 1) + (v - (o.sicht ?? 1)) * 0.12; aus.push({ y: o.y, z: () => { setze(o.n + '_stamm', o.x, o.y, { hoch: o.hoch || 0 }); setze(o.n + '_krone', o.x + wiegt, o.y, { hoch: o.hoch || 0, a: o.sicht }); } }); continue;
@@ -143,7 +144,7 @@ o=vec4(c*.5,1.);}`;
         if (o.tafel != null && S.g) { if (S.wege[o.tafel] && !(S.zu === 'geheim' && o.tafel === G.Geschichte.ORTE[S.g.ort].geheim)) aus.push({ y: o.y, z: () => setze('wegweiser', o.x, o.y) }); continue; }
         if (o.n === 'satteltasche') { aus.push({ y: o.y, z: () => setze(S.g && S.g.tasche ? 'satteltasche1' : o.n, o.x, o.y) }); continue; }
         if (o.feuer) { aus.push({ y: o.y, z: () => { setze(o.n, o.x, o.y, { hoch: o.hoch }); Z.flamme(o.x, o.y, o.hoch + 1.2, zeit, o.x * 7, 3.6); } }); continue; }
-        const verdeckt = q && q.hoch && Math.abs(Z.held.x - o.x) < q.r + 0.3 && Z.held.y < o.y && Z.held.y > o.y - 1.9 ? 0.6 : 1; aus.push({ y: o.y, z: () => { setze(o.n, o.x, o.y, { hoch: o.hoch || 0, a: verdeckt }); if (o.n === 'lagerfeuer' && (!S.g || S.g.feuer)) { Z.flamme(o.x, o.y, 0.12, zeit, 1, 5, 2); } if (o.tafel != null && S.stand === 'offen' && S.wege[o.tafel]) { const l = S.wege[o.tafel]; setze(Z.lohnBild(l.lohn), o.x, o.y + 0.01, { hoch: 0.52 }); if (l.haupt) setze('z_krone', o.x, o.y, { hoch: 2.1 + 0.05 * Math.sin(zeit * 4) }); } } });
+        const verdeckt = q && q.hoch && Math.abs(Z.held.x - o.x) < q.r + 0.3 && Z.held.y < o.y && Z.held.y > o.y - 1.9 ? 0.6 : 1; aus.push({ y: o.y, z: () => { setze(o.n, o.x, o.y, { hoch: o.hoch || 0, a: verdeckt }); if (o.n === 'meiler') for (let k = 0; k < 4; k++) { const v = (zeit * 0.22 + k / 4 + o.x) % 1, g = 4 + Math.round(v * 7); Z.flaeche(Math.round((o.x + Math.sin(k * 2 + v * 3) * 0.3) * Z.K - g / 2) - Z.kx, Math.round((o.y - 1.5 - v * 2.6) * Z.K) - Z.ky, g, g, Z.F('e8e4f0'), 0.4 * Math.sin(v * 3.14)); } if (o.n === 'lagerfeuer' && (!S.g || S.g.feuer)) { Z.flamme(o.x, o.y, 0.12, zeit, 1, 5, 2); } if (o.tafel != null && S.stand === 'offen' && S.wege[o.tafel]) { const l = S.wege[o.tafel]; setze(Z.lohnBild(l.lohn), o.x, o.y + 0.01, { hoch: 0.52 }); if (l.haupt) setze('z_krone', o.x, o.y, { hoch: 2.1 + 0.05 * Math.sin(zeit * 4) }); } } });
       }
       if (S.zu) L.sperren[S.zu].forEach((q, i) => { if (drin(q.x, q.y, 2)) aus.push({ y: q.y, z: () => setze(sperre(S, L, i), q.x, q.y) }); });
       for (const u of S.urnen) if (drin(u.x, u.y, 1)) { oval(u.x + 0.06, u.y + 0.04, 0.4, 0.2, 0.3); aus.push({ y: u.y, z: () => setze('krug', u.x, u.y) }); }

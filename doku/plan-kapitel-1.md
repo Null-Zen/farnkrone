@@ -1,6 +1,6 @@
 # Plan: Prolog und Kapitel 1
 
-Grundlage ist `geschichte.md`. Der Plan ist freigegeben, gebaut wird in vier Etappen (Abschnitt 7). **Etappe 1 ist gebaut.**
+Grundlage ist `geschichte.md`. Der Plan ist freigegeben, gebaut wird in vier Etappen (Abschnitt 7). **Etappe 1 und 2 sind gebaut.**
 
 Der Kampf bleibt, wie er ist: Schlagfolge, Dash, Ankündigungen, höchstens zwölf Gegner, Benommenheit, Deckung. Neu ist alles drumherum.
 
@@ -44,7 +44,7 @@ Aus 30 Gaben werden 16, dazu sechs Freundschaften. Die acht, die nur nebenher wi
 | **Odo** (Kapitel 4) | Nachklang | Glockenschlag | Dröhnen | Sturmläuten |
 | **Brand** (Kapitel 5) | Glühende Klinge | Funkenschlag | Feuerspur | Die Esse |
 
-Alle sechzehn sind schon gebaut. Nur **Falkenauge** würde ich ändern: Heute ist es eine unsichtbare Trefferchance. Neu: Wer denselben Gegner dreimal hintereinander trifft, trifft beim dritten Mal kritisch. Dann lohnt es sich, an einem dranzubleiben.
+Alle sechzehn sind schon gebaut. Nur **Falkenauge** würde ich ändern: Heute ist es eine unsichtbare Trefferchance. Neu: Wer denselben Gegner dreimal hintereinander trifft, trifft beim dritten Mal doppelt so hart. Dann lohnt es sich, an einem dranzubleiben.
 
 Der **Ruf** heißt künftig **Beistand**. In der Geschichte gibt es nur einen Ruf, und der darf nicht erklingen.
 
@@ -183,6 +183,14 @@ Vier Etappen. Jede ist auf dem Handy spielbar und beantwortet eine Frage. Die he
 - **Verschnaufen:** Jeder gewonnene Kampf heilt 25 Leben, denn Brunnen gibt es auf dem Steig nicht.
 - **Die Herzkirsche** dieses Kapitels liegt schon hier, auf der Lichtung.
 - **Der Prolog fehlt noch.** Deshalb beginnt Jost mit Quendel am Nackensteig, und Dornfels spricht nur als Erinnerung.
+
+**Etappe 2 ist gebaut.** Am nächsten Morgen hat Quendel die Glücksfunde gefressen, und von der Linde führen drei Wege weg. Oben liegen ein gewürfelter Waldplatz und Wildas Hochsitz, unten noch ein Waldplatz, der Ohrenbach und Gesas Haus. Erst danach öffnet sich der mittlere Weg zur Köhlerlichtung und zu Hasso. Abweichungen vom Plan:
+
+- **Spuren lesen:** Nach dem Kampf am Hochsitz zeigt Wilda drei Spuren. Erst wer alle gesehen hat, bekommt die erste Gabe. Die Spuren verraten, dass Hasso hinter Quendel her ist.
+- **Moosquelle dazu:** ein kurzer Umweg vor Hasso, der heilt und an dem man Gaben wechselt.
+- **Falkenauge** trifft doppelt statt kritisch, damit es nur eine Regel für harte Treffer gibt.
+- **Noch kein Beistand.** Wildas vierte Gabe und Quendels Ruf kommen später.
+- **Wilda zieht nach Hasso an die Linde.** Ihr Falke stiehlt Käse.
 
 Quendel kommt zuerst, weil daran alles hängt. Wenn es nicht funktioniert, erfährt man es, bevor das Dorf gebaut ist.
 

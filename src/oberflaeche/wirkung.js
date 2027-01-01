@@ -5,7 +5,7 @@
   const neu = () => ({ dt: 0, stoss: 0, ringe: [], leichen: [], spuren: [], hiebe: [], funken: [], zahlen: [], blitz: null, ende: null, schleier: null, schleierT: 0, blende: 1, spurT: 0, halt: 0, lupe: 0, ruft: 0, glanz: 0, atem: 0 });
   // Woraus die Funken bestehen
   const ERDE = ['a8784a', '7a5138', '7cc650'], KORN = ['eec452', 'b8882e', 'fce47c'], STEIN = ['9ba8d0', '7580b0', '585d92'], GOLD = ['ffd060', 'fff0a8', 'f4f6ff'], FEUER = ['ff8a3c', 'ffe06a', 'f4f6ff'], WIND = ['7fd4ff', 'f4f6ff'], KLANG = ['d6a2ff', 'f4f6ff'], GRUEN = ['9be564', 'f4f6ff'], THYMIAN = ['c69af0', 'e6ccfc', '9c70d6'], LAUB = ['78c04a', 'c2e868', 'e8b04a'], BIRKE = ['faf6ea', 'c8bfbe', '8f6a48'], GLUECK = ['ffe9a8', 'f4f6ff', 'ffd060'];
-  const STOFF = { wolf: ['7580b0', '585d92', 'c5d0ea'], strolch: ['a8784a', 'c23a46', '7a5138'], wilderer: ['5f9a4a', 'a8784a', '3f8a3c'], zuendler: ['ff8a3c', 'e8b04a', '7a5138'], schildner: ['9ba8d0', 'c23a46', 'f4f6ff'], scheuche: KORN, zoellner: ['c23a46', 'f4f6ff', 'ffd060'], dornfels: ['9ba8d0', 'c23a46', 'ffd060'] };
+  const STOFF = { wolf: ['7580b0', '585d92', 'c5d0ea'], strolch: ['a8784a', 'c23a46', '7a5138'], wilderer: ['5f9a4a', 'a8784a', '3f8a3c'], zuendler: ['ff8a3c', 'e8b04a', '7a5138'], schildner: ['9ba8d0', 'c23a46', 'f4f6ff'], scheuche: KORN, zoellner: ['c23a46', 'f4f6ff', 'ffd060'], dornfels: ['9ba8d0', 'c23a46', 'ffd060'], hasso: ['a8784a', '5f9a4a', 'f4f6ff'] };
   const FARBE = { schwert: 'f4f6ff', klingenwelle: 'c5d0ea', glut: 'ff8a3c', topf: 'ff8a3c', fass: 'ffb060', anprall: '7fd4ff', stamm: 'eae2d4', feuerstein: 'ffb84a', feder: '72baf8' };
   const farbeVon = q => FARBE[q] || (Gu.GABEN[q] && Gu.GABEN[q].von ? Gu.LEUTE[Gu.GABEN[q].von].farbe : 'f4f6ff');
   // Der Schwung trägt die Farbe der Gabe, die auf dem Platz liegt
@@ -40,7 +40,11 @@
       funken(e.x, e.y, e.krit ? 12 : e.schlag === 'schluss' ? 9 : 4, e.panzer ? GOLD : [f, 'ffd060'], e.schlag === 'schluss' ? 4.5 : 3); if (e.krit) { halt(0.04); stoss(0.3); ton('krit'); } else ton(e.schlag === 'schluss' ? 'wucht' : 'treffer');
     },
     gebrochen: e => { funken(e.x, e.y, 26, GOLD, 6, 0.8, 3); ring(e.x, e.y, 1.6, 'ffd060', 0.35); halt(0.09); stoss(0.6); ton('gebrochen'); }, bricht: e => { funken(e.x, e.y, 6, 'f4f6ff', 4); }, prall: e => { stoss(0.5); funken(e.x, e.y, 12, ERDE, 4); ton('wucht'); }, anprall: e => { stoss(0.3); funken(e.x, e.y, 9, WIND, 4); ton('wucht'); },
-    tod(e) { const gross = e.art === 'zoellner' || e.art === 'dornfels'; w.leichen.push({ art: e.art, x: e.x, y: e.y, t: 0 }); funken(e.x, e.y, gross ? 44 : e.haupt ? 22 : 10, STOFF[e.art], gross ? 7 : 3.5, 0.5, gross ? 3 : 2); ton(gross ? 'findling' : 'tod'); if (gross || e.letzter) { w.lupe = gross ? 1.1 : 0.55; stoss(gross ? 1 : 0.4); } },
+    // Hasso fällt nicht, er rennt ohne Hose davon
+    flieht: e => { w.lupe = 1.2; stoss(0.8); staub(e.x, e.y, 24); funken(e.x, e.y, 30, STOFF.hasso, 6, 0.6, 3); ton('findling'); ton('wurf'); },
+    schlinge: e => { ring(e.x, e.y, 1.1, e.wer === 'hasso' ? 'ffd060' : 'ff5a5a', 0.3); staub(e.x, e.y, 8); ton('wurf'); if (e.wer === 'hasso') { stoss(0.6); w.lupe = 0.5; ton('krit'); } },
+    ruftleute: () => ton('grollen'), stille: () => ton('atem'), hauch: e => { ring(e.x, e.y, 5, 'bfe8ff', 1.1); ring(e.x, e.y, 3, 'f4f6ff', 0.8); funken(e.x, e.y, 30, ['bfe8ff', 'f4f6ff', '9be564'], 3, 1.1, 2); stoss(0.3); ton('atem'); },
+    tod(e) { if (e.art === 'hasso') return; const gross = e.art === 'zoellner' || e.art === 'dornfels'; w.leichen.push({ art: e.art, x: e.x, y: e.y, t: 0 }); funken(e.x, e.y, gross ? 44 : e.haupt ? 22 : 10, STOFF[e.art], gross ? 7 : 3.5, 0.5, gross ? 3 : 2); ton(gross ? 'findling' : 'tod'); if (gross || e.letzter) { w.lupe = gross ? 1.1 : 0.55; stoss(gross ? 1 : 0.4); } },
     rufbereit: e => { w.glanz = 1; ton('rufbereit'); }, ausholen: e => ton(e.art === 'schluss' ? 'schwer' : e.art === 'stich' ? 'stich' : 'schwert'),
     ruf(e, S) { const f = Gu.LEUTE[Gu.GABEN[e.id].von].farbe; w.ruft = 0.45; halt(0.12); w.blitz = { x: e.x, y: e.y, f, t: 0.7 }; ring(e.x, e.y, e.id === 'gelaeut' ? 12 : 4, f, e.id === 'gelaeut' ? 0.7 : 0.45); if (e.id === 'gelaeut') ring(e.x, e.y, 8, 'f4f6ff', 0.55); funken(e.x, e.y, 30, [f, 'f4f6ff'], 7, 0.6, 3); stoss(0.7); ton('ruf'); if (e.id === 'gelaeut') ton('glocke'); },
     schlag(e, S) {
