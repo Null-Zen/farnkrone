@@ -105,7 +105,7 @@
     const echt = Math.max(0, (t - letzte) / 1000), dt = Math.min(0.1, echt); letzte = t; zeit += dt; const s = S(); if (s.phase === 'lauf' && reise()) zaehlen(echt);
     wechseln(s, dt * A.tempo); const v = A.tempo > 1 ? 1 : G.Wirkung.tempo(dt);
     if (s.phase === 'lauf' && v) { rest += dt * A.tempo * v; let n = 0; while (rest >= DT && n++ < 6 * A.tempo && A.ansicht === 'spiel' && s.phase === 'lauf') { rest -= DT; schritt(); } if (rest > DT) rest = 0; }
-    const w = G.Wirkung.weiter(s, dt * Math.min(4, A.tempo) * (v || 0.15)); G.Leinwand.malen(s, zwischen(s.phase === 'lauf' ? rest / DT : 1), w, zeit); G.Menue.werte(s, A.ansage);
+    const w = G.Wirkung.weiter(s, dt * Math.min(4, A.tempo) * (v || 0.15)); w.blick = null; G.Leinwand.malen(s, zwischen(s.phase === 'lauf' ? rest / DT : 1), w, zeit); G.Menue.werte(s, A.ansage);
     if (s.phase === 'abend' && (A.wahlT -= dt) <= 0) oeffnen('abend'); if (s.phase === 'ende' && w.ende == null) w.ende = 9; if (s.phase === 'ende' && w.ende > (s.ergebnis.sieg ? 1.8 : 1.2) && A.ansicht === 'spiel') oeffnen('ende'); if (s.phase === 'wahl' && (A.wahlT -= dt) <= 0) oeffnen('wahl');
   }
   // Am Ende eines Weges wird es dunkel, am nächsten Ort wieder hell

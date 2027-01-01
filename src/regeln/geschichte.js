@@ -156,11 +156,17 @@
   }
 
   // ---------- Glücksfunde ----------
+  // Nie unter den Füßen des Knappen: Steht er zu nah, rückt der Fund an die nächste freie Stelle
+  function fundstelle(S, L, p, andere) {
+    const h = S.held, gut = q => R.abstand(q, h) > 2.4 && R.abstand(q, andere) > 3.2; if (R.abstand(p, h) > 2.4) return p; let best = null, m = 1e9;
+    for (let a = -7; a <= 7; a += 0.5) for (let b = -4; b <= 4; b += 0.5) { const q = { x: p.x + a, y: p.y + b }, d = Math.hypot(a, b); if (d < m && gut(q) && L.frei(q.x, q.y, 0.6)) { m = d; best = q; } } return best || p;
+  }
   function funde(S, L, K) {
     const q = S.q, h = S.held; S.warten += DT;
     if (q.tut === 'sucht') { if (nah(q, q.ziel, 0.6) || S.warten > 3.2) { G.Quendel.tun(q, 'scharrt', 1.5); reden(S, 'was', K); } return; }
-    if (!S.fundstuecke.length) { if (q.tut === 'scharrt') return; S.rede = null; const l = Object.keys(Gu.FUNDE).filter(id => !Gu.fund(S, id)); for (const p of L.funde) if (l.length) { const id = l.splice(Math.floor(zahl(S) * l.length), 1)[0]; S.fundstuecke.push({ id, x: p.x, y: p.y, t: 0 }); K.melden(S, { a: 'fund', x: p.x, y: p.y, x0: q.x, y0: q.y }); } return; }
-    for (const f of S.fundstuecke) f.t += DT; const f = S.fundstuecke.find(f => f.t > 0.7 && nah(f, h, 0.95)); if (!f) return;
+    if (!S.fundstuecke.length) { if (q.tut === 'scharrt') return; S.rede = null; const l = Object.keys(Gu.FUNDE).filter(id => !Gu.fund(S, id)); const [a, b] = L.funde, a2 = fundstelle(S, L, a, b); for (const p of [a2, fundstelle(S, L, b, a2)]) if (l.length) { const id = l.splice(Math.floor(zahl(S) * l.length), 1)[0]; S.fundstuecke.push({ id, x: p.x, y: p.y, t: 0 }); K.melden(S, { a: 'fund', x: p.x, y: p.y, x0: q.x, y0: q.y }); } return; }
+    // Erst wer einmal neben einem sichtbaren Fund stand, kann ihn nehmen. Sonst wählt, wer nur zufällig dort steht oder hineinläuft
+    for (const f of S.fundstuecke) { f.t += DT; if (f.t > 0.7 && !nah(f, h, 0.95)) f.frei = true; } const f = S.fundstuecke.find(f => f.frei && nah(f, h, 0.95)); if (!f) return;
     S.funde.push(f.id); if (f.id === 'ahorn') h.dashs++; if (f.id === 'nuss') S.hart = 1; for (const o of S.fundstuecke) K.melden(S, { a: o === f ? 'nimmt' : 'versinkt', x: o.x, y: o.y }); S.fundstuecke = []; oeffnen(S, K);
   }
 

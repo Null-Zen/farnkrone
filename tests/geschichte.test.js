@@ -57,6 +57,13 @@ test('Funde: zwei zur Wahl, einer bleibt, der andere versinkt, keiner kommt dopp
   const { S, h } = platz('wald1', ['zahn', 'klee']); gewinnen(S); assert.equal(S.stand, 'lohn'); laufen(S, 420); assert.equal(S.fundstuecke.length, 2); const [a, b] = S.fundstuecke; assert.notEqual(a.id, b.id); assert.ok(![a.id, b.id].some(id => ['zahn', 'klee'].includes(id))); assert.equal(S.zu, 'alle', 'erst wählen'); h.x = b.x; h.y = b.y; const l = laufen(S, 2); assert.deepEqual(S.funde, ['zahn', 'klee', b.id]); assert.deepEqual([S.fundstuecke.length, S.stand, S.zu], [0, 'offen', null]); assert.ok(l.some(e => e.a === 'versinkt'));
   const o = platz('wald1', Object.keys(Gunst.FUNDE).slice(1)); gewinnen(o.S); laufen(o.S, 420); assert.equal(o.S.fundstuecke.length, 1, 'nur was noch fehlt');
 });
+test('Funde: niemand nimmt einen aus Versehen, auch wer schon dort steht oder zu früh hineinläuft', () => {
+  for (let saat = 0; saat < 15; saat++) for (const id of ABSCHNITT.filter(id => ORTE[id].fund)) for (const k of [0, 1]) {
+    const S = Ge.neu(saat), h = S.held, wo = `Saat ${saat}, ${id}, ${k}`; Ge.betreten(S, id, null); S.atem = null; const L = Level.von(S); gewinnen(S); h.x = L.funde[k].x; h.y = L.funde[k].y; for (let i = 0; i < 500 && !S.fundstuecke.length; i++) Kampf.schritt(S, STILL);
+    const [a, b] = S.fundstuecke; for (const f of [a, b]) { assert.ok(G.Raum.abstand(f, h) > 2.3, `${wo}: liegt unter dem Knappen`); assert.ok(L.frei(f.x, f.y, 0.4), `${wo}: nicht erreichbar`); } assert.ok(G.Raum.abstand(a, b) > 3, `${wo}: zu nah beieinander`); laufen(S, 120); assert.equal(S.funde.length, 0, wo);
+  }
+  const { S, L, h } = platz(); gewinnen(S); while (!S.fundstuecke.length) Kampf.schritt(S, STILL); const f = S.fundstuecke[0], weg = { x: L.auf.x, y: L.auf.y + 1.5 }; Object.assign(h, { x: f.x, y: f.y }); laufen(S, 90); assert.equal(S.funde.length, 0, 'zu früh hineingelaufen'); Object.assign(h, weg); laufen(S, 2); Object.assign(h, { x: f.x, y: f.y }); laufen(S, 1); assert.deepEqual(S.funde, [f.id]);
+});
 test('Jeder Fund tut, was dasteht', () => {
   const text = id => Gunst.FUNDE[id].text; for (const [id, z] of [['feder', W.feder], ['stein', W.stein], ['wabe', W.wabe], ['klee', W.klee], ['kaefer', W.kaefer]]) assert.match(text(id), new RegExp(`\\b${z}\\b`), id);
   { const { S, h } = platz('wald1', ['ahorn']); laufen(S, 600); assert.equal(h.dashs, 3); }

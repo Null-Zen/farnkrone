@@ -13,7 +13,7 @@
   const zu = (w, sprint = false) => ({ x: Math.cos(w), y: Math.sin(w), sprint }), STEHT = { x: 0, y: 0, sprint: false }, frei = (S, L, h, w, weit) => !Lv.an(S, L, h.x + Math.cos(w) * weit, h.y + Math.sin(w) * weit);
   // In der Geschichte: zu Quendel, zu den Funden, jeden Winkel ansehen, dann weiter
   function erzaehlt(S, L, h, hin) {
-    if (h.sitzt) return STEHT; const g = S.g, O = G.Geschichte.ORTE[g.ort], da = i => hin(L.tueren[i]); if (S.fundstuecke.length) return hin(S.fundstuecke[(S.saat + S.zeit % 1) % S.fundstuecke.length]); if (S.stand === 'lohn') return STEHT; if (S.q.tut === 'bockt') return hin(S.q); if (['nickt', 'döst'].includes(S.q.tut)) return R.abstand(h, S.q) < 1.2 ? STEHT : hin(S.q);
+    if (h.sitzt) return STEHT; const g = S.g, O = G.Geschichte.ORTE[g.ort], da = i => hin(L.tueren[i]); if (S.fundstuecke.length) { const f = S.fundstuecke[(S.saat + S.zeit % 1) % S.fundstuecke.length]; return !f.frei && R.abstand(f, h) < 1.3 ? hin(L.auf) : hin(f); } if (S.stand === 'lohn') return STEHT; if (S.q.tut === 'bockt') return hin(S.q); if (['nickt', 'döst'].includes(S.q.tut)) return R.abstand(h, S.q) < 1.2 ? STEHT : hin(S.q);
     if (S.kirsche) return hin(S.kirsche); if (S.zu === 'geheim') return hin(L.tueren[O.geheim].davor); if (g.ort === 'hang' && !g.kirsche) return da(1);
     if (g.ort === 'linde') { if (!g.tasche) return hin(S.tasche); if (!g.verloren && !g.fertig) return R.abstand(h, S.lager) < 1.3 ? STEHT : hin(S.lager); return hin(L.eingang); }
     return S.wege.length && S.wege[0].nach ? da(0) : hin(L.eingang);
