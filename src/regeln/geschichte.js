@@ -19,27 +19,27 @@
   const ANFANG = 'fuss', LAGER = 'linde', ABSCHNITT = ['wald1', 'hang', 'wald2', 'wald3', 'kamm'];
   // heilt: nach jedem gewonnenen Kampf. kirsche: mehr Leben für immer. atem: Sekunden zwischen zwei Atemzügen
   const WERTE = { heilt: 25, kirsche: 25, atem: 8.5, stamm: 18, stammHart: 45, stammTempo: 7.5, stammLang: 1.35, stammWarnt: 1.15, still: 14 };
-  // Wer spricht: jost über seinem Kopf, dornfels nur als Erinnerung. Pflichtszenen höchstens zwei Sätze am Stück
+  // Wer spricht: jost über seinem Kopf, dornfels nur als Erinnerung am Himmel, lied singt Jost. Jeder Satz nennt beim Namen, wen oder was er meint: Der Prolog fehlt noch, niemand weiß, wer „er“ oder „sie“ ist. Pflichtszenen höchstens zwei Sätze am Stück
   const SZENEN = {
-    auftrag: [['dornfels', 'Das bringst du zum König. Halte nicht an. Frag nicht.'], ['dornfels', 'Und lass es nicht rufen. Wenn es ruft, stehen sie auf.']],
+    auftrag: [['dornfels', 'Bring das Kalb zum König, Jost. Halte nicht an. Frag nicht.'], ['dornfels', 'Und lass es nicht rufen. Wenn es ruft, wachen die Hirsche auf.']],
     kommst: [['jost', 'Kommst du?']], wohl: [['jost', 'Das heißt dann wohl nein.']],
     ohne: [['jost', 'Nicht ohne dich.']],
     knopf: [['jost', 'He. Das war mein Knopf.']], halt: [['jost', 'Ach, jetzt kannst du laufen.']],
     was: [['jost', 'Was hast du da?']],
     name: [['jost', 'Du riechst nach Thymian, wenn du Angst hast.'], ['jost', 'Quendel. So heißt das bei uns zu Hause.']],
-    spur: [['jost', 'Was riechst du da?']], pfad: [['jost', 'Ein Pfad. Davon hat der Herr nichts gesagt.']],
-    kirschen: [['jost', 'Kirschen. Um diese Jahreszeit.']], busch: [['jost', 'Danke. Das hätte auch anders ausgehen können.']], kirsche: [['jost', 'Halte nicht an, hat er gesagt.'], ['jost', 'Wir halten ja nicht an. Wir essen.']],
+    spur: [['jost', 'Was riechst du da?']], pfad: [['jost', 'Ein Pfad. Davon hat Ritter Dornfels nichts gesagt.']],
+    kirschen: [['jost', 'Kirschen. Um diese Jahreszeit.']], busch: [['jost', 'Nur eine Kirsche. Danke trotzdem, Quendel.']], kirsche: [['jost', 'Halte nicht an, hat Dornfels gesagt.'], ['jost', 'Wir halten ja nicht an. Wir essen.']],
     nach: [['jost', 'Machst du mir etwa nach, wie ich gehe?'], ['jost', 'So geht das nicht. Du hast gar kein Schwert.']],
-    steg: [['jost', 'Nicht da. Nicht mitten auf der Brücke.']], schlaf: [['jost', 'Im Stehen. Es schläft im Stehen.']], wach: [['jost', 'Guten Morgen.']],
-    strolche: [['jost', 'Das waren keine Räuber. Die haben gar nicht mich angesehen.']], baum: [['jost', 'Da oben steht ein Baum. Ein sehr alter.']],
-    hohl: [['jost', 'Hohl. Aber trocken.']], laub: [['jost', 'Wo sind wir hier?'], ['jost', 'Und wieso hab ich Laub im Haar?']],
-    tasche: [['jost', 'Wollsocken. Eine Dose Tee. Und ein Hirsch, glaub ich.'], ['jost', 'Er schnitzt wirklich schlecht.']], eimer: [['jost', 'Ein Eimer ohne Boden. Wer hebt so was auf?']],
-    lied: [['lied', 'Schlaf, mein Hirsch, der Abend fällt, Moos wächst dir auf deinem Rücken.'], ['lied', 'Trag uns still durch diese Welt, lass uns deine Beeren pflücken.'], ['jost', 'Das war falsch. Aber gründlich.']]
+    steg: [['jost', 'Bleib nicht stehen. Nicht mitten auf der Brücke.']], schlaf: [['jost', 'Quendel schläft. Im Stehen.']], wach: [['jost', 'Guten Morgen.']],
+    strolche: [['jost', 'Das waren keine Räuber. Die haben nur dich angesehen, Quendel.']], baum: [['jost', 'Da oben steht ein Baum. Ein sehr alter.']],
+    hohl: [['jost', 'Der Baum ist hohl. Aber trocken.']], laub: [['jost', 'Wo sind wir hier?'], ['jost', 'Und wieso hab ich Laub im Haar?']],
+    tasche: [['jost', 'Wollsocken. Eine Dose Tee. Und ein Hirsch aus Holz, glaub ich.'], ['jost', 'Ritter Dornfels schnitzt wirklich schlecht.']], eimer: [['jost', 'Ein Eimer ohne Boden. Wer hebt so was auf?']],
+    lied: [['lied', 'Schlaf, mein Hirsch, der Abend fällt, Moos wächst dir auf deinem Rücken.'], ['lied', 'Trag uns still durch diese Welt, lass uns deine Beeren pflücken.'], ['jost', 'Das war falsch gesungen. Aber gründlich.']]
   };
   // Jede Rückkehr an die Linde bringt eine davon, egal ob Jost verloren hat oder nur vorbeikommt
   const RUECKKEHR = [
-    [['jost', 'Heute früh hatte ich noch sechs Knöpfe.']], [['jost', 'Acht Jahre war ich nicht zu Hause.'], ['jost', 'Und dann hab ich nur genickt.']],
-    [['jost', 'Ich hab den Eimer umgedreht.'], ['jost', 'Jetzt fehlt der Boden oben.']], [['jost', 'Der Herr lässt seinen Tee sieben Minuten ziehen.'], ['jost', 'Er schmeckt dann wie Zaun.']],
+    [['jost', 'Heute früh hatte ich noch sechs Knöpfe.']], [['jost', 'Acht Jahre war ich nicht zu Hause.'], ['jost', 'Und dann hab ich meiner Mutter nur zugenickt.']],
+    [['jost', 'Ich hab den Eimer umgedreht.'], ['jost', 'Jetzt fehlt der Boden oben.']], [['jost', 'Ritter Dornfels lässt seinen Tee sieben Minuten ziehen.'], ['jost', 'Er schmeckt dann wie Zaun.']],
     [['jost', 'Was hast du im Maul?'], ['jost', 'Ach so. Meins.']], [['jost', 'Ich hab im Herbst einmal einen ganzen Tag nichts gesagt.'], ['jost', 'Es ist niemandem aufgefallen.']]
   ];
   const WICHTIG = ['auftrag', 'name', 'tasche'];   // wird nachgeholt, wenn Jost mittendrin weitergeht

@@ -316,7 +316,7 @@ Dornfels sieht sein Gesicht. „Was hast du gehört?“ Jost: „Nichts, Herr.�
 
 **Szene 5, Quendel.** Im Loch unter der Birkenwurzel liegt ein Kalb, noch nass, mit Thymian auf dem Rücken. Es sieht Jost an und frisst ihm einen Knopf vom Wams. Dornfels betrachtet es lange und wird blass.
 
-„Das bringst du zum König. Halte nicht an. Frag nicht. Und lass es nicht rufen. Wenn es ruft, stehen sie auf.“
+„Bring das Kalb zum König, Jost. Halte nicht an. Frag nicht. Und lass es nicht rufen. Wenn es ruft, wachen die Hirsche auf.“
 
 Er kann nicht mitreiten. Er bindet Jost den Schal und zieht den Knoten zu fest.
 

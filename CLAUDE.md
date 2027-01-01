@@ -102,7 +102,7 @@ Der Abschnitt „Spiel“ beschreibt die Reise. Dieser hier sagt, wohin es geht,
 - **Beistand** heißt, was bisher Ruf heißt. In der Geschichte gibt es nur Quendels Ruf.
 - **Scheitern:** Der Knappe wacht an der Rastlinde auf. Nur der verlorene Kampf beginnt neu, alles andere bleibt. Keine Szene darf davon abhängen, dass man verliert.
 - **Quendel:** Wegen Quendel kann man nie verlieren, es hat keinen Lebensbalken und bleibt nie hängen. Im Kampf horcht es dorthin, wo die nächste Gruppe herauskommt. Wer stehen bleibt, zu dem kommt es, und Jost kniet sich hin. Das hat keinen Nutzen und soll auch keinen bekommen.
-- **Reden:** Jost spricht in Sprechblasen, das Spiel hält dabei nie an. Dornfels ist vorerst nur eine Erinnerung am oberen Rand. Höchstens zwei Sätze am Stück.
+- **Reden:** Jost spricht in Sprechblasen, das Spiel hält dabei nie an. Wer nicht neben ihm steht, erscheint mit Gesicht und Namen am Himmel, bisher nur Dornfels als Erinnerung, und nie im Kampf. Jeder Satz nennt beim Namen, wen oder was er meint. Höchstens zwei Sätze am Stück.
 
 ## Ideen, noch nicht zum Bauen freigegeben
 

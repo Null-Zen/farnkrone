@@ -114,13 +114,14 @@
   let zuletzt = {}, schilder = [];
   const setzen = (n, v, tun) => { if (zuletzt[n] !== v) { zuletzt[n] = v; tun(v); } };
   function schilderGeschichte(S, L) {
+    if (S.rede && S.rede.zeilen[S.rede.i][0] === 'dornfels') return [];   // erst der Auftrag, dann der Weg
     const G8 = 'ffe9a8', l = S.fundstuecke.filter(f => f.t > 0.5).map(f => [f.x, f.y, 1.75, G8, Gu.FUNDE[f.id].name, fett(Gu.FUNDE[f.id].text), '', 0, 'fund', f.id]); if (S.stand !== 'offen' || S.held.sitzt) return l;
     L.tueren.forEach((t, i) => { const w = S.wege[i]; if (S.zu === 'geheim' && i === Ge.ORTE[S.g.ort].geheim) return; if (w.nach) l.push([t.tor.x + 2.4, t.tor.y, 0.3, G8, Ge.name(S, w.nach), S.g.ruhig[w.nach] || Ge.ORTE[w.nach].art === 'ruhig' ? '' : 'Dort wird gekämpft', '', 1]); else if (Math.hypot(S.held.x - t.tor.x, S.held.y - t.tor.y) < 5) l.push([t.tor.x + 2.4, t.tor.y, 0.3, '9ba8d0', 'Wildas Hochsitz', 'Der Pfad ist noch zugewachsen', '', 1]); });
     if (G.Land.zurueckNah(S, L)) l.push([L.eingang.tor.x - 1.6, L.eingang.tor.y, 1.6, '9ba8d0', Ge.name(S, Ge.zurueck(S)), 'Zurück', '']); return l;
   }
   // Was gerade gesagt wird: Jost über seinem Kopf, Erinnerungen und das Lied oben in der Mitte
   function reden(S) {
-    const r = S.g && S.phase !== 'abend' ? Ge.sagt(S) : null, e = $('#rede'); setzen('rede', r ? r.wer + r.text : '', v => { e.className = v ? 'da ' + r.wer : ''; if (v) { e.textContent = r.text; $('#banner').className = ''; } zuletzt.redeB = e.offsetWidth / 2; zuletzt.redeH = e.offsetHeight; }); if (!r) return; if (r.wer !== 'jost') { e.style.transform = `translate(${Math.round(innerWidth / 2 - zuletzt.redeB)}px, 44px)`; return; }
+    const r = S.g && S.phase !== 'abend' ? Ge.sagt(S) : null, e = $('#rede'); setzen('rede', r ? r.wer + r.text : '', v => { e.className = v ? 'da ' + r.wer : ''; if (v) { if (r.wer === 'dornfels') { if (!e.querySelector('.kopf')) e.innerHTML = `<i class="kopf" style="background-image:url(${G.Leinwand.ausschnitt('bild_dornfels')})"></i><div><em>Ritter Dornfels</em><span></span></div>`; e.querySelector('span').textContent = r.text; } else if (r.wer === 'lied') e.innerHTML = `<em>Jost singt</em>${r.text}`; else e.textContent = r.text; $('#banner').className = ''; } zuletzt.redeB = e.offsetWidth / 2; zuletzt.redeH = e.offsetHeight; }); if (!r) return; if (r.wer !== 'jost') { e.style.transform = `translate(${Math.round(innerWidth / 2 - zuletzt.redeB)}px, ${r.wer === 'dornfels' ? 12 : 44}px)`; return; }
     const [x, y] = G.Leinwand.stelle(S.held.x, S.held.y, S.held.sitzt || S.held.kniet ? 1.25 : 1.6), b = zuletzt.redeB; e.style.transform = `translate(${Math.round(Math.max(b + 10, Math.min(innerWidth - b - 10, x)) - b)}px, ${Math.round(Math.max(10, y - zuletzt.redeH - 8))}px)`;
   }
   // Schilder über Wegen, Waren und Belohnungen. [Stelle x, y, Höhe, Farbe, Überschrift, Text, Zusatz, 1 = Weg hinaus, Klasse, Fund]. Pergament heißt: Such dir eins aus
