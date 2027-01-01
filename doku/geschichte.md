@@ -1,6 +1,6 @@
 # Farnkrone: Geschichte und Welt
 
-Zweite Fassung, noch nicht zum Bauen freigegeben. Kampfregeln sind hier bewusst kein Thema.
+Zweite Fassung, vom Nutzer freigegeben. Gebaut wird in Etappen, zuerst Prolog und Kapitel 1 nach `plan-kapitel-1.md`. Kampfregeln sind hier bewusst kein Thema.
 Achtung: Hier steht alles, auch jede Wendung und das Ende.
 
 ![Karte der Ruhmark](karte.png)
@@ -190,7 +190,7 @@ Der Junge war Jost. Der Ritter war Dornfels.
 
 ### Die Fürsprecher
 
-**Wilda**, Jägerin auf Moosrücken. Wortkarg, genau. Sie schießt nie auf ein Tier, das sie nicht vorher eine Stunde beobachtet hat. Sie sieht Jost sofort an, dass er etwas verschweigt.
+**Wilda**, Falknerin auf Moosrücken. Wortkarg, genau. Sie jagt nie ein Tier, das sie nicht vorher eine Stunde beobachtet hat. Sie sieht Jost sofort an, dass er etwas verschweigt.
 
 **Ava**, Müllerin in der Breite. Laut, großzügig, spottet gern. Till ist ihr Lehrling und längst mehr als das. Jost lässt beide im schlimmsten Moment im Stich, und sie vergisst es nicht.
 
@@ -650,7 +650,7 @@ Die Leute singen dazu eine Strophe, die es gestern noch nicht gab.
 
 Ein uralter, hohler Baum an der Wegkreuzung zwischen Wald und Kornland. Am Anfang ist er leer: eine Feuerstelle, ein Brett, ein Eimer ohne Boden. Hier wacht Jost nach jeder Niederlage auf. Am Ende sitzen hier mehr Leute, als der Tisch Platz hat.
 
-**Scheitern erzählt weiter.** Jede Rückkehr bringt eine kleine neue Szene, meist zwei, drei Sätze, oft zwischen zwei anderen, während Jost noch Blätter aus den Haaren zupft. Niemand muss zuhören. Wer losläuft, läuft los.
+**Jede Rückkehr erzählt weiter.** Ob Jost verloren hat oder nur kurz vorbeikommt: Es gibt eine kleine neue Szene, meist zwei, drei Sätze, oft zwischen zwei anderen. Wer verloren hat, zupft sich dabei Blätter aus den Haaren. Wer gut spielt, verpasst nichts. Niemand muss zuhören. Wer losläuft, läuft los.
 
 ### Wer einzieht und was sich verändert
 
@@ -669,7 +669,7 @@ Ein uralter, hohler Baum an der Wegkreuzung zwischen Wald und Kornland. Am Anfan
 
 **Die Kuhle im Laub.** Nach Kapitel 3 ist sie leer. Alle gehen darum herum. Niemand hat das verabredet.
 
-**Avas Gaben** findet Jost auch nach dem Rippenbruch am Weg, denn den Hirschen trägt sie nichts nach. Aber früher lag immer ein Stück Kuchen dabei.
+**Avas Gaben** behält Jost auch nach dem Rippenbruch. Sie stecken in einem Mehlsack, der an der Linde hängt. Früher lag immer ein Stück Kuchen obenauf.
 
 ### Was man sich abends erzählt
 
@@ -860,6 +860,6 @@ Das sind Zielwerte beim Schreiben, keine Messungen. Darin steckt schon, dass man
 
 Der Name Farnkrone, der Knappe, Alter Wald, Kornland und die Brücke, Wilda, Ava, Brand und Odo, der Zöllner und Ritter Dornfels, alle sechs Gegnerarten. Sie bekommen nur eine neue Bedeutung.
 
-### Womit man anfangen würde
+### Womit es anfängt
 
-Nur Prolog und Kapitel 1. Darin steckt schon fast alles, was später tragen muss: der Horchtag, Quendel, die Hand, das Lager und ein großer Gegner. Wenn man das Kalb danach nicht hergeben will, lohnt sich der Rest.
+Nur Prolog und Kapitel 1. Darin steckt schon fast alles, was später tragen muss: der Horchtag, Quendel, die Hand, das Lager und ein großer Gegner. Wenn man das Kalb danach nicht hergeben will, lohnt sich der Rest. Wie das gebaut wird, steht in `plan-kapitel-1.md`.

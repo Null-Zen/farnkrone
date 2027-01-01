@@ -1,6 +1,6 @@
 # Farnkrone
 
-Action-Rollenspiel fürs Handy im Querformat: Ein Knappe trägt die Krone aus Farn durchs Königsland. Schnelle Kämpfe auf einzelnen Plätzen, automatische Angriffe, wenige Gegner, taktische Bosse. Das Spielgefühl orientiert sich auf Wunsch des Nutzers an Hades, Thema und Figuren sind eigene (keine Unterwelt). Stand: Prototyp mit einer Reise, ohne Fortschritt zwischen den Reisen. Bis v0.1.7 war es ein langer Waldweg mit Zaubern, Karten und einem fertigen Kriegshammer, wer davon etwas braucht, findet es in der Git-Geschichte.
+Action-Rollenspiel fürs Handy im Querformat: Ein Knappe trägt die Krone aus Farn durchs Königsland. Schnelle Kämpfe auf einzelnen Plätzen, automatische Angriffe, wenige Gegner, taktische Bosse. Das Spielgefühl orientiert sich auf Wunsch des Nutzers an Hades, Thema und Figuren sind eigene (keine Unterwelt). Stand: Prototyp mit einer Reise, ohne Fortschritt zwischen den Reisen. Als Nächstes wird daraus ein Abenteuer mit durchgehender Geschichte, siehe „Der nächste große Schritt“. Bis v0.1.7 war es ein langer Waldweg mit Zaubern, Karten und einem fertigen Kriegshammer, wer davon etwas braucht, findet es in der Git-Geschichte.
 
 ## Befehle
 
@@ -82,33 +82,31 @@ Action-Rollenspiel fürs Handy im Querformat: Ein Knappe trägt die Krone aus Fa
 - **Landschaft aus Abstandsfeldern statt Kacheln:** Für jede Stelle steht fest, wie weit es zum Saum, zum Ufer und zum Rand des Begehbaren ist. Daraus entstehen runde Wege, Ufer und Böschungen, die Kollision und die Bodengrafik. Hindernisse sind runde Körper.
 - **Fester Takt von 60 Schritten je Sekunde**, Bilder werden dazwischengerechnet. Gleiche Eingaben ergeben denselben Verlauf.
 
+### Der nächste große Schritt: die Geschichte
+
+Der Abschnitt „Spiel“ beschreibt, was heute gebaut ist. Dieser hier sagt, wohin es geht, und gilt bei Widersprüchen für alles Neue.
+
+- **Geschichte und Welt** stehen in `doku/geschichte.md` (zweite Fassung, freigegeben): Das Königreich lebt auf schlafenden, riesigen Hirschen. Der Knappe Jost bringt das Hirschkalb Quendel zum König. Erst tut er gehorsam das Falsche, dann ungehorsam das Richtige. Die Königsstadt geht am Ende verloren.
+- **Erster Abschnitt:** nur Prolog und Kapitel 1, in vier spielbaren Etappen. Der Plan steht in `doku/plan-kapitel-1.md`. Mit dem Bauen erst beginnen, wenn der Nutzer den Plan freigibt.
+- **Der Kampf bleibt.** Seine Grundlagen sind für den Nutzer in Ordnung.
+- **Gunst** (der Nutzer hat die Entscheidung abgegeben, sie ersetzt das Ziehen aus drei Gaben): Das Spiel ist keine Reise zum Wiederholen mehr, deshalb fällt der Zufall weg. Gaben bekommt man von Menschen und behält sie, auch nach einer Niederlage. Jede der vier Figuren hat je eine für Hieb, Abschluss, Dash und Beistand, zusammen 16. Wie viele man tragen darf, wächst mit der Geschichte von einer auf vier. Gewechselt wird an der Rastlinde und an Brunnen. Ränge, Stufen, Honigbrot und die Gaben nebenher entfallen, Bündnisse werden Freundschaften im Lager.
+- **Beistand** heißt, was bisher Ruf heißt. In der Geschichte gibt es nur Quendels Ruf.
+- **Scheitern:** Der Knappe wacht an der Rastlinde auf. Nur der verlorene Kampf beginnt neu, alles andere bleibt. Keine Szene darf davon abhängen, dass man verliert.
+- **Quendel:** Wegen Quendel kann man nie verlieren, es hat keinen Lebensbalken und bleibt nie hängen.
+
 ## Ideen, noch nicht zum Bauen freigegeben
 
 Erst nach Rücksprache bauen. Zu neuen Ideen des Nutzers vor dem Bauen eine ehrliche Einschätzung geben, auch mit Einwänden. Was freigegeben wird, wandert in den Abschnitt oben.
 
 Für alle Ideen gilt die Regel für neue Wirkungen aus den freigegebenen Entscheidungen oben.
 
-### Geschichte
-
-**Ausgearbeiteter Entwurf (zweite Fassung): `doku/geschichte.md`** mit Welt, festen Gesetzen der Hirsche, Figuren, sieben Kapiteln, Lager, Nebengeschichten und Karte. Er baut auf der Idee des Nutzers auf, dass das Königreich auf schlafenden, riesigen Hirschen lebt, und ersetzt die Skizze hier, sobald er freigegeben ist. Bis dahin nicht bauen. Empfohlener Anfang danach: nur Prolog und Kapitel 1. Entschieden ist: Die Königsstadt geht am Ende verloren.
-
-Grundidee des Nutzers: das Thema aus „Der Brief für den König“ (durch Ungehorsam das Richtige tun und daran wachsen) mit dem aus dem Parzival (durch Gehorsam das Falsche tun und daran wachsen) verbinden. Unterwegs trifft man Figuren, die einen später stärken. Kern: Erst tut der Knappe gehorsam das Falsche, dann ungehorsam das Richtige. Das macht ihn zum Ritter.
-
-- **Auftrag:** Sein Herr schickt ihn los: Krone über die Brücke tragen, nicht anhalten, nicht fragen. Unterwegs gibt es Zeichen, dass etwas nicht stimmt. Anhalten und fragen ist möglich, das Spiel weist aber nicht darauf hin.
-- **Wende:** Nach dem ersten Sieg fragt Ritter Dornfels, wem der Knappe die Krone überhaupt bringt. Er wollte das Land schützen. Ohne die Krone beginnt der Wald zu welken.
-- **Ungehorsam:** Der Knappe widersetzt sich seinem Herrn und will die Krone zurückholen. Einstieg ins zweite Level.
-- **Figuren:** Wem man hilft, der zieht ins Lager und eröffnet neue Möglichkeiten (andere Gaben, ein neues Bündnis), keine höheren Werte. Auch Gegner können dazukommen, Dornfels zum Beispiel als Lehrer für den Aufstieg zum Ritter und die neue Waffe.
-- **Zu beachten:** Die Wende überrascht nur einmal und darf den Sieg nicht entwerten, sie muss etwas Neues öffnen. Helfen kostet etwas (Leben, Münzen, ein schwererer Kampf), sonst ist es keine Entscheidung. Höchstens ein, zwei Sätze je Begegnung. Abstand zum Buch halten: keine Nachtwache, kein Klopfen, kein Brief, eigene Namen und Szenen.
-- **Erster Schritt, falls freigegeben:** nur Auftrag, Wende, Lager und eine einzige Figur. Vorher soll sich der Kampf für den Nutzer richtig anfühlen.
-
 ### Offenes Königsland
 
-Frage des Nutzers war eine offene Welt mit natürlichen Grenzen, die mit der Zeit fallen, oder mit zu starken Gegnern abseits des Auftrags. Vorschlag dazu ist ein Mittelweg: verbundene Orte statt einer nahtlosen Welt.
+Frage des Nutzers war eine offene Welt mit natürlichen Grenzen, die mit der Zeit fallen, oder mit zu starken Gegnern abseits des Auftrags. Vorschlag dazu ist ein Mittelweg: verbundene Orte statt einer nahtlosen Welt. Was wann offen steht, sagt Abschnitt 12 der Geschichte. Kapitel 1 kommt mit Wegweisern aus, eine Karte braucht es erst danach.
 
 - **Karte:** Man sieht das Land, wählt den Weg frei und kann umkehren. Gekämpft wird weiter auf einzelnen, geschlossenen Plätzen.
-- **Auftrag und Abwege:** Der Auftrag führt geradeaus zur Brücke. Abseits warten Figuren, Geheimnisse und stärkere Gegner. Vom Weg abzuweichen ist in der Geschichte schon Ungehorsam.
+- **Auftrag und Abwege:** Der Auftrag führt geradeaus. Abseits warten Figuren, Geheimnisse und stärkere Gegner. Vom Weg abzuweichen ist in der Geschichte schon Ungehorsam.
 - **Grenzen** fallen durch neue Möglichkeiten, nicht durch höhere Werte: Jemand zeigt einen Pfad durchs Moor, oder der Knappe lernt den Dash über Wasser. Zu starke Gegner sind als Grenze gut, wenn man die Gefahr vorher erkennt.
-- **Tod:** Man wacht im Lager auf. Karte und Figuren bleiben, die Gaben sind weg.
 - **Warum nicht ganz offen:** Der Kampf lebt von dichten Plätzen, in offener Landschaft läuft man weg. Außerdem braucht eine offene Welt überall etwas Lohnendes, der Aufwand steckt im Inhalt.
 - **Technik:** Kein Grund für einen Wechsel auf PC. Gezeichnet wird nur der Bildausschnitt, die Landschaft wird berechnet statt gespeichert. Eine nahtlose Welt müsste die Umgebung beim Laufen nachladen, verbundene Orte brauchen das nicht.
 
@@ -117,18 +115,17 @@ Frage des Nutzers war eine offene Welt mit natürlichen Grenzen, die mit der Zei
 - **Kriegshammer:** holt weit aus, wirft um, ein Dash bricht den Schlag ab. War bis v0.1.7 fertig gebaut und müsste an Schlagfolge und Gaben angepasst werden.
 - **Speer:** lang und schmal, hält Abstand. Erst nach dem Hammer.
 - **Waffenwechsel während der Reise, dafür einfachere Boni** (Wunsch des Nutzers, erst darüber nachdenken): Die Waffe soll hauptsächlich die eigene Bewegung und das Angriffsmuster ändern, Gaben und Boni treten dahinter zurück. Dafür spricht: Hieb, Abschluss, Dash und Ruf gibt es bei jeder Waffe, die Gaben dafür könnten also für alle gelten. Die Schwertkünste gelten nur fürs Schwert und könnten in den Waffen aufgehen. Zu klären: Wechsel mitten im Kampf (ein weiterer Knopf) oder nur zwischen den Plätzen, wie viele Waffen man trägt, welche Gaben wegfallen und ob ohne sie jede Reise noch anders verläuft. Jede Waffe braucht Lagen, in denen sie die beste ist, sonst wechselt niemand.
-- **Empfehlung zum Waffenwechsel** (noch nicht freigegeben): Zwei Waffen tragen und zunächst nur zwischen den Plätzen wechseln, das braucht keinen neuen Knopf im Kampf. Die Tafeln an den Wegen kündigen dann auch die Gegner an, damit die Waffenwahl eine Entscheidung wird. Die Gaben für Hieb, Abschluss, Dash und Ruf gelten für jede Waffe. Die Schwertkünste fallen weg, die besten werden zu eigenen Waffen. Gekürzt wird zuerst bei den acht Gaben, die nebenher wirken. Beispiele für den Moment einer Waffe: Hammer gegen Rüstung, Speer gegen Schützen. Reihenfolge: erst in den Berichten neuer Reisen (ab v0.1.9) ansehen, welche Gaben der Nutzer wirklich nimmt, dann vereinfachen. Die zweite Waffe bleibt beim zweiten Level.
+- **Empfehlung zum Waffenwechsel** (noch nicht freigegeben): Wie bei den Gaben wird an der Rastlinde und an Brunnen gewechselt, das braucht keinen neuen Knopf im Kampf. Die Wegweiser kündigen dann auch die Gegner an, damit die Waffenwahl eine Entscheidung wird. Die 16 Gaben gelten für jede Waffe. Die Schwertkünste fallen weg, die besten werden zu eigenen Waffen. Beispiele für den Moment einer Waffe: Hammer gegen Rüstung, Speer gegen Schützen. Die zweite Waffe kommt frühestens mit Kapitel 2.
 - **Risiko:** Mehr Waffen vervielfachen die Kombinationen. Deshalb wenige, sehr verschiedene. Waffen ändern, wie man sich bewegt, nicht nur den Schaden.
 
-### Weitere Level
+### Bewegung
 
-- **Zweites Level** jenseits der Grenzbrücke mit einer neuen Waffe als Fund oder Belohnung. Was für ein Ort es wird, ist offen. Anlass wäre der Ungehorsam aus der Geschichte.
-- **Aufstieg zum Ritter:** Der Knappe könnte später sichtbar zum Ritter werden.
 - **Dash über Wasser:** Wasser hält bisher auch beim Dash auf. Könnte im offenen Königsland eine Grenze öffnen.
 
 ### Weitere Ideen
 
-- **Fortschritt zwischen den Reisen:** Etwas, das auch nach dem Tod bleibt, zum Beispiel ein Lager, in dem man für gesammelte Dinge Neues freischaltet oder in das die Figuren aus der Geschichte einziehen. Lieber neue Möglichkeiten als höhere Werte, sonst wird die Balance unübersichtlich.
+- **Träume:** Die heutige Reise mit gewürfelten Orten und zufälligen Gaben könnte als freiwilliger Traum an der Rastlinde wiederkommen. Beim Aufwachen ist alles weg. Jede Figur hätte ihren eigenen Traum, der ihre Vergangenheit erzählt.
+- **Beute und Charakterstufe streichen** (Vorschlag, im Plan begründet): Gaben, Freundschaften und eine Herzkirsche je Kapitel übernehmen das. Bis zur Freigabe bleibt „Später geplant“ oben stehen.
 - **Mehr zu erzählen:** Die Fürsprecher könnten auf den Verlauf der Reise eingehen, zum Beispiel darauf, woran man zuletzt gescheitert ist.
 - **Schwarze Kerze** (stammt aus der Friedhofszeit und bräuchte eine andere Gestalt): Wer sie anzündet, ruft eine stärkere Gruppe herbei und bekommt dafür mehr. Hauptleute erfüllen inzwischen einen ähnlichen Zweck.
 
