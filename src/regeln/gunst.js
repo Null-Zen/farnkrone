@@ -49,17 +49,17 @@
     weckruf: { bund: ['wilda', 'odo'], platz: 'neben', name: 'Weckruf', braucht: ['nachklang'], text: 'Nachklang ist immer kritisch.' },
     kirchweih: { bund: ['ava', 'odo'], platz: 'neben', name: 'Kirchweih', text: 'Benommene Gegner lassen beim Fallen immer eine Münze und manchmal ein Herz fallen.' }
   };
-  // Glücksfunde der Geschichte: Das Land legt sie hin, Quendel scharrt sie frei. Sie halten bis zum Ende des Abschnitts und sind schwächer als Gaben. Zahlen in Texten müssen zu den Werten passen (Test prüft das)
+  // Glücksfunde der Geschichte: Das Land legt sie hin, Quendel scharrt sie frei. Sie halten bis zum Ende des Abschnitts und sind schwächer als Gaben. Zahlen in Texten müssen zu den Werten passen (Test prüft das). *So* wird das Wichtigste hervorgehoben
   const FUNDWERT = { feder: 22, kaefer: 8, kaeferStoss: 13, stein: 30, wabe: 15, klee: 35 };
   const FUNDE = {
-    ahorn: { name: 'Ahornflügel', text: 'Du hast einen Dash mehr.' },
-    zahn: { name: 'Wolfszahn', text: 'Jeder besiegte Gegner lädt sofort einen Dash nach.' },
-    nuss: { name: 'Harte Nuss', text: 'Der erste Treffer auf jedem Kampfplatz schadet dir nicht.' },
-    feder: { name: 'Häherfeder', text: 'Der erste Treffer auf einen unverletzten Gegner macht 22 Schaden mehr.' },
-    kaefer: { name: 'Hirschkäfer', text: 'Dein Abschluss stößt weit fort. Wer dabei gegen etwas prallt, nimmt 8 Schaden und ist benommen.' },
-    stein: { name: 'Feuerstein', text: 'Fällt ein Gegner durch den Abschluss, stieben Funken um ihn: 30 Schaden.' },
-    wabe: { name: 'Honigwabe', text: 'Jeder gewonnene Kampf heilt dich um 15 zusätzlich.' },
-    klee: { name: 'Vierblättriges Kleeblatt', text: 'Einmal fällst du nicht, sondern stehst mit 35 Leben wieder auf.' }
+    ahorn: { name: 'Ahornflügel', text: 'Du hast *einen Dash mehr*.' },
+    zahn: { name: 'Wolfszahn', text: 'Jeder besiegte Gegner *lädt einen Dash* nach.' },
+    nuss: { name: 'Harte Nuss', text: 'Der erste Treffer in jedem Kampf *schadet dir nicht*.' },
+    feder: { name: 'Häherfeder', text: 'Dein Treffer auf unverletzte Gegner macht *22 Schaden mehr*.' },
+    kaefer: { name: 'Hirschkäfer', text: 'Dein Abschluss stößt weit fort. Wer anprallt, nimmt 8 Schaden und ist *benommen*.' },
+    stein: { name: 'Feuerstein', text: 'Fällt ein Gegner durch den Abschluss: *30 Schaden* ringsum.' },
+    wabe: { name: 'Honigwabe', text: 'Jeder gewonnene Kampf heilt dich um *15 Leben mehr*.' },
+    klee: { name: 'Glücksklee', text: 'Fällst du, stehst du einmal mit *35 Leben* wieder auf.' }
   };
   const fund = (S, id) => S.funde.includes(id);
   const STUFE = 0.3, HOECHST = 4;   // je Stufe so viel mehr vom Grundwert

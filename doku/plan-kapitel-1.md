@@ -66,7 +66,7 @@ Der **Ruf** heißt künftig **Beistand**. In der Geschichte gibt es nur einen Ru
 | Hirschkäfer | Stößt der Abschluss jemanden gegen etwas, ist er benommen |
 | Feuerstein | Fällt jemand durch den Abschluss, stieben Funken um ihn |
 | Honigwabe | Jeder gewonnene Kampf heilt ein wenig |
-| Vierblättriges Kleeblatt | Einmal fällt man nicht, sondern steht wieder auf |
+| Glücksklee | Einmal fällt man nicht, sondern steht wieder auf |
 
 Verworfen sind drei Karten nach jedem Kampf (genau das hält die Geschichte an) und Sammelstücke für das Lager (hübsch, ändern aber keine Entscheidung).
 
