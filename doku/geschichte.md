@@ -56,7 +56,9 @@ Das Glück geht von den schlafenden Hirschen aus wie Wärme von einem Ofen. Milc
 
 Das gilt auch für Menschen, die sich verirren oder im Wald liegen bleiben. Das Moos trägt sie heim. Darum wacht Jost nach jeder Niederlage an der Rastlinde auf, mit Blättern im Haar.
 
-Wer einem Hirsch nahe ist, kann etwas von dessen Glück verleihen. Das sind die Gaben, die Wilda, Ava, Brand und Odo weitergeben.
+Manchmal legt das Land auch etwas hin, das niemand verloren hat: einen Ahornflügel, eine harte Nuss, ein vierblättriges Kleeblatt. Quendel riecht so etwas und scharrt es frei. Solches **Glück vergeht** nach einer Weile wieder.
+
+Was Wilda, Ava, Brand und Odo weitergeben, ist etwas anderes. Es sind keine Glücksdinge, sondern ihr Können, und **das bleibt**. Auf diesen Unterschied läuft die Geschichte hinaus: Wenn die Hirsche aufwachen, hört das Glück auf. Übrig ist, was Jost von Menschen hat.
 
 Wird der Schlaf unruhig, kippt das Glück: Würfel zeigen nur noch Einsen, Hunde heulen, Verlorenes braucht länger oder landet am falschen Ort.
 

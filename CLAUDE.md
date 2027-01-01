@@ -66,7 +66,6 @@ Action-Rollenspiel fürs Handy im Querformat: Ein Knappe trägt die Krone aus Fa
 - **Tod:** Die Reise beginnt von vorn, alle Gaben sind weg. Vor einem neuen Aufbruch fragt das Spiel nach, solange noch eine Reise läuft.
 - **Bericht:** Nach jeder Reise kann man einen Bericht als fertigen GitHub-Eintrag öffnen oder kopieren, dazu zwei freiwillige Fragen (Schwierigkeit, Auswahl). Er enthält nur Spielwerte, nichts wird von selbst gesendet. Das Spiel merkt sich die letzten 20 Reisen, auch über neue Fassungen hinweg. Ungesendete löscht nur der Nutzer selbst, im Berichtsfenster oder mit „Zurücksetzen“ im Titel. Was die Felder bedeuten, steht in `src/regeln/protokoll.js`. Kommt eine Regel oder ein Angriff dazu, gehört er auch ins Protokoll.
 - **Neue Wirkungen** (Gaben, Schwertkünste, Beute, Gegner): Eine Wirkung kommt nur hinein, wenn sie eine Entscheidung verändert oder einen spürbaren Moment schafft. Macht sie nur Zahlen größer, gehört sie in einen Wert, den es schon gibt. Keine versteckten Einzelanpassungen: Was eine Gabe anders macht als die allgemeinen Regeln, steht in ihrem Text. Grund: Viele kleine Sonderwerte machen die Balance unübersichtlich.
-- **Später geplant:** Beute (5 bis 6 Plätze, kein Rucksack, Vergleich gesammelt am Ende des Levels), dauerhafte Charakterstufe, Werte wachsen nur mäßig.
 
 ### Grafik
 - Pixel-Art, gerade Kamera von schräg oben. Farbenfroh wie die großen 16-Bit-Rollenspiele, aber mit eigenen Figuren und Bildern. Abenteuerlust statt Düsternis.
@@ -87,9 +86,14 @@ Action-Rollenspiel fürs Handy im Querformat: Ein Knappe trägt die Krone aus Fa
 Der Abschnitt „Spiel“ beschreibt, was heute gebaut ist. Dieser hier sagt, wohin es geht, und gilt bei Widersprüchen für alles Neue.
 
 - **Geschichte und Welt** stehen in `doku/geschichte.md` (zweite Fassung, freigegeben): Das Königreich lebt auf schlafenden, riesigen Hirschen. Der Knappe Jost bringt das Hirschkalb Quendel zum König. Erst tut er gehorsam das Falsche, dann ungehorsam das Richtige. Die Königsstadt geht am Ende verloren.
-- **Erster Abschnitt:** nur Prolog und Kapitel 1, in vier spielbaren Etappen. Der Plan steht in `doku/plan-kapitel-1.md`. Mit dem Bauen erst beginnen, wenn der Nutzer den Plan freigibt.
+- **Erster Abschnitt:** nur Prolog und Kapitel 1, in vier spielbaren Etappen. Der Plan steht in `doku/plan-kapitel-1.md` und ist freigegeben.
 - **Der Kampf bleibt.** Seine Grundlagen sind für den Nutzer in Ordnung.
-- **Gunst** (der Nutzer hat die Entscheidung abgegeben, sie ersetzt das Ziehen aus drei Gaben): Das Spiel ist keine Reise zum Wiederholen mehr, deshalb fällt der Zufall weg. Gaben bekommt man von Menschen und behält sie, auch nach einer Niederlage. Jede der vier Figuren hat je eine für Hieb, Abschluss, Dash und Beistand, zusammen 16. Wie viele man tragen darf, wächst mit der Geschichte von einer auf vier. Gewechselt wird an der Rastlinde und an Brunnen. Ränge, Stufen, Honigbrot und die Gaben nebenher entfallen, Bündnisse werden Freundschaften im Lager.
+- **Gunst** (der Nutzer hat die Entscheidung abgegeben, sie ersetzt das Ziehen aus drei Gaben): Das Spiel ist keine Reise zum Wiederholen mehr, deshalb würfelt niemand mehr Gaben aus. Gaben bekommt man von Menschen und behält sie, auch nach einer Niederlage. Jede der vier Figuren hat je eine für Hieb, Abschluss, Dash und Beistand, zusammen 16. Wie viele man tragen darf, wächst mit der Geschichte von einer auf vier. Gewechselt wird an der Rastlinde und an Brunnen. Ränge, Stufen und Honigbrot entfallen, Bündnisse werden Freundschaften im Lager.
+- **Glücksfunde:** „Menschen bleiben, Glück vergeht.“ Nach einem Kampf scharrt Quendel zwei Funde frei, man läuft zu einem, der andere versinkt. Kein Fenster, das Spiel hält nicht an. Funde sind gewürfelt, halten bis zum Ende des Abschnitts, auch nach einer Niederlage, und sind schwächer als Gaben. Wenn die Hirsche erwachen, gibt es keine mehr. Aus den acht Gaben nebenher wurden acht Funde.
+- **Feste Orte, gewürfelte Wege:** Orte der Geschichte sehen immer gleich aus. Die Kampfplätze dazwischen und ihre Gegner werden gewürfelt.
+- **Keine leeren Wege:** Nach höchstens 20 Sekunden Laufen geschieht etwas. Ein Test prüft das.
+- **Keine Beute, keine Ausrüstung, keine dauerhafte Charakterstufe.** Gaben, Freundschaften, Funde und eine Herzkirsche je Kapitel übernehmen das.
+- **Träume:** Gleich nach Kapitel 1 wird die heutige Reise ein freiwilliger Traum an der Rastlinde, beliebig oft spielbar. Er macht in der Geschichte nicht stärker. Bis dahin bleibt sie im Titel.
 - **Beistand** heißt, was bisher Ruf heißt. In der Geschichte gibt es nur Quendels Ruf.
 - **Scheitern:** Der Knappe wacht an der Rastlinde auf. Nur der verlorene Kampf beginnt neu, alles andere bleibt. Keine Szene darf davon abhängen, dass man verliert.
 - **Quendel:** Wegen Quendel kann man nie verlieren, es hat keinen Lebensbalken und bleibt nie hängen.
@@ -124,8 +128,6 @@ Frage des Nutzers war eine offene Welt mit natürlichen Grenzen, die mit der Zei
 
 ### Weitere Ideen
 
-- **Träume:** Die heutige Reise mit gewürfelten Orten und zufälligen Gaben könnte als freiwilliger Traum an der Rastlinde wiederkommen. Beim Aufwachen ist alles weg. Jede Figur hätte ihren eigenen Traum, der ihre Vergangenheit erzählt.
-- **Beute und Charakterstufe streichen** (Vorschlag, im Plan begründet): Gaben, Freundschaften und eine Herzkirsche je Kapitel übernehmen das. Bis zur Freigabe bleibt „Später geplant“ oben stehen.
 - **Mehr zu erzählen:** Die Fürsprecher könnten auf den Verlauf der Reise eingehen, zum Beispiel darauf, woran man zuletzt gescheitert ist.
 - **Schwarze Kerze** (stammt aus der Friedhofszeit und bräuchte eine andere Gestalt): Wer sie anzündet, ruft eine stärkere Gruppe herbei und bekommt dafür mehr. Hauptleute erfüllen inzwischen einen ähnlichen Zweck.
 

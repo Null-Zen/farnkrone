@@ -1,6 +1,6 @@
 # Plan: Prolog und Kapitel 1
 
-Entwurf zum Bauen, grundlegend nach `geschichte.md`. Gebaut wird erst, wenn der Nutzer diesen Plan freigibt.
+Grundlage ist `geschichte.md`. Der Plan ist freigegeben, gebaut wird in vier Etappen (Abschnitt 7).
 
 Der Kampf bleibt, wie er ist: Schlagfolge, Dash, Ankündigungen, höchstens zwölf Gegner, Benommenheit, Deckung. Neu ist alles drumherum.
 
@@ -12,7 +12,7 @@ Der Kampf bleibt, wie er ist: Schlagfolge, Dash, Ankündigungen, höchstens zwö
 - Wer stirbt, müsste seine Gaben neu sammeln, also alte Kämpfe wiederholen.
 - Wilda wäre ein Automat mit drei Karten statt ein Mensch, dem man begegnet.
 
-Die Gaben selbst sind gut und bleiben. Es ändert sich, woher sie kommen und wie lange man sie hat.
+Die Gaben selbst sind gut und bleiben. Es ändert sich, woher sie kommen und wie lange man sie hat. Die Überraschung nach einem Kampf bleibt auch, aber als Fund im Moos statt als Kartenauswahl.
 
 ### So machen es andere Spiele
 
@@ -35,7 +35,7 @@ Die Gaben selbst sind gut und bleiben. Es ändert sich, woher sie kommen und wie
 6. **Keine Ränge, keine Stufen, kein Honigbrot.** Das waren nur größere Zahlen.
 7. **Bündnisse werden Freundschaften.** Wenn sich zwei Leute im Lager anfreunden, wirken ihre Gaben zusammen. Das beginnt erst ab Kapitel 4.
 
-Aus 30 Gaben werden 16, dazu sechs Freundschaften. Die acht, die nur nebenher wirken, fallen weg.
+Aus 30 Gaben werden 16, dazu sechs Freundschaften. Die acht, die nur nebenher wirken, werden zu Glücksfunden.
 
 | | Hieb | Abschluss | Dash | Beistand |
 |---|---|---|---|---|
@@ -48,6 +48,28 @@ Alle sechzehn sind schon gebaut. Nur **Falkenauge** würde ich ändern: Heute is
 
 Der **Ruf** heißt künftig **Beistand**. In der Geschichte gibt es nur einen Ruf, und der darf nicht erklingen.
 
+### Glücksfunde
+
+**Menschen bleiben, Glück vergeht.** Gaben kommen von Menschen und gehören Jost für immer. Glück kommt vom Land und hält nur eine Weile.
+
+- **Nach einem Kampf** scharrt Quendel im Moos zwei Dinge frei. Man läuft zu einem hin, das andere versinkt wieder. Kein Fenster, keine Karten, das Spiel hält nicht an.
+- **Was man findet, ist gewürfelt.** Ein Fund hält bis zum Ende des Abschnitts, auch nach einer Niederlage. Dann beginnt man wieder mit leeren Taschen.
+- **Funde sind schwächer als Gaben,** sonst wären die Menschen nur Beiwerk.
+- **Im Finale hört das Glück auf.** Wenn die Hirsche aufwachen, bleibt Jost nur, was ihm Menschen gegeben haben.
+
+| Fund | Was er tut |
+|---|---|
+| Ahornflügel | Ein Dash mehr |
+| Wolfszahn | Jeder besiegte Gegner lädt sofort einen Dash nach |
+| Harte Nuss | Der erste Treffer auf jedem Platz schadet nicht |
+| Häherfeder | Der erste Treffer auf einen unverletzten Gegner trifft härter |
+| Hirschkäfer | Stößt der Abschluss jemanden gegen etwas, ist er benommen |
+| Feuerstein | Fällt jemand durch den Abschluss, stieben Funken um ihn |
+| Honigwabe | Jeder gewonnene Kampf heilt ein wenig |
+| Vierblättriges Kleeblatt | Einmal fällt man nicht, sondern steht wieder auf |
+
+Verworfen sind drei Karten nach jedem Kampf (genau das hält die Geschichte an) und Sammelstücke für das Lager (hübsch, ändern aber keine Entscheidung).
+
 ### Trägt das auch die Kämpfe?
 
 Der Testspieler hat die heutige Reise je 60 Mal gespielt, mit 0,2 Sekunden Reaktionszeit:
@@ -57,30 +79,36 @@ Der Testspieler hat die heutige Reise je 60 Mal gespielt, mit 0,2 Sekunden Reakt
 | Heutiges System | 95 % |
 | Vier feste Gaben, von Anfang an | 85 % |
 | Zwei feste Gaben | 20 % |
+| Zwei feste Gaben und drei Funde | 52 % |
+| Eine feste Gabe und zwei Funde | 28 % |
 | Keine | 0 %, kommt aber meist bis zum letzten Gegner |
 
 Vier feste Gaben reichen also fast so weit wie das ganze heutige System. Die Gegner müssen dafür nicht neu erfunden werden. Kapitel 1 muss aber auf eine bis zwei Gaben abgestimmt werden. Der Testspieler ersetzt keinen Menschen, er zeigt nur die Richtung.
 
-### Was dagegen spricht
+### Was dagegen spricht, und was wir dagegen tun
 
-- **Weniger Überraschung.** Zweimal dasselbe Kapitel spielt sich ähnlicher als heute. Für eine Geschichte ist das richtig, für endloses Wiederspielen nicht.
-- **Man könnte bei einer Lieblingskombination bleiben.** Dagegen helfen neue Gegner, zu denen anderes passt, und die Freundschaften, die das Mischen belohnen.
-- **Der Belohnungsmoment nach jedem Kampf fehlt.** An seine Stelle müssen Orte, Menschen und Quendel treten. Wenn die Wege dazwischen leer sind, merkt man das sofort.
+| Einwand | Lösung |
+|---|---|
+| Weniger Überraschung als mit Zufallsgaben | **Glücksfunde** sind gewürfelt. **Feste Orte, gewürfelte Wege:** Orte der Geschichte sehen immer gleich aus, die Kampfplätze und Gegner dazwischen nie |
+| Wer immer neue Läufe will, findet sie in einer Geschichte nicht | **Träume:** Die heutige Reise bleibt und wird nach Kapitel 1 als freiwilliger Traum an der Rastlinde eingebaut (Abschnitt 9) |
+| Man könnte bei einer Lieblingskombination bleiben | Neue Gegner, zu denen anderes passt, und Freundschaften, die das Mischen belohnen |
+| Der Belohnungsmoment nach dem Kampf fehlt | Quendel scharrt ihn frei. Das bindet die Belohnung an das Kalb statt an ein Fenster |
+| Leere Wege fallen sofort auf | **Nach höchstens 20 Sekunden Laufen passiert etwas:** ein Kampf, ein Fund, ein Gespräch oder Quendel. Ein Test prüft das |
 
 ## 2. Was bleibt, was sich ändert, was wegfällt
 
 | Bleibt | Ändert sich | Fällt weg |
 |---|---|---|
 | Kampf, Schwert, Bedienung mit einem Finger | Auftrag: Quendel statt Krone | Zwölf Orte hintereinander |
-| Alle sechs Gegnerarten | Orte haben Namen und sehen immer gleich aus | Zufällige Wege mit Belohnungstafeln |
+| Alle sechs Gegnerarten | Orte der Geschichte haben Namen und sehen immer gleich aus, die Wege dazwischen bleiben gewürfelt | Belohnungstafeln an den Wegen |
 | Landschaft, Licht, Grafikstil | Tafeln werden Wegweiser | Münzen, Krämer, Honigbrot |
 | Hauptleute mit Rüstung | Der Tod führt zur Rastlinde, alles bleibt | Ränge und Stufen |
-| Brunnen zum Heilen | Herzkirsche: eine je Kapitel, abseits des Wegs, für immer | Die acht Gaben nebenher |
-| Spielt offline, speichert von selbst | Spielstand merkt sich die Geschichte | |
+| Brunnen zum Heilen | Herzkirsche: eine je Kapitel, abseits des Wegs, für immer | Beute und Ausrüstung |
+| Spielt offline, speichert von selbst | Die acht Gaben nebenher werden Glücksfunde | Dauerhafte Charakterstufe |
 
 **Die fünf Schwertkünste ruhen,** bis eine zweite Waffe kommt. Dann wird entschieden, ob sie in den Waffen aufgehen.
 
-**Beute und dauerhafte Charakterstufe** aus der alten Planung würde ich streichen. Gaben, Freundschaften und Herzkirschen übernehmen das. Noch ein System darüber würde nur Zahlen stapeln.
+**Beute, Ausrüstung und dauerhafte Charakterstufe** aus der alten Planung sind gestrichen. Gaben, Freundschaften, Glücksfunde und Herzkirschen übernehmen das. Noch ein System darüber würde nur Zahlen stapeln.
 
 ## 3. Quendel
 
@@ -88,6 +116,8 @@ Das Wichtigste am ganzen Kapitel. Wenn man es nicht mag, trägt die Geschichte n
 
 - **Man kann wegen Quendel nie verlieren.** Kein Lebensbalken, kein Gegner trifft es, es bleibt nie hängen. Bei Elizabeth in BioShock Infinite war das ebenso eine feste Regel, weil kaum jemand gern auf Begleiter aufpasst.
 - **Es hilft, ohne dass es jemand erklärt.** Im Kampf versteckt es sich und stellt die Ohren dorthin, wo die nächste Welle herauskommt. Auf ruhigen Wegen schnuppert es an versteckten Pfaden. In The Last Guardian zeigt das Tier ebenso selbst, was wichtig ist, statt dass ein Pfeil leuchtet.
+- **Es findet das Glück.** Nach einem Kampf scharrt es zwei Funde aus dem Moos (Abschnitt 1).
+- **Man kann es streicheln.** Wer neben ihm stehen bleibt, kniet sich hin. Kein Knopf, kein Nutzen, nur Quendel.
 - **Es ist ein eigenes Wesen.** Es macht Josts Gang nach, schläft im Stehen ein, erschrickt vor Gänsen und frisst Knöpfe. Jede Eigenart kommt selten genug, dass man sich freut.
 - **Die Hand.** Wenn Quendel rufen will, wird es still, und ein Zeichen erscheint. Den zweiten Finger auflegen und halten hebt Josts Hand. In Kapitel 7 ist dieselbe Geste das Loslassen.
 
@@ -99,7 +129,7 @@ Gesprochen wird in Sprechblasen über den Köpfen. Wichtige Figuren bekommen daz
 
 ## 5. Die Orte
 
-Zwischen den Orten steht man an Wegweisern und kann auch umkehren. Gewonnene Plätze bleiben ruhig.
+Zwischen den Orten steht man an Wegweisern und kann auch umkehren. Gewonnene Plätze bleiben ruhig. Zwischen zwei Orten der Geschichte liegt meist ein gewürfelter Weg mit einem Kampf.
 
 **Prolog**
 
@@ -130,17 +160,17 @@ Hochsitz und Ohrenbach mit Gesas Haus kann man in beliebiger Reihenfolge besuche
 
 ## 6. Scheitern
 
-Jost wacht an der Rastlinde auf, mit Blättern im Haar, und Quendel schaut ihn an. Ein Tippen auf den Wegweiser führt zurück zum verlorenen Kampf. Nur der beginnt neu.
+Jost wacht an der Rastlinde auf, mit Blättern im Haar, und Quendel schaut ihn an. Der Wegweiser führt geradewegs zurück zum verlorenen Kampf. Nur der beginnt neu. Glücksfunde bleiben.
 
 Kleine Szenen im Lager gibt es bei **jeder** Rückkehr, auch ohne Niederlage. Wer gut spielt, soll nichts verpassen.
 
 ## 7. In welcher Reihenfolge
 
-Vier Etappen. Jede ist auf dem Handy spielbar und beantwortet eine Frage. Die heutige Reise bleibt im Titel erreichbar, bis die vierte fertig ist.
+Vier Etappen. Jede ist auf dem Handy spielbar und beantwortet eine Frage. Die heutige Reise bleibt im Titel erreichbar, bis sie nach der vierten zum Traum an der Rastlinde wird.
 
 | Etappe | Inhalt | Die Frage dahinter |
 |---|---|---|
-| 1 | Nackensteig, Rastlinde, Quendel, Scheitern ohne Verlust | Mag man das Kalb? |
+| 1 | Nackensteig, Rastlinde, Quendel, Glücksfunde, Scheitern ohne Verlust | Mag man das Kalb? |
 | 2 | Hochsitz, Ohrenbach, Gesa, Köhlerlichtung mit Hasso, neue Gunst, Fragen | Macht die neue Gunst Spaß? |
 | 3 | Prolog mit Schulterau und dem Horchtag | Packt einen der Anfang? |
 | 4 | Brandschneise, Mooswolf, die Hand | Trägt das Kapitel als Ganzes? |
@@ -156,9 +186,9 @@ Quendel kommt zuerst, weil daran alles hängt. Wenn es nicht funktioniert, erfä
 
 Der größte Teil der Arbeit steckt in Bildern und Szenen, nicht im Kampf.
 
-## 9. Später vielleicht: Träume
+## 9. Gleich danach: Träume
 
-Die heutige Reise mit ihren Zufallsgaben müsste nicht ganz verschwinden. Sie könnte als Traum wiederkommen, den man an der Rastlinde freiwillig betritt: gewürfelte Orte, zufällige Gaben, beim Aufwachen ist alles weg. Jede Figur hätte ihren eigenen Traum, der nebenbei ihre Vergangenheit erzählt. Nicht Teil dieses Plans.
+Fest eingeplant, sobald Kapitel 1 steht. Die heutige Reise verschwindet nicht, sondern wird ein Traum, den man an der Rastlinde freiwillig betritt, so oft man will: gewürfelte Orte, zufällige Gaben, beim Aufwachen ist alles weg. Was im Traum geschieht, macht Jost in der Geschichte nicht stärker, sonst würde aus dem Angebot eine Pflicht. Jede Figur hätte ihren eigenen Traum, der nebenbei ihre Vergangenheit erzählt.
 
 ## Quellen
 
