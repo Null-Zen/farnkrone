@@ -11,22 +11,33 @@ function auspacken(text) {
   const da = new Map();
   for (const [, art, daten] of String(text).matchAll(/farnkrone-([01]):([\w-]+)/g)) try {
     const roh = Buffer.from(daten, 'base64url'), l = JSON.parse(art === '1' ? zlib.inflateRawSync(roh, { maxOutputLength: 5e6 }) : roh);
-    for (const n of l) if (G.Protokoll.gut(n) && (n.art === 1 || ['g', 'k', 'w', 'h', 'schlag', 'kauf', 'hat', 'kunst'].every(f => Array.isArray(n[f])))) da.set(n.id, n);
+    for (const n of l) if (G.Protokoll.gut(n) && (n.art === 1 || n.art === G.Protokoll.ERZAEHLT || ['g', 'k', 'w', 'h', 'schlag', 'kauf', 'hat', 'kunst'].every(f => Array.isArray(n[f])))) da.set(n.id, n);
   } catch (e) { console.error('Übergangen, nicht lesbar:', e.message); }
   return [...da.values()].sort((a, b) => a.nr - b.nr);
 }
 // Was der Spieler selbst dazu geschrieben hat
-const anmerkungen = text => String(text).replace(/```[\s\S]*?```/g, '').split('\n').map(z => z.trim()).filter(z => z && !/^Reise \d+, /.test(z) && !z.startsWith('Was ist dir aufgefallen?')).join('\n');
+const anmerkungen = text => String(text).replace(/```[\s\S]*?```/g, '').split('\n').map(z => z.trim()).filter(z => z && !/^(Reise|Geschichte) \d+, /.test(z) && !z.startsWith('Was ist dir aufgefallen?')).join('\n');
 const min = s => Math.floor(s / 60) + ':' + String(Math.round(s) % 60).padStart(2, '0'), prozent = (a, b) => b ? Math.round(a / b * 100) + ' %' : '-';
 const sortiert = o => Object.entries(o).sort((a, b) => b[1] - a[1]), anteile = o => { const g = Object.values(o).reduce((a, b) => a + b, 0) || 1; return sortiert(o).map(([k, v]) => `${k} ${Math.round(v / g * 100)} %`).join(', '); };
 const wovon = n => { const o = {}; for (const h of n.h) o[h[1]] = (o[h[1]] || 0) + h[2]; return o; };
-const urteil = n => n.urteil ? ['schwer', 'karten'].filter(f => n.urteil[f] && U[f][n.urteil[f]]).map(f => ({ schwer: 'Schwierigkeit', karten: 'Auswahl' })[f] + ': ' + U[f][n.urteil[f]]).join(', ') : '';
+const FRAGEN = { schwer: 'Schwierigkeit', karten: 'Auswahl', weg: 'Weg klar' };
+const urteil = n => n.urteil ? Object.keys(FRAGEN).filter(f => n.urteil[f] && U[f][n.urteil[f]]).map(f => FRAGEN[f] + ': ' + U[f][n.urteil[f]]).join(', ') : '';
 
 const ort = nr => `Ort ${nr + 1}`, paar = (o, k, ja) => { const z = o[k] || (o[k] = { an: 0, ja: 0, zeit: 0 }); z.an++; if (ja) z.ja++; return z; }, quoten = o => Object.entries(o).sort((a, b) => b[1].ja / b[1].an - a[1].ja / a[1].an || b[1].an - a[1].an).map(([k, z]) => `${k} ${z.ja}/${z.an}${z.zeit ? ` (${(z.zeit / z.ja).toFixed(1)} s)` : ''}`).join(', ');
 
+// Die Geschichte: jeder Kampf einzeln, denn hier zählt, wo es hakt. Lange Aufenthalte ohne Kampf zeigen, wo jemand nicht weiterwusste
+function erzaehlt(n, voll) {
+  const ortName = id => G.Geschichte.ORTE[id] ? G.Geschichte.name(null, id) + ' (' + id + ')' : id, aus = [`Geschichte ${n.nr} (${n.f}${n.fz ? ' bis ' + n.fz : ''}): ${n.aus === 'fertig' ? 'am Feuer angekommen' : 'steht an ' + ortName(n.wo)} nach ${min(n.t)}, ${n.tot}x gefallen, Leben ${n.rest}/${n.voll}, besiegt ${n.besiegt}${n.ab ? ', Protokoll erst ab ' + min(n.ab) : ''}`]; if (urteil(n)) aus.push('  Urteil:   ' + urteil(n));
+  aus.push('  Hat:      ' + (n.hat || 'nichts') + `, Pfad ${n.weg[0] ? 'gefunden' : 'nicht gefunden'}, Kirsche ${n.weg[1] ? 'ja' : 'nein'}, ${n.rueck}x zurück an der Linde, ${n.kniet} s bei Quendel gekniet`);
+  n.k.forEach((k, i) => { const h = n.h.filter(h => h[0] === i), o = {}; for (const t of h) o[t[2]] = (o[t[2]] || 0) + t[3]; aus.push(`  Kampf:    ${ortName(k[0])} ${k[3] ? 'gewonnen' : 'VERLOREN'} in ${k[2]} s, Leben ${k[4]}→${k[5]}, erlitten ${k[6]} (${k[7]}x${h.length ? ': ' + anteile(o) : ''}), ${h.filter(t => t[5]).length}x war ein Dash bereit, Dash ${k[8]}, besiegt ${k[9]}, Wellen ${k[10]}, dabei ${k[11] || 'nichts'}`); });
+  for (const f of n.fu) aus.push(`  Fund:     ${ortName(f[0])}: ${f[1]}${f[2] ? ' statt ' + f[2] : ''} nach ${f[3]} s`);
+  aus.push('  Schaden:  ' + anteile(n.scha) + `, Stämme trafen ${n.holz} Gegner`, `  Hiebe ${n.schlag[0]}, Abschlüsse ${n.schlag[1]}, Stiche ${n.schlag[2]}, ins Leere ${n.schlag[4]} | Dash ${n.dash}, benommen ${n.prall}x | läuft ${n.geht} %${n.fps ? ` | Bilder ${n.fps[0]}/s, tiefst ${n.fps[1]}` : ''}`);
+  const lang = n.o.filter(o => !o[4] && o[2] > 45); if (lang.length) aus.push('  Lange da: ' + lang.map(o => `${ortName(o[0])} ${Math.round(o[2])} s, davon ${o[3]} s stehend`).join(', '));
+  if (voll) aus.push('  Orte:     ' + n.o.map(o => `${min(o[1])} ${o[0]} ${Math.round(o[2])} s`).join(', '), '  Treffer:  ' + n.h.map(h => `Kampf ${h[0] + 1} ${h[1]} s ${h[2]} -${h[3]}→${h[4]}${h[5] ? ' Dash bereit' : ''}`).join('; ')); return aus;
+}
 function bericht(alle, voll) {
   // Reisen aus den Fassungen bis v0.1.7 hatten andere Karten und Gegner. Sie werden nur aufgezählt
-  const alt = alle.filter(n => n.art === 1), l = alle.filter(n => n.art !== 1), aus = alt.map(n => 'Alte Fassung, nicht gewertet: ' + G.Protokoll.kurz(n)), gaben = {}, wege = {}, summe = {}, ende = {}, stimmen = {}; let bereit = 0, treffer = 0;
+  const alt = alle.filter(n => n.art === 1), l = alle.filter(n => n.art === G.Protokoll.ART), aus = alle.filter(n => n.art === G.Protokoll.ERZAEHLT).flatMap(n => erzaehlt(n, voll)).concat(alt.map(n => 'Alte Fassung, nicht gewertet: ' + G.Protokoll.kurz(n))), gaben = {}, wege = {}, summe = {}, ende = {}, stimmen = {}; let bereit = 0, treffer = 0;
   for (const n of l) {
     aus.push(`Reise ${n.nr} (${n.f}): ${n.aus}${n.aus === 'sieg' ? '' : ' an ' + ort(n.wo)}${n.boss != null ? ', der Große hatte noch ' + n.boss + ' %' : ''} nach ${min(n.t)}, Leben ${n.rest}/${n.voll}, besiegt ${n.besiegt}, Münzen übrig ${n.muenzen}${n.ab ? ', Protokoll erst ab ' + min(n.ab) : ''}`);
     if (urteil(n)) aus.push('  Urteil:   ' + urteil(n));

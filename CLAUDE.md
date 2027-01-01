@@ -7,7 +7,7 @@ Action-Rollenspiel fürs Handy im Querformat: Ein Knappe trägt die Krone aus Fa
 - `npm run bauen` baut nach `dist/` (Einzeldatei und Seite). Direkt aus `src/` läuft das Spiel nicht, der Bilderbogen kommt erst beim Bauen dazu.
 - `npm test` alle Tests, einzeln `npm run test:regeln` und `npm run test:oberflaeche`. `LANGSAM=250 node --test tests/steuerung.test.js` stellt einen langsamen Rechner nach. So lassen sich Tests prüfen, die nur auf GitHub durchfallen. Für die beiden ganzen Durchläufe (`partie`, `erzaehlung`) ist das zu langsam, sie brauchen damit über zehn Minuten.
 - `npm run balance` misst die Schwierigkeit mit dem Testspieler, auch mit menschlicher Reaktionszeit. Nach jeder Änderung an Werten ausführen. `npm run balance -- gaben` zeigt, was jede Gabe wert ist (dauert einige Minuten), `-- boss` misst nur den letzten Kampf, `-- geschichte` den ersten Abschnitt der Geschichte, `--laeufe 100` misst genauer, `--voll` zeigt, wovon der Schaden kommt.
-- `npm run berichte` liest die Berichte, die der Nutzer aus dem Spiel an GitHub geschickt hat (`-- --voll` für jede Einzelheit). Vor Änderungen an der Balance ansehen, echte Reisen zählen mehr als der Testspieler. Einträge erst nach Rücksprache schließen.
+- `npm run berichte` liest die Berichte, die der Nutzer aus dem Spiel an GitHub geschickt hat (`-- --voll` für jede Einzelheit). Vor Änderungen an der Balance ansehen, echte Reisen und Kämpfe der Geschichte zählen mehr als der Testspieler. Einträge erst nach Rücksprache schließen.
 - `npm run figuren` rendert den Bilderbogen neu, danach `npm run symbole`. `node werkzeuge/ansehen.js ziel.png teil1,teil2` zeigt einzelne Modelle, ohne alles neu zu rendern.
 
 ## Zielplattform und Bedienung
@@ -85,7 +85,7 @@ Action-Rollenspiel fürs Handy im Querformat: Ein Knappe trägt die Krone aus Fa
 
 Der Abschnitt „Spiel“ beschreibt die Reise. Dieser hier sagt, wohin es geht, und gilt bei Widersprüchen für die Geschichte und alles Neue.
 
-**Gebaut ist Etappe 1:** Nackensteig, Hang, Kirschlichtung, Birkensteg, Kamm und Rastlinde, dazwischen drei gewürfelte Waldplätze. Quendel, Glücksfunde, Herzkirsche, Scheitern ohne Verlust, das Lied am Feuer. Es fehlen noch: der Prolog, Wilda und die neue Gunst, das Fragen, der Beistand, das Lager mit Menschen. Als Nächstes kommt Etappe 2, aber erst nach Rückmeldung des Nutzers zur Frage „Mag man das Kalb?“.
+**Gebaut ist Etappe 1:** Nackensteig, Hang, Kirschlichtung, Birkensteg, Kamm und Rastlinde, dazwischen drei gewürfelte Waldplätze. Quendel, Glücksfunde, Herzkirsche, Scheitern ohne Verlust, das Lied am Feuer. Es fehlen noch: der Prolog, Wilda und die neue Gunst, das Fragen, der Beistand, das Lager mit Menschen. Etappe 1 hat dem Nutzer gefallen, Etappe 2 ist freigegeben und kommt als Nächstes.
 
 - **Geschichte und Welt** stehen in `doku/geschichte.md` (zweite Fassung, freigegeben): Das Königreich lebt auf schlafenden, riesigen Hirschen. Der Knappe Jost bringt das Hirschkalb Quendel zum König. Erst tut er gehorsam das Falsche, dann ungehorsam das Richtige. Die Königsstadt geht am Ende verloren.
 - **Erster Abschnitt:** nur Prolog und Kapitel 1, in vier spielbaren Etappen. Der Plan steht in `doku/plan-kapitel-1.md` und ist freigegeben.
@@ -93,7 +93,9 @@ Der Abschnitt „Spiel“ beschreibt die Reise. Dieser hier sagt, wohin es geht,
 - **Gunst** (der Nutzer hat die Entscheidung abgegeben, sie ersetzt das Ziehen aus drei Gaben): Das Spiel ist keine Reise zum Wiederholen mehr, deshalb würfelt niemand mehr Gaben aus. Gaben bekommt man von Menschen und behält sie, auch nach einer Niederlage. Jede der vier Figuren hat je eine für Hieb, Abschluss, Dash und Beistand, zusammen 16. Wie viele man tragen darf, wächst mit der Geschichte von einer auf vier. Gewechselt wird an der Rastlinde und an Brunnen. Ränge, Stufen und Honigbrot entfallen, Bündnisse werden Freundschaften im Lager.
 - **Der Hirsch atmet:** Auf dem Hang und dem Kamm rutschen bei jedem Atemzug Stämme hinab, erst rot angekündigt. Sie treffen alle, auch Gegner, und machen sie benommen. Hinter Findlingen ist man sicher. Man kann Gegner also in die Bahn locken.
 - **Verschnaufen:** Jeder gewonnene Kampf heilt 25 Leben. In der Geschichte gibt es keine Münzen und keinen Krämer.
-- **Kein Bericht:** Die Geschichte schreibt kein Protokoll, der Bericht gehört nur zur Reise.
+- **Bericht der Geschichte:** Auch die Geschichte schreibt mit: jeder Kampf, jeder Treffer, jeder Fund und wie lange man wo war, dazu zwei freiwillige Fragen (Schwierigkeit, „Weißt du immer, wohin?“). Senden kann man ihn jederzeit, in der Pause, am Feuer und im Titel. Ein späterer Stand ersetzt den früheren.
+- **Nur vorwärts:** Auf dem Weg zur Linde wächst der Pfad hinter Jost zu, niemand läuft durch leere Orte. Umkehren geht nur, wo es etwas bringt: aus der Kirschlichtung, nach einer Niederlage zum verlorenen Kampf und von der Linde zu verpassten Kirschen. Zerschlagene Krüge bleiben an gewonnenen Orten zerschlagen.
+- **Niemand muss raten, ob er warten soll:** Bleibt Quendel irgendwo stehen, sagt Jost, wie es weitergeht, und das Kalb kommt von selbst nach.
 - **Glücksfunde:** „Menschen bleiben, Glück vergeht.“ Nach einem Kampf scharrt Quendel zwei Funde frei, man läuft zu einem, der andere versinkt. Kein Fenster, das Spiel hält nicht an. Funde sind gewürfelt, halten bis zum Ende des Abschnitts, auch nach einer Niederlage, und sind schwächer als Gaben. Wenn die Hirsche erwachen, gibt es keine mehr. Aus den acht Gaben nebenher wurden acht Funde.
 - **Feste Orte, gewürfelte Wege:** Orte der Geschichte sehen immer gleich aus. Die Kampfplätze dazwischen und ihre Gegner werden gewürfelt.
 - **Keine leeren Wege:** Nach höchstens 20 Sekunden Laufen geschieht etwas. Ein Test prüft das.

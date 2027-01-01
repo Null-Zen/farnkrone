@@ -2,22 +2,27 @@
 (function (G) {
   'use strict';
   const ORT = 'farnkrone.stand', DT = G.Kampf.DT, A = { stand: null, ansicht: 'titel', meldung: '', fassungNeu: false, tempo: 1, ansage: '', ansageT: 0, spielt: 'geschichte' };
-  let rest = 0, letzte = 0, vor = new Map(), laeuft = false, wirkungen = null, offenSeit = 0, vorher = 'titel', gespeichert = 0, gelaufen = 0, zeit = 0, schaukasten = null, P = null, bilder = null, verdeckt = 0, amTitel = true;
+  let rest = 0, letzte = 0, vor = new Map(), laeuft = false, wirkungen = null, offenSeit = 0, vorher = 'titel', gespeichert = 0, gelaufen = 0, zeit = 0, schaukasten = null, P = null, E = null, bilder = null, bilderE = null, verdeckt = 0, amTitel = true;
   // Zwei Spiele, ein Ablauf: die Geschichte und die Reise, jedes mit eigenem Zustand. A.spielt sagt, welches gerade dran ist
   const S = () => A.spielt === 'reise' ? A.stand.lauf : A.stand.geschichte, reise = () => A.spielt === 'reise', wuerfeln = () => (Math.random() * 2 ** 31) | 0, Pr = G.Protokoll, Aw = G.Auswertung, BILDER = () => ({ n: 0, t: 0, sn: 0, st: 0, tief: 0 });
 
   // ---------- Speichern ----------
-  function speichern() { try { localStorage.setItem(ORT, G.Stand.schreiben(A.stand)); } catch (e) { /* Speicher voll oder gesperrt: Es geht ohne weiter */ } Aw.sichern(P); }
+  function speichern() { try { localStorage.setItem(ORT, G.Stand.schreiben(A.stand)); } catch (e) { /* Speicher voll oder gesperrt: Es geht ohne weiter */ } Aw.sichern(P); Aw.sichern(E, true); }
   function laden() {
     let t = null; try { t = localStorage.getItem(ORT); } catch (e) { /* gesperrt */ } const { stand, meldung } = G.Stand.lesen(t, wuerfeln()); A.stand = stand;
     if (meldung === 'defekt' || meldung === 'zukunft') { try { localStorage.setItem(ORT + '.alt', t); } catch (e) { /* voll */ } }
     A.meldung = { defekt: 'Der alte Spielstand war nicht lesbar. Du fängst neu an.', zukunft: 'Der Spielstand stammt aus einer neueren Fassung. Du fängst neu an.', laufweg: 'Die angefangene Reise passte nicht mehr zu dieser Fassung.', geschichteweg: 'Der Stand deiner Geschichte passte nicht mehr zu dieser Fassung.' }[meldung] || '';
-    const l = A.stand.lauf; if (l && l.phase === 'ende') A.stand.lauf = null; else if (l) P = Pr.lesen(Aw.laufend(), l) || protokoll(); A.spielt = A.stand.lauf && !A.stand.geschichte ? 'reise' : 'geschichte';
+    const l = A.stand.lauf; if (l && l.phase === 'ende') A.stand.lauf = null; else if (l) P = Pr.lesen(Aw.laufend(), l) || protokoll(); if (A.stand.geschichte) E = Pr.leseErzaehlt(Aw.laufend(true), A.stand.geschichte) || mitschrift(); A.spielt = A.stand.lauf && !A.stand.geschichte ? 'reise' : 'geschichte';
   }
   // ---------- Protokoll für den Bericht ----------
   function protokoll() { bilder = BILDER(); return Pr.neu(A.stand.lauf, Math.random().toString(36).slice(2, 10), A.stand.reisen, G.FASSUNG || ''); }
+  // P schreibt die Reise mit, E die Geschichte
+  function mitschrift() { bilderE = BILDER(); return Pr.neuErzaehlt(A.stand.geschichte, Math.random().toString(36).slice(2, 10), A.stand.geschichten || 1, G.FASSUNG || ''); }
+  const mittel = b => b && b.t > 5 ? [b.n / b.t, b.tief || b.n / b.t] : null;
+  // Legt den jetzigen Stand der Geschichte zu den Berichten. Die ersten Sekunden sagen nichts aus
+  function festhalten() { if (E && A.stand.geschichte && E.schritte > 20 * 60) { Aw.merken(Pr.standErzaehlt(E, A.stand.geschichte, mittel(bilderE), G.FASSUNG || '')); return true; } return false; }
   // Schließt die Reise ab und merkt sie für den Bericht. Ganz kurze abgebrochene Reisen sagen nichts aus
-  function abschliessen() { if (!P) return; const b = bilder, n = Pr.ende(P, A.stand.lauf, b && b.t > 5 ? [b.n / b.t, b.tief || b.n / b.t] : null); P = null; if (n.aus !== 'auf' || n.t > 20) { Aw.merken(n); A.letzte = n.id; } }
+  function abschliessen() { if (!P) return; const n = Pr.ende(P, A.stand.lauf, mittel(bilder)); P = null; if (n.aus !== 'auf' || n.t > 20) { Aw.merken(n); A.letzte = n.id; } }
 
   // ---------- Fenster ----------
   function oeffnen(n) { A.ansicht = n || 'spiel'; if (!n || n === 'titel') amTitel = !!n; offenSeit = performance.now(); G.Menue.zeigen(n, A); if (n) G.Finger.loslassen(); else starten(); neuMalen(); }
@@ -37,15 +42,15 @@
   const TATEN = {
     // Eine angefangene Reise geht nie ungefragt verloren
     neu() { const l = A.stand.lauf; if (l && l.phase !== 'ende') oeffnen('aufbruch'); else beginnen(); }, beginn: beginnen,
-    geschichte() { A.spielt = 'geschichte'; if (S()) TATEN.weiter(); else TATEN.vornja(); }, vorn() { vorher = A.ansicht; oeffnen('vorn'); }, vornja() { A.spielt = 'geschichte'; A.stand.geschichte = G.Geschichte.neu(G.Stand.wuerfeln(A.stand), wuerfeln()); A.meldung = ''; angekommen(); speichern(); oeffnen(null); }, umsehen() { S().phase = 'lauf'; speichern(); oeffnen(null); },
+    geschichte() { A.spielt = 'geschichte'; if (S()) TATEN.weiter(); else TATEN.vornja(); }, vorn() { vorher = A.ansicht; oeffnen('vorn'); }, vornja() { festhalten(); A.spielt = 'geschichte'; A.stand.geschichten++; A.stand.geschichte = G.Geschichte.neu(G.Stand.wuerfeln(A.stand), wuerfeln()); E = mitschrift(); A.meldung = ''; angekommen(); speichern(); oeffnen(null); }, umsehen() { S().phase = 'lauf'; speichern(); oeffnen(null); },
     // Im Titel führt „weiter“ immer zur Reise, die Geschichte hat dort ihren eigenen Knopf
     weiter(was) { if (was === 'reise') A.spielt = 'reise'; G.Leinwand.neueSicht(); G.Menue.vergessen(); vor.clear(); oeffnen(passend()); }, pause() { if (A.ansicht !== 'spiel' || S().phase !== 'lauf') return; speichern(); oeffnen('pause'); },
     titel() { if (A.stand.lauf && A.stand.lauf.phase === 'ende') A.stand.lauf = null; if (!S()) A.spielt = A.stand.geschichte || !A.stand.lauf ? 'geschichte' : 'reise'; speichern(); G.Wirkung.zuruecksetzen(); G.Leinwand.neueSicht(); schaukasten = null; oeffnen('titel'); }, regeln() { vorher = A.ansicht; oeffnen('regeln'); }, zurueck() { oeffnen(vorher); },
-    urteil(frage, antwort) { Aw.urteilen(A.letzte, frage, antwort); oeffnen('ende'); },
-    bericht() { if (A.ansicht !== 'bericht') vorher = A.ansicht; A.kopiert = ''; packen(); }, gesendet() { const p = A.paket; if (p) setTimeout(() => { Aw.abhaken(p.linkIds); if (A.ansicht === 'bericht') packen(); }, 600); },
+    urteil(frage, antwort) { if (A.ansicht === 'bericht') { Aw.urteilen(E.id, frage, antwort); packen(); return; } Aw.urteilen(A.letzte, frage, antwort); oeffnen('ende'); },
+    bericht() { if (A.ansicht !== 'bericht') vorher = A.ansicht; festhalten(); A.erzaehlt = E ? E.id : ''; A.kopiert = ''; packen(); }, gesendet() { const p = A.paket; if (p) setTimeout(() => { Aw.abhaken(p.linkIds); if (A.ansicht === 'bericht') packen(); }, 600); },
     kopieren() { const p = A.paket; if (p) Aw.kopieren(p.text).then(ging => { A.kopiert = ging ? 'Kopiert. Du kannst den Text jetzt überall einfügen.' : 'Kopieren geht hier nicht.'; if (ging) Aw.abhaken(p.ids); if (A.ansicht === 'bericht') oeffnen('bericht'); }); },
     loeschen() { oeffnen('loeschen'); }, loeschenja() { Aw.loeschen(false); A.kopiert = ''; packen(); }, berichtda() { oeffnen('bericht'); },
-    leeren() { oeffnen('leeren'); }, leerenja() { P = null; G.Stand.zuruecksetzen(A.stand); Aw.loeschen(true); A.meldung = 'Alles ist zurückgesetzt.'; TATEN.titel(); A.meldung = ''; },
+    leeren() { oeffnen('leeren'); }, leerenja() { P = E = null; G.Stand.zuruecksetzen(A.stand); Aw.loeschen(true); A.meldung = 'Alles ist zurückgesetzt.'; TATEN.titel(); A.meldung = ''; },
     ton() { const o = A.stand.optionen; o.ton = !o.ton; G.Ton.schalten(o.ton); speichern(); oeffnen(A.ansicht); },
     karte(i) { if (performance.now() - offenSeit < 450) return; if (!waehlen(S(), +i)) return; speichern(); vor.clear(); oeffnen(passend()); }, erneuern() { speichern(); location.reload(); }
   };
@@ -89,9 +94,9 @@
     for (const e of l) { if (e.a === 'boss') G.Menue.banner(N[e.art].name, N[e.art].titel, true); if (e.a === 'findling' && s.ort.art === 'boss') sagen('Benommen! Jetzt zuschlagen', 2); if (e.a === 'weiter') g.wege = true; if (e.a === 'ruf') g.ruf = true; if (e.a === 'nimmt') g.fund = true; if (e.a === 'wahl') { g.lohn = true; begegnen(s); } }
   }
   function schritt() {
-    const s = S(), ein = Object.assign(G.Finger.lesen(), { ruf: A.ruf, kaufen: A.kaufen }); A.ruf = A.kaufen = false; merken(s); lernen(s, ein); const l = G.Kampf.schritt(s, ein); if (P && reise()) Pr.schritt(P, s, l); if (l.length) { G.Wirkung.aus(l, s); ansagen(l, s); }
+    const s = S(), ein = Object.assign(G.Finger.lesen(), { ruf: A.ruf, kaufen: A.kaufen }); A.ruf = A.kaufen = false; merken(s); lernen(s, ein); const l = G.Kampf.schritt(s, ein); if (P && reise()) Pr.schritt(P, s, l); else if (E && !reise()) Pr.erzaehlt(E, s, l); if (l.length) { G.Wirkung.aus(l, s); ansagen(l, s); }
     if (A.ansageT > 0) { A.ansageT -= DT; if (A.ansageT <= 0) A.ansage = ''; }
-    if (s.phase === 'abend') { speichern(); A.wahlT = A.tempo > 1 ? 0 : 1.6; } else if (s.phase === 'wahl') { speichern(); A.wahlT = A.tempo > 1 ? 0 : 0.3; } else if (s.phase === 'ende') { const b = A.stand.bilanz, e = s.ergebnis; abschliessen(); if (e.sieg) { b.siege++; b.beste = b.beste ? Math.min(b.beste, e.zeit) : e.zeit; } speichern(); }
+    if (s.phase === 'abend') { festhalten(); speichern(); A.wahlT = A.tempo > 1 ? 0 : 1.6; } else if (s.phase === 'wahl') { speichern(); A.wahlT = A.tempo > 1 ? 0 : 0.3; } else if (s.phase === 'ende') { const b = A.stand.bilanz, e = s.ergebnis; abschliessen(); if (e.sieg) { b.siege++; b.beste = b.beste ? Math.min(b.beste, e.zeit) : e.zeit; } speichern(); }
     if (s.zeit - gespeichert > 300 || s.zeit < gespeichert) { gespeichert = s.zeit; speichern(); }
   }
   const zwischen = anteil => e => { const v = vor.get(e.nr || 0); return v ? { x: v[0] + (e.x - v[0]) * anteil, y: v[1] + (e.y - v[1]) * anteil } : e; };
@@ -102,7 +107,7 @@
   function bildLauf(t) {
     if (!laeuft) return; requestAnimationFrame(bildLauf); if (!G.Leinwand.bereit()) return;
     if (A.ansicht !== 'spiel') { if (t - letzte < (A.ansicht === 'titel' ? 100 : 1e9) && !A.neu) return; A.neu = false; const dt = Math.min(0.1, (t - letzte) / 1000); letzte = t; zeit += dt; G.Wirkung.blenden(0); const s = hintergrund(), w = G.Wirkung.weiter(s, 0.001); w.blick = amTitel ? lagerblick(s) : null; G.Leinwand.malen(s, e => e, w, zeit); return; }
-    const echt = Math.max(0, (t - letzte) / 1000), dt = Math.min(0.1, echt); letzte = t; zeit += dt; const s = S(); if (s.phase === 'lauf' && reise()) zaehlen(echt);
+    const echt = Math.max(0, (t - letzte) / 1000), dt = Math.min(0.1, echt); letzte = t; zeit += dt; const s = S(); if (s.phase === 'lauf') zaehlen(echt);
     wechseln(s, dt * A.tempo); const v = A.tempo > 1 ? 1 : G.Wirkung.tempo(dt);
     if (s.phase === 'lauf' && v) { rest += dt * A.tempo * v; let n = 0; while (rest >= DT && n++ < 6 * A.tempo && A.ansicht === 'spiel' && s.phase === 'lauf') { rest -= DT; schritt(); } if (rest > DT) rest = 0; }
     const w = G.Wirkung.weiter(s, dt * Math.min(4, A.tempo) * (v || 0.15)); w.blick = null; G.Leinwand.malen(s, zwischen(s.phase === 'lauf' ? rest / DT : 1), w, zeit); G.Menue.werte(s, A.ansage);
@@ -111,8 +116,8 @@
   // Am Ende eines Weges wird es dunkel, am nächsten Ort wieder hell
   function wechseln(s, dt) { const b = G.Wirkung.blende(); if (s.phase !== 'wechsel') { if (b > 0) G.Wirkung.blenden(Math.max(0, b - dt * 3)); return; } if (b < 1) { G.Wirkung.blenden(Math.min(1, b + dt * (s.g && s.g.sinkt ? 0.85 : 5))); return; } G.Kampf.wechseln(s); angekommen(); speichern(); }
   // Bilder je Sekunde im Mittel und in der langsamsten Sekunde
-  function zaehlen(dt) { const b = bilder || (bilder = BILDER()); b.n++; b.t += dt; b.sn++; b.st += dt; if (b.st >= 1) { const f = b.sn / b.st; b.tief = b.tief ? Math.min(b.tief, f) : f; b.sn = b.st = 0; } }
-  function starten() { letzte = performance.now(); if (bilder) bilder.sn = bilder.st = 0; if (!laeuft) { laeuft = true; requestAnimationFrame(bildLauf); } }
+  function zaehlen(dt) { const b = reise() ? bilder || (bilder = BILDER()) : bilderE || (bilderE = BILDER()); b.n++; b.t += dt; b.sn++; b.st += dt; if (b.st >= 1) { const f = b.sn / b.st; b.tief = b.tief ? Math.min(b.tief, f) : f; b.sn = b.st = 0; } }
+  function starten() { letzte = performance.now(); for (const b of [bilder, bilderE]) if (b) b.sn = b.st = 0; if (!laeuft) { laeuft = true; requestAnimationFrame(bildLauf); } }
   const neuMalen = () => { A.neu = true; };
 
   // ---------- Rahmen ----------

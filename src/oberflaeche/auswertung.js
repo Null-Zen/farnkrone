@@ -1,14 +1,15 @@
-// Berichte der letzten Reisen: merken, verpacken, als Eintrag auf GitHub vorbereiten oder kopieren.
+// Berichte der letzten Reisen und der Geschichte: merken, verpacken, als Eintrag auf GitHub vorbereiten oder kopieren.
 // Das Spiel sendet nie von selbst. Es braucht darum keinen Schlüssel und läuft offline wie immer.
 (function (G) {
   'use strict';
-  const LAUFEND = 'farnkrone.protokoll', FERTIG = 'farnkrone.berichte', HOECHSTENS = 20;
+  const LAUFEND = 'farnkrone.protokoll', ERZAEHLT = 'farnkrone.protokoll.geschichte', FERTIG = 'farnkrone.berichte', HOECHSTENS = 20;
   const ZIEL = 'https://github.com/Null-Zen/farnkrone/issues/new', LAENGE = 7600;   // längere Adressen nimmt GitHub nicht an
   const lesen = (k, sonst) => { try { return JSON.parse(localStorage.getItem(k)) || sonst; } catch (e) { return sonst; } };
   const schreiben = (k, x) => { try { if (x == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(x)); } catch (e) { /* kein Speicher verfügbar */ } };
   // Gespeichert ist je Reise { n: Protokoll, weg: schon gesendet oder kopiert }
   const alle = () => { const l = lesen(FERTIG, []); return Array.isArray(l) ? l.filter(x => x && G.Protokoll.gut(x.n)) : []; };
-  const merken = n => schreiben(FERTIG, alle().concat({ n, weg: false }).slice(-HOECHSTENS));
+  // Gibt es den Bericht schon, ersetzt der neue Stand den alten. Das Urteil bleibt. Hat sich nichts getan, gilt er weiter als gesendet
+  const merken = n => { const l = alle(), i = l.findIndex(x => x.n.id === n.id); if (i < 0) { schreiben(FERTIG, l.concat({ n, weg: false }).slice(-HOECHSTENS)); return; } const alt = l[i]; if (alt.n.t === n.t && alt.n.aus === n.aus) return; l[i] = { n: alt.n.urteil ? Object.assign({}, n, { urteil: alt.n.urteil }) : n, weg: false }; schreiben(FERTIG, l); };
   const abhaken = ids => schreiben(FERTIG, alle().map(x => ids.includes(x.n.id) ? { n: x.n, weg: true } : x));
   // Löscht, was noch nicht gesendet ist, oder alles
   const loeschen = ganz => schreiben(FERTIG, ganz ? null : alle().filter(x => x.weg));
@@ -23,7 +24,8 @@
   }
   const FRAGE = 'Was ist dir aufgefallen? (freiwillig)';
   const text = async l => FRAGE + '\n\n\n\n' + l.map(G.Protokoll.kurz).join('\n') + '\n\n```\n' + await verpacken(l) + '\n```\n';
-  const adresse = (l, t) => ZIEL + '?title=' + encodeURIComponent('Bericht Reise ' + (l.length > 1 ? l[0].nr + ' bis ' : '') + l[l.length - 1].nr) + '&body=' + encodeURIComponent(t);
+  const titel = l => { const r = l.filter(n => n.art !== G.Protokoll.ERZAEHLT), g = l.filter(n => n.art === G.Protokoll.ERZAEHLT), teil = (was, q) => q.length ? `${was} ${q.length > 1 ? q[0].nr + ' bis ' : ''}${q[q.length - 1].nr}` : ''; return 'Bericht ' + [teil('Geschichte', g), teil('Reise', r)].filter(Boolean).join(', '); };
+  const adresse = (l, t) => ZIEL + '?title=' + encodeURIComponent(titel(l)) + '&body=' + encodeURIComponent(t);
   // Was als Nächstes hinausgeht: alles Ungesendete, sonst alles. In die Adresse kommen davon so viele, wie passen, die ältesten zuerst
   async function paket() {
     const da = alle(), neu = da.filter(x => !x.weg), l = (neu.length ? neu : da).map(x => x.n); if (!l.length) return null;
@@ -34,5 +36,5 @@
     try { await navigator.clipboard.writeText(t); return true; } catch (e) { /* dann auf die alte Art */ }
     const f = document.createElement('textarea'); f.value = t; f.style.cssText = 'position:fixed;top:0;opacity:0;user-select:text'; document.body.append(f); f.select(); f.setSelectionRange(0, t.length); let ging = false; try { ging = document.execCommand('copy'); } catch (e) { /* geht nicht */ } f.remove(); return ging;
   }
-  G.Auswertung = { alle, merken, abhaken, loeschen, urteilen, paket, kopieren, laufend: () => lesen(LAUFEND, null), sichern: p => schreiben(LAUFEND, p) };
+  G.Auswertung = { alle, merken, abhaken, loeschen, urteilen, paket, kopieren, laufend: geschichte => lesen(geschichte ? ERZAEHLT : LAUFEND, null), sichern: (p, geschichte) => schreiben(geschichte ? ERZAEHLT : LAUFEND, p) };
 })(globalThis.Farnkrone = globalThis.Farnkrone || {});

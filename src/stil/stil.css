@@ -166,6 +166,7 @@ button:active, a:active { transform: translateY(2px); filter: brightness(1.25); 
 .spalten .liste { width: min(350px, 44vw); }
 .spalten .anteil { width: 90px; }
 .fragen { display: flex; flex-direction: column; gap: 10px; text-align: left; }
+.fragen.zwei { flex-direction: row; justify-content: center; gap: 28px; margin: 4px 0; }
 .frage > div { display: flex; margin-top: 4px; }
 .antwort { min-height: 44px; min-width: 84px; padding: 2px 10px 5px; border: 2px solid var(--kante); margin-left: -2px; background: var(--tief); color: var(--leise); }
 .antwort.an { background: #632440; border-color: #e8a83c; color: var(--text); position: relative; }

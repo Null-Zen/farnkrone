@@ -1,5 +1,5 @@
 // Protokoll und Bericht: Was das Spiel verschickt, muss das Werkzeug wieder lesen können
-const test = require('node:test'), assert = require('node:assert/strict'), G = require('../werkzeuge/regeln-laden'), { spielen } = require('../werkzeuge/balance'), Werkzeug = require('../werkzeuge/auswertung');
+const test = require('node:test'), assert = require('node:assert/strict'), G = require('../werkzeuge/regeln-laden'), { spielen, erzaehlen } = require('../werkzeuge/balance'), Werkzeug = require('../werkzeuge/auswertung');
 const speicher = {}; globalThis.localStorage = { getItem: k => speicher[k] ?? null, setItem: (k, v) => { speicher[k] = String(v); }, removeItem: k => { delete speicher[k]; } };
 globalThis.Farnkrone = G; require('../src/oberflaeche/auswertung.js'); const Aw = G.Auswertung, Pr = G.Protokoll;
 // Eine ganze Reise mit Protokoll, so wie das Spiel es schreibt
@@ -31,4 +31,19 @@ test('Werkzeug: alte Berichte werden aufgezählt, Unsinn und Fremdes übergangen
   const packen = l => 'farnkrone-0:' + Buffer.from(JSON.stringify(l)).toString('base64url'), alt = { art: 1, id: 'x', nr: 3, f: 'v0.1.7', ort: 'wald', aus: 'tot', t: 200, besiegt: 12 }, l = Werkzeug.auspacken(packen([alt])); assert.equal(l.length, 1); assert.match(Werkzeug.bericht(l), /Alte Fassung, nicht gewertet: Reise 3/);
   const still = console.error; console.error = () => {}; try { for (const t of ['', 'farnkrone-1:kaputt', packen([{ art: 2, id: 'x', t: 5, aus: 'tot' }, { art: 9, id: 'y', t: 1, aus: 'tot' }, null, 5]), 'farnkrone-0:bnVsbA']) assert.deepEqual(Werkzeug.auspacken(t), []); } finally { console.error = still; }
   speicher['farnkrone.berichte'] = '{"a":1}'; assert.deepEqual(Aw.alle(), []); speicher['farnkrone.berichte'] = '[5,{"n":{}},null]'; assert.deepEqual(Aw.alle(), []);
+});
+// Die Geschichte mit Mitschrift, so wie das Spiel sie schreibt
+function geschichte(i, verzug, geschick, jeder = () => {}) { let E = null; const S = erzaehlen(900 + i, { verzug, geschick, bis: 60 * 60 * 25, jeder: (S, l) => { if (i > 2 && S.g.ort === 'wald2' && S.stand === 'kampf' && !S.g.gesehen.laub && S.gegner.length) { S.held.leben = Math.min(S.held.leben, 5); S.funde = S.funde.filter(f => f !== 'klee'); } if (l[0] && l[0].a === 'ort') return; if (!E) { E = Pr.neuErzaehlt(S, 'gesch' + i, i, 'v0.1.17'); E.ab = 0; } Pr.erzaehlt(E, S, l); jeder(E, S, l); } }); return { S, E, n: Pr.standErzaehlt(E, S, [59.6, 41.2], 'v0.1.18') }; }
+test('Geschichte: Kämpfe, Treffer und Funde stehen vollständig im Bericht, auch nach Niederlagen', () => {
+  let tot = 0; for (const [i, verzug, geschick] of [[1, 0, 1], [2, 18, 0], [3, 45, -0.55], [4, 45, -0.55]]) {
+    let sinkt = 0, weh = 0; const { S, E, n } = geschichte(i, verzug, geschick, (E, S, l) => { for (const e of l) { if (e.a === 'sinkt') sinkt++; if (e.a === 'verletzt') weh += e.wert; } }); tot += sinkt;
+    assert.equal(Pr.gut(n), true); assert.deepEqual([n.art, n.aus, n.wo, n.tot, n.fz, n.fps.join()], [3, 'fertig', 'linde', sinkt, 'v0.1.18', '60,41']); assert.equal(n.k.filter(k => k[3]).length, G.Geschichte.ABSCHNITT.length); assert.equal(n.k.filter(k => !k[3]).length, sinkt); assert.equal(n.h.length, S.bilanz.treffer); assert.equal(n.k.reduce((a, k) => a + k[7], 0), n.h.length); assert.equal(Math.round(n.k.reduce((a, k) => a + k[6], 0)), weh); assert.equal(n.k.reduce((a, k) => a + k[9], 0), n.besiegt);
+    for (const k of n.k) { assert.ok(k[4] > 0 && k[5] >= 0 && k[5] <= n.voll, k.join()); assert.match(k[10], /^[wsbWSB/]+$/); } assert.ok(n.fu.length === 4); for (const f of n.fu) assert.ok(G.Gunst.FUNDE[f[1]] && f[3] >= 0 && f[3] < 60, f.join()); assert.ok(n.o.length >= 9); assert.doesNotMatch(JSON.stringify(n), /null|NaN/);
+    assert.deepEqual(Pr.leseErzaehlt(JSON.parse(JSON.stringify(E)), S), JSON.parse(JSON.stringify(E))); assert.equal(Pr.leseErzaehlt(E, G.Geschichte.neu(1)), null);
+  } assert.ok(tot > 0, 'keine Niederlage dabei, der Test prüft sie also nicht');
+});
+test('Geschichte senden: auch mittendrin, der spätere Stand ersetzt den früheren, passt in eine Adresse', async () => {
+  Aw.loeschen(true); let mitte = null; const { n } = geschichte(3, 45, -0.55, (E, S) => { if (!mitte && S.g.ort === 'wald2' && S.stand === 'kampf') mitte = Pr.standErzaehlt(E, S, null, 'v0.1.17'); }); assert.equal(mitte.aus, 'mitten'); Aw.merken(mitte); Aw.urteilen(mitte.id, 'weg', 'nein'); let p = await Aw.paket(); assert.ok(p.link.includes('Bericht%20Geschichte%203')); Aw.abhaken(p.linkIds); Aw.merken(mitte); assert.equal((await Aw.paket()).neu, 0, 'nichts Neues geschehen');
+  Aw.merken(n); p = await Aw.paket(); assert.deepEqual([p.neu, p.ids.length, p.linkIds.length], [1, 1, 1]); assert.ok(p.link.length <= 7600, `${p.link.length} Zeichen`); const l = Werkzeug.auspacken(new URL(p.link).searchParams.get('body')); assert.equal(l[0].aus, 'fertig'); assert.equal(l[0].urteil.weg, 'nein', 'das Urteil bleibt');
+  const t = Werkzeug.bericht(l, true); assert.match(t, /Geschichte 3 \(v0.1.17 bis v0.1.18\): am Feuer angekommen/); assert.match(t, /VERLOREN/); assert.match(t, /Weg klar: oft nicht/); assert.match(t, /Der Nackenkamm \(kamm\) gewonnen/); assert.doesNotMatch(t, /undefined|NaN/); assert.equal(Werkzeug.anmerkungen(p.text), ''); if (process.env.ZEIGEN) console.log(t, p.link.length);
 });

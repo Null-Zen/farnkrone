@@ -29,7 +29,7 @@ Der Plan für das ganze erste Kapitel steht in `doku/plan-kapitel-1.md`. Er verr
 
 ## Bericht senden
 
-Nach einer Reise lässt sich im Spiel ein Bericht öffnen: ein fertig ausgefüllter Eintrag hier auf GitHub, den man nur noch abschickt. Er ist öffentlich und enthält nur Werte aus dem Spiel. Von selbst sendet das Spiel nie etwas.
+Nach einer Reise und jederzeit in der Geschichte (Pause, dann „Bericht“) lässt sich im Spiel ein Bericht öffnen: ein fertig ausgefüllter Eintrag hier auf GitHub, den man nur noch abschickt. Er ist öffentlich und enthält nur Werte aus dem Spiel. Von selbst sendet das Spiel nie etwas.
 
 ## Entwickeln
 

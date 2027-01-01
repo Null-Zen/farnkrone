@@ -129,7 +129,7 @@ Gesprochen wird in Sprechblasen über den Köpfen. Wichtige Figuren bekommen daz
 
 ## 5. Die Orte
 
-Zwischen den Orten steht man an Wegweisern und kann auch umkehren. Gewonnene Plätze bleiben ruhig. Zwischen zwei Orten der Geschichte liegt meist ein gewürfelter Weg mit einem Kampf.
+Zwischen den Orten steht man an Wegweisern. Auf dem Weg zur Linde geht es nur vorwärts, hinter Jost wächst der Pfad zu (Rückmeldung des Nutzers: leere Orte noch einmal zu sehen bringt nichts). Ab der Linde kann man hin und her gehen. Gewonnene Plätze bleiben ruhig. Zwischen zwei Orten der Geschichte liegt meist ein gewürfelter Weg mit einem Kampf.
 
 **Prolog**
 

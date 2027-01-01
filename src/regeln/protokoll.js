@@ -1,4 +1,4 @@
-// Protokoll einer Reise für den Bericht. Liest nur mit und verändert nie den Stand. Enthält ausschließlich Spielwerte.
+// Protokoll einer Reise oder der Geschichte für den Bericht. Liest nur mit und verändert nie den Stand. Enthält ausschließlich Spielwerte.
 //   art 2, id, nr, f, saat        Aufbau, Kennung, wievielte Reise, Fassung, Saat der Orte
 //   g     je Ort: [Nummer, Art, Thema, Belohnung, Hauptmann 0|1, Beginn in s, Dauer, Leben davor, danach, erlitten, Treffer, Dashs, besiegt]
 //   k     je Wahl: [Sekunde, gunst | stein | brot, wer oder '', [angeboten als Kennung:Rang, bei Stufen mit + dahinter], gewählt, Bedenkzeit in s]
@@ -8,11 +8,18 @@
 //   rufe, kauf [Waren]            geht  Prozent der Zeit in Bewegung
 //   Am Ende: aus (sieg, tot, auf = aufgegeben), t, rest (Leben), voll, besiegt, wo (Nummer des Ortes), boss (Rest in Prozent), hat (Gaben), kunst, scha (Schaden je Quelle), muenzen, fps
 //   urteil  { schwer: leicht | passt | schwer, karten: klar | gut | wirr }, freiwillig danach angetippt
-// Die Geschichte schreibt kein Protokoll. Ihre Angriffe (Stämme) und Funde kommen hier deshalb nicht vor
+// Die Geschichte (art 3) hat ein eigenes Protokoll. Man kann es jederzeit senden, auch mittendrin, der spätere Stand ersetzt den früheren
+//   o     je Aufenthalt: [Ort, Beginn in s, Dauer, davon stehend, k = es wurde gekämpft]
+//   k     je Kampf: [Ort, Beginn in s, Dauer, gewonnen 0|1, Leben davor, danach ohne das Verschnaufen, erlitten, Treffer, Dashs, besiegt, Wellen, was Jost dabeihatte]
+//   h     Treffer: [Nummer des Kampfs, Sekunde darin, wovon, wie viel, Leben danach, Dashs auf Vorrat]
+//   fu    Funde: [Ort, genommen, liegen gelassen oder '', Bedenkzeit in s]
+//   schlag, prall, dash, geht, scha, fps  wie oben, im Schaden auch stamm und feuerstein      holz  so viele Gegner trafen die Stämme
+//   kniet Sekunden bei Quendel, tot verlorene Kämpfe, weg [versteckter Pfad gefunden, Kirsche gegessen], rueck Besuche an der Linde
+//   aus   fertig | mitten, wo Ort, urteil { schwer, weg: ja | meist | nein }
 // Berichte mit art 1 stammen aus den Fassungen bis v0.1.7 und bleiben lesbar
 (function (G) {
   'use strict';
-  const ART = 2, HOECHST = { k: 40, h: 200, g: 14, w: 14, kauf: 12 }, FELDER = ['g', 'k', 'w', 'h', 'schlag', 'kauf'];
+  const ART = 2, ERZAEHLT = 3, HOECHST = { k: 40, h: 200, g: 14, w: 14, kauf: 12, o: 80, fu: 20 }, FELDER = ['g', 'k', 'w', 'h', 'schlag', 'kauf'];
   const sek = S => Math.round(S.zeit / 6) / 10, leben = S => Math.max(0, Math.round(S.held.leben)), dazu = (P, feld, zeile) => { if (P[feld].length < HOECHST[feld]) P[feld].push(zeile); }, erlitten = P => P.h.reduce((a, h) => a + h[2], 0);
   const neu = (S, id, nr, fassung) => ({ art: ART, id, nr, f: fassung, saat: S.saat, ab: S.zeit, g: [], k: [], w: [], h: [], schlag: [0, 0, 0, 0, 0], kauf: [], prall: 0, rufe: 0, dash: 0, lief: 0, schritte: 0, platz: null });
   function platzEnde(P, S) { const p = P.platz; if (!p) return; dazu(P, 'g', [p.nr, p.art, p.thema, p.lohn, p.haupt, p.ab, Math.round((sek(S) - p.ab) * 10) / 10, p.leben, leben(S), erlitten(P) - p.erlitten, P.h.length - p.h, P.dash - p.dash, S.bilanz.besiegt - p.besiegt]); P.platz = null; }
@@ -34,11 +41,35 @@
       hat: Object.entries(S.gaben).map(([id, g]) => id + ':' + g.r + (g.s > 1 ? '+' + (g.s - 1) : '')), kunst: S.kunst.slice(), scha: Object.fromEntries(Object.entries(S.bilanz.schaden).map(([q, x]) => [q, Math.round(x)])), schlag: P.schlag, prall: P.prall, rufe: P.rufe, dash: P.dash, kauf: P.kauf, geht: Math.round(P.lief / Math.max(1, P.schritte) * 100), g: P.g, k: P.k, w: P.w, h: P.h };
     const b = S.gegner.find(e => G.KI.gegner.ARTEN[e.art].gross); if (b && !sieg) l.boss = Math.max(0, Math.round(b.leben / b.voll * 100)); if (P.ab) l.ab = Math.round(P.ab / 60); if (bilder) l.fps = bilder.map(Math.round); return l;
   }
+  // ---------- Die Geschichte ----------
+  const zehntel = x => Math.round(x * 10) / 10, dabei = S => S.funde.join('+');
+  const neuErzaehlt = (S, id, nr, fassung) => ({ art: ERZAEHLT, id, nr, f: fassung, saat: S.saat, ab: S.zeit, o: [], k: [], h: [], fu: [], schlag: [0, 0, 0, 0, 0], prall: 0, holz: 0, dash: 0, lief: 0, kniet: 0, schritte: 0, tot: 0, platz: null, kampf: null, seit: 0 });
+  const aufenthalt = (P, S) => [P.platz.id, P.platz.ab, zehntel(sek(S) - P.platz.ab), Math.round(P.platz.steht / 60), P.platz.k];
+  function erzaehlt(P, S, ereignisse) {
+    P.schritte++; const h = S.held, id = S.g.ort; if (h.geht) P.lief++; if (h.kniet) P.kniet++;
+    if (!P.platz || P.platz.id !== id) { if (P.platz) dazu(P, 'o', aufenthalt(P, S)); P.platz = { id, ab: sek(S), steht: 0, k: 0 }; } if (!h.geht && h.sprint <= 0) P.platz.steht++;
+    if (S.stand === 'kampf' && !P.kampf) { P.platz.k = 1; P.kampf = { id, ab: sek(S), leben: leben(S), dash: P.dash, besiegt: S.bilanz.besiegt, weh: 0, treffer: 0, dabei: dabei(S) }; }
+    let geheilt = 0; for (const e of ereignisse) {
+      if (e.a === 'verletzt') { const k = P.kampf; if (k) { k.weh += e.wert; k.treffer++; } dazu(P, 'h', [k ? P.k.length : -1, k ? zehntel(sek(S) - k.ab) : 0, e.was, e.wert, leben(S), h.dashs]); } else if (e.a === 'sprint') P.dash++; else if (e.a === 'prall') P.prall++; else if (e.a === 'heilung') geheilt += e.wert;
+      else if (e.a === 'treffer') { if (e.quelle === 'stamm') P.holz++; } else if (e.a === 'schlag') { P.schlag[e.art === 'schluss' ? 1 : e.art === 'stich' ? 2 : 0]++; P.schlag[3] += e.n; if (!e.n) P.schlag[4]++; }
+      else if (e.a === 'fund') P.seit = P.seit || sek(S); else if (e.a === 'nimmt') { const o = ereignisse.find(q => q.a === 'versinkt'); dazu(P, 'fu', [id, e.id, o ? o.id : '', zehntel(sek(S) - P.seit)]); P.seit = 0; }
+      if (P.kampf && (e.a === 'geschafft' || e.a === 'sinkt')) { const k = P.kampf, sieg = e.a === 'geschafft'; if (!sieg) P.tot++; dazu(P, 'k', [k.id, k.ab, zehntel(sek(S) - k.ab), sieg ? 1 : 0, k.leben, leben(S) - (sieg ? geheilt : 0), k.weh, k.treffer, P.dash - k.dash, S.bilanz.besiegt - k.besiegt, S.wellen.join('/'), k.dabei]); P.kampf = null; }
+    }
+  }
+  // Der Stand, wie er gerade ist. Verändert das laufende Protokoll nicht
+  function standErzaehlt(P, S, bilder, fassung) {
+    const g = S.g, l = { art: ERZAEHLT, id: P.id, nr: P.nr, f: P.f, saat: P.saat, aus: g.fertig ? 'fertig' : 'mitten', t: Math.round(S.zeit / 60), wo: g.ort, rest: leben(S), voll: S.held.voll, besiegt: S.bilanz.besiegt, tot: P.tot, hat: dabei(S), weg: [g.offen ? 1 : 0, g.kirsche ? 1 : 0], rueck: g.rueck, kniet: Math.round(P.kniet / 60),
+      scha: Object.fromEntries(Object.entries(S.bilanz.schaden).map(([q, x]) => [q, Math.round(x)])), schlag: P.schlag, prall: P.prall, holz: P.holz, dash: P.dash, geht: Math.round(P.lief / Math.max(1, P.schritte) * 100), o: P.platz ? P.o.concat([aufenthalt(P, S)]) : P.o, k: P.k, h: P.h, fu: P.fu };
+    if (fassung && fassung !== P.f) l.fz = fassung; if (P.ab) l.ab = Math.round(P.ab / 60); if (bilder) l.fps = bilder.map(Math.round); return JSON.parse(JSON.stringify(l));
+  }
+  const leseErzaehlt = (roh, S) => roh && roh.art === ERZAEHLT && S && ['o', 'k', 'h', 'fu', 'schlag'].every(f => Array.isArray(roh[f])) && ['tot', 'kniet', 'holz', 'prall', 'dash', 'lief', 'schritte', 'ab'].every(f => Number.isFinite(roh[f])) && roh.saat === S.saat && Math.abs(roh.schritte + roh.ab - S.zeit) < 2 ? roh : null;
+
   // Liest ein gespeichertes laufendes Protokoll. Passt es nicht zur Reise, beginnt ein neues
   const lesen = (roh, S) => roh && roh.art === ART && S && FELDER.every(f => Array.isArray(roh[f])) && roh.saat === S.saat && Number.isFinite(roh.schritte) && Math.abs(roh.schritte + roh.ab - S.zeit) < 2 ? roh : null;
   // Taugt ein gespeicherter Bericht noch zum Senden?
-  const gut = n => !!n && !!n.id && (n.art === 1 || n.art === ART) && Number.isFinite(n.t) && ['sieg', 'tot', 'auf'].includes(n.aus);
+  const gut = n => !!n && !!n.id && Number.isFinite(n.t) && (n.art === ERZAEHLT ? ['fertig', 'mitten'].includes(n.aus) && !!G.Geschichte.ORTE[n.wo] && ['o', 'k', 'h', 'fu', 'schlag', 'weg'].every(f => Array.isArray(n[f])) : (n.art === 1 || n.art === ART) && ['sieg', 'tot', 'auf'].includes(n.aus));
   // Eine Zeile zum Lesen, ohne Zeichen, die in einer Adresse viel Platz brauchen
-  const kurz = l => `Reise ${l.nr}, ${l.f}, ${Math.floor(l.t / 60)}.${String(l.t % 60).padStart(2, '0')} min, ${{ sieg: 'gewonnen', tot: 'gefallen', auf: 'aufgegeben' }[l.aus]}${l.art === ART && l.aus !== 'sieg' ? ' an Ort ' + (l.wo + 1) : ''}, ${l.besiegt} besiegt`;
-  G.Protokoll = { ART, neu, schritt, karte, ende, lesen, gut, kurz, URTEILE: { schwer: { leicht: 'zu leicht', passt: 'passt', schwer: 'zu schwer' }, karten: { klar: 'zu klar', gut: 'spannend', wirr: 'unklar' } } };
+  const dauer = t => `${Math.floor(t / 60)}.${String(t % 60).padStart(2, '0')} min`;
+  const kurz = l => l.art === ERZAEHLT ? `Geschichte ${l.nr}, ${l.fz || l.f}, ${dauer(l.t)}, ${l.aus === 'fertig' ? 'am Feuer angekommen' : 'bis ' + G.Geschichte.name(null, l.wo)}, ${l.tot}x gefallen` : `Reise ${l.nr}, ${l.f}, ${dauer(l.t)}, ${{ sieg: 'gewonnen', tot: 'gefallen', auf: 'aufgegeben' }[l.aus]}${l.art === ART && l.aus !== 'sieg' ? ' an Ort ' + (l.wo + 1) : ''}, ${l.besiegt} besiegt`;
+  G.Protokoll = { ART, ERZAEHLT, neuErzaehlt, erzaehlt, standErzaehlt, leseErzaehlt, neu, schritt, karte, ende, lesen, gut, kurz, URTEILE: { schwer: { leicht: 'zu leicht', passt: 'passt', schwer: 'zu schwer' }, karten: { klar: 'zu klar', gut: 'spannend', wirr: 'unklar' }, weg: { ja: 'ja', meist: 'meistens', nein: 'oft nicht' } } };
 })(globalThis.Farnkrone = globalThis.Farnkrone || {});

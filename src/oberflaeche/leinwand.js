@@ -96,7 +96,7 @@ int x=q.x&3,y=q.y&3,s=((x^y)&1)*8+(y&1)*4+(((x^y)>>1)&1)*2+((y>>1)&1);o=vec4(flo
     if (z && zu !== 'lauf') return `${e.art}_${zu}${Math.floor(t / 4) % z}_${r}`; const n = zahl(e.art + '_lauf'); return `${e.art}_lauf${e.geht || A.steht ? Math.floor(t / (A.steht ? 56 : A.gross ? 44 : 32) * n) % n : 0}_${r}`;
   }
   // Quendel: Wie es steht, sagt, was es gerade tut. Im Kampf duckt es sich oder horcht dorthin, wo die nächste Welle herauskommt
-  const AM_ZIEL = { schnuppert: 'scharrt', bett: 'liegt', droht: 'droht' }, HALTUNG = { scharrt: 'scharrt', frisst: 'frisst', schlaeft: 'schlaeft', döst: 'schlaeft', genießt: 'geniesst', huepft: 'huepft' };
+  const AM_ZIEL = { schnuppert: 'scharrt', stöbert: 'scharrt', bett: 'liegt', droht: 'droht' }, HALTUNG = { scharrt: 'scharrt', frisst: 'frisst', schlaeft: 'schlaeft', döst: 'schlaeft', genießt: 'geniesst', huepft: 'huepft' };
   function quendelBild(S) {
     const q = S.q, r = richtung(q.w), t = S.zeit; if (q.springt > 0) return `quendel_huepft0_${r}`; if (q.geht) return `quendel_lauf${Math.floor(t / 4) % 6}_${r}`; if (q.tut === 'versteckt') return `quendel_${q.angst || !S.kommt || S.warten > 0 ? 'duckt' : 'horcht'}0_${r}`;
     const h = HALTUNG[q.tut] || AM_ZIEL[q.tut]; if (h) return `quendel_${h}${Math.floor(t / 9) % zahl('quendel_' + h)}_${r}`; return `quendel_steht${t % 170 < 9 ? 2 : Math.floor(t / 34) % 2}_${r}`;

@@ -1,6 +1,6 @@
 // Quendel, das Hirschkalb. S.q = { x, y, w, tut, t, dann, ziel, geht, klemmt, springt }
 // Kein Gegner trifft es, es versperrt niemandem den Weg, und es bleibt nie hängen: Klemmt es, springt es einfach darüber.
-// tut: bockt | folgt | vor (läuft voraus) | versteckt | sucht | scharrt | frisst | droht | schnuppert | genießt | schlaeft | bett | huepft | schaut | nickt (läuft auf die Brücke) | döst
+// tut: bockt | folgt | vor (läuft voraus) | versteckt | sucht | scharrt | frisst | droht | schnuppert | genießt | schlaeft | bett | huepft | schaut | nickt (läuft auf die Brücke) | döst | stöbert (am Eimer)
 (function (G) {
   'use strict';
   const { zahl, waehle } = G.Zufall, R = G.Raum, DT = 1 / 60, TEMPO = 4.7, EILIG = 6.4;
@@ -25,7 +25,7 @@
     folgt(S, L, q, h) {
       const d = R.abstand(q, h); q.ruht = h.geht || h.sprint > 0 ? 0 : q.ruht + DT; const halt = q.ruht > 0.8 ? 0.85 : 1.5;
       if (d > halt) laufen(S, L, q, h, d > 3.4 ? EILIG : d > 2 ? TEMPO + 0.5 : TEMPO * 0.8); else q.w += R.winkel(zum(q, h), q.w) * 0.08;
-      if (S.zu === 'geheim' && S.stand === 'offen') { tun(q, 'schnuppert', 0); return; }
+      if (S.zu === 'geheim' && S.stand === 'offen' && !S.g.gesehen.spur) { tun(q, 'schnuppert', 0); q.ruht = 0; return; }
       if (q.ruht > 0.9 && d <= 1 && !h.sitzt && h.leben > 0) { tun(q, 'genießt', 0); h.kniet = true; h.w = zum(h, q); }
     },
     vor(S, L, q, h) { const t = L.tueren[0], d = R.abstand(q, t.davor); if (d > 0.5) laufen(S, L, q, t.davor, EILIG); else q.w += R.winkel(zum(q, h), q.w) * 0.1; },
@@ -37,8 +37,9 @@
     nickt(S, L, q) { if (R.abstand(q, q.ziel) > 0.2) laufen(S, L, q, q.ziel, EILIG); }, döst() {},
     sucht(S, L, q) { laufen(S, L, q, q.ziel, EILIG); }, scharrt(S, L, q, h, K) { if (S.zeit % 9 === 0) K.melden(S, { a: 'scharrt', x: q.x, y: q.y }); }, frisst() {}, huepft() {},
     droht(S, L, q) { if (R.abstand(q, q.ziel) > 0.3) laufen(S, L, q, q.ziel, EILIG * 1.15); },
-    // Steht vor dem versteckten Pfad und riecht daran, bis der Knappe kommt
-    schnuppert(S, L, q) { if (S.zu !== 'geheim') { tun(q, 'folgt', 0); return; } const t = L.tueren[G.Geschichte.ORTE[S.g.ort].geheim], z = { x: t.davor.x - 0.9, y: t.davor.y - 0.5 }; if (R.abstand(q, z) > 0.4) laufen(S, L, q, z, TEMPO); else q.w += R.winkel(zum(q, t.tor), q.w) * 0.1; },
+    stöbert(S, L, q) { if (R.abstand(q, q.ziel) > 0.3) laufen(S, L, q, q.ziel, TEMPO); },
+    // Steht vor dem versteckten Pfad und riecht daran, bis Jost es ruft
+    schnuppert(S, L, q, h, K) { if (S.zu !== 'geheim') { tun(q, 'folgt', 0); return; } const t = L.tueren[G.Geschichte.ORTE[S.g.ort].geheim], z = { x: t.davor.x - 0.9, y: t.davor.y - 0.5 }; if (R.abstand(q, z) > 0.4) laufen(S, L, q, z, EILIG); else { q.ruht += DT; q.w += R.winkel(zum(q, t.tor), q.w) * 0.1; if (S.zeit % 40 === 0) K.melden(S, { a: 'raschelt', x: t.tor.x, y: t.tor.y }); } },
     genießt(S, L, q, h, K) { q.ruht += DT; if (S.zeit % 70 === 0) K.melden(S, { a: 'duftet', x: q.x, y: q.y }); if (h.geht || h.sprint > 0 || R.abstand(q, h) > 1.6) { h.kniet = false; tun(q, 'folgt', 0); q.ruht = 0; } else if (q.ruht > 8) { h.kniet = false; tun(q, 'schlaeft', 0); K.melden(S, { a: 'schlaeft', x: q.x, y: q.y }); } },
     // Schläft im Stehen. Erst wenn der Knappe ein Stück weg ist, merkt es das
     schlaeft(S, L, q, h, K) { if (R.abstand(q, h) > 2.6) { q.ruht = 0; tun(q, 'schaut', 0.5); K.melden(S, { a: 'erschrickt', x: q.x, y: q.y }); } },

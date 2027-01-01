@@ -4,7 +4,7 @@
   const $ = s => document.querySelector(s), Gu = G.Gunst, Sw = G.Schwert, Lv = G.Level, GABEN = Gu.GABEN, ARTEN = G.KI.gegner.ARTEN;
   const bild = (n, k = '') => `<i class="zeichen ${k}" style="background-image:url(${G.Leinwand.ausschnitt(n)})"></i>`, figur = (n, k = '') => `<i class="figur ${k}" style="background-image:url(${G.Leinwand.ausschnitt(n)})"></i>`, uhr = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   const kopfzeile = (t, u) => `<h2>${t}</h2>${u ? `<p class="unter">${u}</p>` : ''}`, knopf = (tat, t, k = '') => `<button class="knopf ${k}" data-tat="${tat}">${t}</button>`, ton = A => knopf('ton', 'Ton ' + (A.stand.optionen.ton ? 'an' : 'aus'));
-  const reisen = n => n === 1 ? 'eine Reise' : n + ' Reisen', offen = A => A.stand.lauf && A.stand.lauf.phase !== 'ende', punkte = (n, von) => '<u>' + Array.from({ length: von }, (_, i) => `<s class="${i < n ? 'an' : ''}"></s>`).join('') + '</u>';
+  const berichte = n => n === 1 ? 'ein Bericht' : n + ' Berichte', offen = A => A.stand.lauf && A.stand.lauf.phase !== 'ende', punkte = (n, von) => '<u>' + Array.from({ length: von }, (_, i) => `<s class="${i < n ? 'an' : ''}"></s>`).join('') + '</u>';
   // Farbe einer Gabe: die ihres Fürsprechers, bei einem Bündnis beide
   const farben = id => { const g = GABEN[id]; return (g.bund || [g.von, g.von]).map(w => '#' + Gu.LEUTE[w].farbe); }, stil = id => { const [a, b] = farben(id); return `--a:${a};--b:${b}`; };
   const PLAETZE = ['hieb', 'schluss', 'dash', 'ruf'], ortName = nr => Lv.LAENDER[Lv.landVon(nr)].name;
@@ -17,6 +17,9 @@
   const weg = (bis, sieg) => Lv.REISE.map((a, i) => `<s class="${a}${i < bis || sieg ? ' da' : ''}${i === bis && !sieg ? ' hier' : ''}"></s>`).join('');
   const sicher = (titel, text, ja, nein) => `<div class="wahl">${kopfzeile(titel)}<p class="text">${text} Das lässt sich nicht rückgängig machen.</p><div class="reihe">${knopf(ja, 'Löschen', 'hell')}${knopf(nein, 'Abbrechen')}</div></div>`;
   const TOD = { wolf: 'von einem Grauwolf', strolch: 'von einem Strolch', pfeil: 'von einem Pfeil', topf: 'von einem Feuertopf', feuer: 'von den Flammen', schildner: 'von einem Schildknecht', kraehe: 'von einer Krähe', fass: 'von einem Pulverfass', zoellnerrund: 'vom Rundschlag des Zöllners', schlagbaum: 'vom Schlagbaum', sack: 'von einem Münzsack', ausfall: 'vom Ausfall des Ritters', breitschlag: 'vom Breitschlag des Ritters', ring: 'vom Erdstoß des Ritters', klinge: 'von den Klingen des Ritters', schwert: 'von einem fallenden Schwert' };
+
+  // Freiwillige Frage zu einem Bericht
+  const frage = (x, f, t) => `<div class="frage"><span>${t}</span><div>${Object.entries(G.Protokoll.URTEILE[f]).map(([k, w]) => `<button class="antwort${x.urteil && x.urteil[f] === k ? ' an' : ''}" data-tat="urteil:${f}:${k}">${w}</button>`).join('')}</div></div>`;
 
   // ---------- Auswahl ----------
   function karte(S, k, i) {
@@ -32,7 +35,7 @@
       const b = A.stand.bilanz, g = A.stand.geschichte, siege = `${b.siege} ${b.siege === 1 ? 'Sieg' : 'Siege'} auf der Reise, beste Zeit ${uhr(b.beste)}`, stand = g ? '' : !A.stand.reisen ? 'Bring das Kalb zum König. Halte nicht an. Frag nicht.' : b.siege ? siege : b.versuche ? `Weiteste Reise: Ort ${b.weit} von ${Lv.REISE.length}` : 'Trag die Krone aus Farn über die Grenzbrücke.';
       return `<div class="titel"><h1>Farnkrone</h1><p class="stand">${stand || (b.siege ? siege : '')}</p>${A.meldung ? `<p class="meldung">${A.meldung}</p>` : ''}${A.fassungNeu ? knopf('erneuern', 'Neue Fassung laden', 'hell') : ''}
         <div class="reihe">${knopf('geschichte', g ? `Weiterspielen <small>${Ge.name(g, g.g.ort).replace(/^(Der|Die|Das) /, '')}</small>` : 'Geschichte beginnen', 'hell gross')}${offen(A) ? knopf('weiter:reise', `Reise fortsetzen <small>Ort ${A.stand.lauf.ort.nr + 1}</small>`, 'gross') : knopf('neu', 'Auf Reise gehen', 'gross')}</div>
-        <div class="reihe klein">${offen(A) ? knopf('neu', 'Neue Reise') : ''}${knopf('regeln', 'Regeln')}${ton(A)}${G.Auswertung.alle().length ? knopf('bericht', 'Bericht senden') : ''}${A.stand.reisen || g || G.Auswertung.alle().length ? knopf('leeren', 'Zurücksetzen') : ''}</div><small>${G.FASSUNG || ''}</small></div>`;
+        <div class="reihe klein">${offen(A) ? knopf('neu', 'Neue Reise') : ''}${knopf('regeln', 'Regeln')}${ton(A)}${G.Auswertung.alle().length || g ? knopf('bericht', 'Bericht senden') : ''}${A.stand.reisen || g || G.Auswertung.alle().length ? knopf('leeren', 'Zurücksetzen') : ''}</div><small>${G.FASSUNG || ''}</small></div>`;
     },
     aufbruch() { return `<div class="wahl">${kopfzeile('Neu aufbrechen?')}<p class="text">Deine angefangene Reise endet damit.</p><div class="reihe">${knopf('beginn', 'Aufbrechen', 'hell')}${knopf('titel', 'Abbrechen')}</div></div>`; },
     wahl(A) {
@@ -49,11 +52,11 @@
     },
     ende(A) {
       const S = A.stand.lauf, e = S.ergebnis, NAMEN = { schwert: 'Schwert', glut: 'Glut', anprall: 'Anprall', fass: 'Pulverfass', topf: 'Feuertopf', klingenwelle: 'Klingenwelle' }, l = Object.entries(S.bilanz.schaden).sort((a, b) => b[1] - a[1]), g = l.reduce((a, b) => a + b[1], 0) || 1;
-      const x = G.Auswertung.alle().map(q => q.n).find(q => q.id === A.letzte), U = G.Protokoll.URTEILE, frage = (f, t) => `<div class="frage"><span>${t}</span><div>${Object.entries(U[f]).map(([k, w]) => `<button class="antwort${x.urteil && x.urteil[f] === k ? ' an' : ''}" data-tat="urteil:${f}:${k}">${w}</button>`).join('')}</div></div>`;
+      const x = G.Auswertung.alle().map(q => q.n).find(q => q.id === A.letzte);
       const art = { schwert: 'hieb', glut: 'glutklinge', anprall: 'prallschlag', fass: 'funkenschlag', topf: 'feuerspur' };
       return `<div class="wahl schluss">${kopfzeile(e.sieg ? 'Die Brücke ist frei' : 'Du bist gefallen', e.sieg ? `Ritter Dornfels senkt das Schwert. Die Farnkrone zieht über die Grenze. ${uhr(e.zeit)}` : `${S.zuletzt && TOD[S.zuletzt] ? `Bezwungen ${TOD[S.zuletzt]}. ` : ''}${ortName(S.ort.nr)}, Ort ${S.ort.nr + 1} von ${Lv.REISE.length}, ${uhr(e.zeit)}`)}<div class="weg">${weg(S.ort.nr, e.sieg)}</div>
         <div class="spalten"><div class="liste">${l.slice(0, 4).map(([id, v]) => { const p = Math.round(v / g * 100); return `<p>${bild('z_' + (art[id] || id), 'klein')}<span>${NAMEN[id] || GABEN[id].name}</span><b class="anteil"><i style="width:${p}%;background:#${G.Wirkung.farbeVon(id)}"></i></b><em>${p} %</em></p>`; }).join('')}</div>
-        ${x ? `<div class="fragen">${frage('schwer', 'Wie war die Reise?')}${frage('karten', 'Und die Auswahl der Gaben?')}</div>` : ''}</div>
+        ${x ? `<div class="fragen">${frage(x, 'schwer', 'Wie war die Reise?')}${frage(x, 'karten', 'Und die Auswahl der Gaben?')}</div>` : ''}</div>
         <div class="reihe">${knopf('beginn', 'Noch einmal', 'hell')}${x ? knopf('bericht', 'Bericht senden') : ''}${knopf('titel', 'Zum Titel')}</div></div>`;
     },
     vorn() { return `<div class="wahl">${kopfzeile('Die Geschichte von vorn beginnen?')}<p class="text">Dein Stand in der Geschichte geht dabei verloren.</p><div class="reihe">${knopf('vornja', 'Von vorn', 'hell')}${knopf('zurueck', 'Abbrechen')}</div></div>`; },
@@ -62,18 +65,19 @@
       return `<div class="wahl schluss">${kopfzeile('Der erste Abend', `Jost und Quendel haben einen Schlafplatz. ${uhr(S.zeit / 60)} unterwegs.`)}
         <div class="sorten zwei"><section><h3>Was ihr dabeihabt</h3><p>${g.knoepfe} von 6 Knöpfen. ${g.kirsche ? 'Und die Herzkirsche im Bauch.' : 'Am rutschenden Hang hat Quendel etwas gerochen, das noch dort ist.'}</p>${S.funde.length ? `<div class="sammlung">${S.funde.map(id => bild('fund_' + id)).join('')}</div>` : ''}</section>
         <section><h3>Wie es weitergeht</h3><p>Hinter der Linde führt ein Pfad zu Wildas Hochsitz. Er ist noch zugewachsen, denn hier endet, was von der Geschichte schon gebaut ist.</p></section></div>
-        <div class="reihe">${knopf('umsehen', 'Noch umsehen', 'hell')}${knopf('vorn', 'Von vorn beginnen')}${knopf('titel', 'Zum Titel')}</div></div>`;
+        <div class="reihe">${knopf('umsehen', 'Noch umsehen', 'hell')}${knopf('bericht', 'Bericht senden')}${knopf('vorn', 'Von vorn beginnen')}${knopf('titel', 'Zum Titel')}</div></div>`;
     },
     // A.paket: vorbereitet in auswertung.js, undefined solange gepackt wird, null ohne abgeschlossene Reise
     bericht(A) {
-      const p = A.paket; if (!p) return `<div class="wahl">${kopfzeile('Bericht senden', p === null ? 'Es gibt noch keine abgeschlossene Reise.' : 'Einen Moment, der Bericht wird gepackt.')}${knopf('zurueck', 'Zurück')}</div>`;
-      const teil = p.linkIds.length, rest = p.ids.length - teil;
-      return `<div class="wahl">${kopfzeile('Bericht senden', p.neu ? `Noch nicht gesendet: ${reisen(p.neu)}.` : `Alles ist schon gesendet. Du kannst ${reisen(p.ids.length)} noch einmal senden.`)}
-        <p class="text">GitHub öffnet einen fertigen Eintrag. Schreib gern dazu, was dir aufgefallen ist, und schick ihn dort ab. Du brauchst dafür ein GitHub-Konto. Der Eintrag ist öffentlich und enthält nur Werte aus dem Spiel. Von selbst sendet das Spiel nie etwas.${teil && rest ? ` Auf einmal passen ${reisen(teil)} hinein, der Rest danach.` : ''}</p>
+      const p = A.paket; if (!p) return `<div class="wahl">${kopfzeile('Bericht senden', p === null ? 'Es gibt noch nichts zu berichten. Spiel erst ein Stück.' : 'Einen Moment, der Bericht wird gepackt.')}${knopf('zurueck', 'Zurück')}</div>`;
+      const teil = p.linkIds.length, rest = p.ids.length - teil, x = A.erzaehlt && G.Auswertung.alle().map(q => q.n).find(q => q.id === A.erzaehlt);
+      return `<div class="wahl">${kopfzeile('Bericht senden', p.neu ? `Noch nicht gesendet: ${berichte(p.neu)}.` : `Alles ist schon gesendet. Noch einmal senden geht trotzdem.`)}
+        ${x ? `<div class="fragen zwei">${frage(x, 'schwer', 'Wie schwer sind die Kämpfe?')}${frage(x, 'weg', 'Weißt du immer, wohin?')}</div>` : ''}
+        <p class="text">GitHub öffnet einen fertigen Eintrag, den du dort abschickst. Schreib gern dazu, was dir aufgefallen ist. Er ist öffentlich und enthält nur Werte aus dem Spiel. Von selbst sendet das Spiel nie etwas.${teil && rest ? ` Auf einmal passen ${berichte(teil)} hinein, der Rest danach.` : ''}</p>
         ${A.kopiert ? `<p class="meldung">${A.kopiert}</p>` : ''}
-        <div class="reihe">${teil ? `<a class="knopf hell" href="${p.link.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}" target="_blank" rel="noopener" data-tat="gesendet">Auf GitHub öffnen</a>` : ''}${knopf('kopieren', 'Text kopieren')}${p.neu ? knopf('loeschen', 'Nicht gesendete löschen') : ''}${knopf('zurueck', 'Zurück')}</div></div>`;
+        <div class="reihe">${teil ? `<a class="knopf hell" href="${p.link.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}" target="_blank" rel="noopener" data-tat="gesendet">Auf GitHub öffnen</a>` : ''}${knopf('kopieren', 'Text kopieren')}${p.neu ? knopf('loeschen', 'Löschen') : ''}${knopf('zurueck', 'Zurück')}</div></div>`;
     },
-    loeschen(A) { return sicher('Nicht gesendete Berichte löschen?', `Gelöscht wird, was du noch nicht gesendet hast: ${reisen(A.paket.neu)}. Bestzeiten und eine angefangene Reise bleiben erhalten.`, 'loeschenja', 'berichtda'); },
+    loeschen(A) { return sicher('Nicht gesendete Berichte löschen?', `Gelöscht wird, was du noch nicht gesendet hast: ${berichte(A.paket.neu)}. Die Geschichte, Bestzeiten und eine angefangene Reise bleiben erhalten.`, 'loeschenja', 'berichtda'); },
     leeren() { return sicher('Alles zurücksetzen?', 'Die Geschichte, Siege, Bestzeiten, eine angefangene Reise und alle Berichte auf diesem Gerät werden gelöscht. Schon gesendete Berichte bleiben auf GitHub, der Ton bleibt eingestellt.', 'leerenja', 'titel'); },
     regeln() {
       const alle = m => Object.keys(GABEN).filter(m).map(id => zeile(id, GABEN[id].name, Gu.text({ id, r: 0 }), ` <em>${GABEN[id].bund ? 'Bündnis' : Gu.PLATZ[GABEN[id].platz]}</em>`, stil(id))).join('');
@@ -107,7 +111,7 @@
     return `<div class="wahl">${kopfzeile('Pause', `${Ge.name(S, g.ort)}, ${uhr(S.zeit / 60)}`)}<div class="sorten"><section><h3>Glücksfunde</h3>${f.slice(0, 2).join('') || '<div class="ding leer"><p>Noch nichts. Quendel findet nach manchem Kampf etwas.</p></div>'}</section>
       <section>${f.length > 2 ? '<h3>&nbsp;</h3>' + f.slice(2).join('') : `<h3>Dein Schwert</h3><div class="ding"><div><p>Zwei Hiebe, dann der Abschluss. Gleich nach einem Dash ein Stich.</p></div></div>`}</section>
       <section><h3>Jost und Quendel</h3><div class="ding">${figur('quendel_steht0_1')}<div><p>${g.gesehen.name ? 'Quendel riecht nach Thymian, wenn es Angst hat.' : 'Ein Hirschkalb. Es hat noch keinen Namen.'} ${g.knoepfe < 6 ? `Josts Wams hat noch ${g.knoepfe} von 6 Knöpfen.` : ''}${g.kirsche ? ' Die Herzkirsche gab 25 mehr Leben.' : ''}</p></div></div></section></div>
-      <div class="reihe">${knopf('weiter', 'Weiterspielen', 'hell')}${knopf('regeln', 'Regeln')}${ton(A)}${knopf('vorn', 'Von vorn')}${knopf('titel', 'Zum Titel')}</div></div>`;
+      <div class="reihe">${knopf('weiter', 'Weiterspielen', 'hell')}${knopf('regeln', 'Regeln')}${ton(A)}${knopf('bericht', 'Bericht')}${knopf('vorn', 'Von vorn')}${knopf('titel', 'Zum Titel')}</div></div>`;
   }
 
   // ---------- Werte im Spiel ----------
@@ -117,7 +121,7 @@
     if (S.rede && S.rede.zeilen[S.rede.i][0] === 'dornfels') return [];   // erst der Auftrag, dann der Weg
     const G8 = 'ffe9a8', l = S.fundstuecke.filter(f => f.t > 0.5).map(f => [f.x, f.y, 1.75, G8, Gu.FUNDE[f.id].name, fett(Gu.FUNDE[f.id].text), '', 0, 'fund', f.id]); if (S.stand !== 'offen' || S.held.sitzt) return l;
     L.tueren.forEach((t, i) => { const w = S.wege[i]; if (S.zu === 'geheim' && i === Ge.ORTE[S.g.ort].geheim) return; if (w.nach) l.push([t.tor.x + 2.4, t.tor.y, 0.3, G8, Ge.name(S, w.nach), S.g.ruhig[w.nach] || Ge.ORTE[w.nach].art === 'ruhig' ? '' : 'Dort wird gekämpft', '', 1]); else if (Math.hypot(S.held.x - t.tor.x, S.held.y - t.tor.y) < 5) l.push([t.tor.x + 2.4, t.tor.y, 0.3, '9ba8d0', 'Wildas Hochsitz', 'Der Pfad ist noch zugewachsen', '', 1]); });
-    if (G.Land.zurueckNah(S, L)) l.push([L.eingang.tor.x - 1.6, L.eingang.tor.y, 1.6, '9ba8d0', Ge.name(S, Ge.zurueck(S)), 'Zurück', '']); return l;
+    if (G.Land.zurueckNah(S, L)) l.push([L.eingang.tor.x - 1.6, L.eingang.tor.y, 1.6, '9ba8d0', Ge.name(S, Ge.zurueck(S)), S.g.ort !== Ge.LAGER ? 'Zurück' : S.g.verloren ? 'Der Kampf beginnt neu' : 'Dort riecht es nach Kirschen', '']); return l;
   }
   // Was gerade gesagt wird: Jost über seinem Kopf, Erinnerungen und das Lied oben in der Mitte
   function reden(S) {
