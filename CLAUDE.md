@@ -5,7 +5,7 @@ Action-Rollenspiel fürs Handy im Querformat: Ein Knappe trägt die Krone aus Fa
 ## Befehle
 
 - `npm run bauen` baut nach `dist/` (Einzeldatei und Seite). Direkt aus `src/` läuft das Spiel nicht, der Bilderbogen kommt erst beim Bauen dazu.
-- `npm test` alle Tests, einzeln `npm run test:regeln` und `npm run test:oberflaeche`. `LANGSAM=250 npm run test:oberflaeche` stellt einen langsamen Rechner nach. So lassen sich Tests prüfen, die nur auf GitHub durchfallen.
+- `npm test` alle Tests, einzeln `npm run test:regeln` und `npm run test:oberflaeche`. `LANGSAM=250 node --test tests/steuerung.test.js` stellt einen langsamen Rechner nach. So lassen sich Tests prüfen, die nur auf GitHub durchfallen. Für die beiden ganzen Durchläufe (`partie`, `erzaehlung`) ist das zu langsam, sie brauchen damit über zehn Minuten.
 - `npm run balance` misst die Schwierigkeit mit dem Testspieler, auch mit menschlicher Reaktionszeit. Nach jeder Änderung an Werten ausführen. `npm run balance -- gaben` zeigt, was jede Gabe wert ist (dauert einige Minuten), `-- boss` misst nur den letzten Kampf, `-- geschichte` den ersten Abschnitt der Geschichte, `--laeufe 100` misst genauer, `--voll` zeigt, wovon der Schaden kommt.
 - `npm run berichte` liest die Berichte, die der Nutzer aus dem Spiel an GitHub geschickt hat (`-- --voll` für jede Einzelheit). Vor Änderungen an der Balance ansehen, echte Reisen zählen mehr als der Testspieler. Einträge erst nach Rücksprache schließen.
 - `npm run figuren` rendert den Bilderbogen neu, danach `npm run symbole`. `node werkzeuge/ansehen.js ziel.png teil1,teil2` zeigt einzelne Modelle, ohne alles neu zu rendern.
