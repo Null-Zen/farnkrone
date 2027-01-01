@@ -49,6 +49,19 @@
     weckruf: { bund: ['wilda', 'odo'], platz: 'neben', name: 'Weckruf', braucht: ['nachklang'], text: 'Nachklang ist immer kritisch.' },
     kirchweih: { bund: ['ava', 'odo'], platz: 'neben', name: 'Kirchweih', text: 'Benommene Gegner lassen beim Fallen immer eine Münze und manchmal ein Herz fallen.' }
   };
+  // Glücksfunde der Geschichte: Das Land legt sie hin, Quendel scharrt sie frei. Sie halten bis zum Ende des Abschnitts und sind schwächer als Gaben. Zahlen in Texten müssen zu den Werten passen (Test prüft das)
+  const FUNDWERT = { feder: 22, kaefer: 8, kaeferStoss: 13, stein: 30, wabe: 15, klee: 35 };
+  const FUNDE = {
+    ahorn: { name: 'Ahornflügel', text: 'Du hast einen Dash mehr.' },
+    zahn: { name: 'Wolfszahn', text: 'Jeder besiegte Gegner lädt sofort einen Dash nach.' },
+    nuss: { name: 'Harte Nuss', text: 'Der erste Treffer auf jedem Kampfplatz schadet dir nicht.' },
+    feder: { name: 'Häherfeder', text: 'Der erste Treffer auf einen unverletzten Gegner macht 22 Schaden mehr.' },
+    kaefer: { name: 'Hirschkäfer', text: 'Dein Abschluss stößt weit fort. Wer dabei gegen etwas prallt, nimmt 8 Schaden und ist benommen.' },
+    stein: { name: 'Feuerstein', text: 'Fällt ein Gegner durch den Abschluss, stieben Funken um ihn: 30 Schaden.' },
+    wabe: { name: 'Honigwabe', text: 'Jeder gewonnene Kampf heilt dich um 15 zusätzlich.' },
+    klee: { name: 'Vierblättriges Kleeblatt', text: 'Einmal fällst du nicht, sondern stehst mit 35 Leben wieder auf.' }
+  };
+  const fund = (S, id) => S.funde.includes(id);
   const STUFE = 0.3, HOECHST = 4;   // je Stufe so viel mehr vom Grundwert
   const hat = (S, id) => !!S.gaben[id], von = (S, wer) => Object.keys(S.gaben).filter(id => GABEN[id].von === wer);
   // Wert einer Gabe bei Rang r und Stufe s
@@ -59,7 +72,7 @@
   // edel: die Chancen auf hohe Ränge sind besser (nach dem Zöllner und bei Hauptleuten)
   const rang = (S, edel) => { const w = zahl(S); return edel ? w < 0.25 ? 0 : w < 0.72 ? 1 : 2 : w < 0.62 ? 0 : w < 0.9 ? 1 : 2; };
   G.Gunst = {
-    LEUTE, PLATZ, RANG, GABEN, STUFE, HOECHST, hat, wert, rechne, imPlatz, von, offen,
+    LEUTE, PLATZ, RANG, GABEN, FUNDE, FUNDWERT, fund, STUFE, HOECHST, hat, wert, rechne, imPlatz, von, offen,
     // Drei Gaben von wer. Solange Hieb, Abschluss oder Dash leer sind, ist mindestens eine dafür dabei
     ziehen(S, wer, edel) {
       const aus = [], l = Object.keys(GABEN).filter(id => GABEN[id].von === wer && offen(S, id)), nimm = m => { const f = m.filter(id => !aus.some(k => k.id === id)); if (f.length && aus.length < 3) { const id = waehle(S, f); aus.push({ id, r: GABEN[id].w ? rang(S, edel) : 1 }); } };

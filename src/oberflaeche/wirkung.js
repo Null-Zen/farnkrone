@@ -2,11 +2,11 @@
 (function (G) {
   'use strict';
   const Gu = G.Gunst, ton = n => G.Ton.spiele(n);
-  const neu = () => ({ dt: 0, stoss: 0, ringe: [], leichen: [], spuren: [], hiebe: [], funken: [], zahlen: [], blitz: null, ende: null, schleier: null, schleierT: 0, blende: 1, spurT: 0, halt: 0, lupe: 0, ruft: 0, glanz: 0 });
+  const neu = () => ({ dt: 0, stoss: 0, ringe: [], leichen: [], spuren: [], hiebe: [], funken: [], zahlen: [], blitz: null, ende: null, schleier: null, schleierT: 0, blende: 1, spurT: 0, halt: 0, lupe: 0, ruft: 0, glanz: 0, atem: 0 });
   // Woraus die Funken bestehen
-  const ERDE = ['a8784a', '7a5138', '7cc650'], KORN = ['eec452', 'b8882e', 'fce47c'], STEIN = ['9ba8d0', '7580b0', '585d92'], GOLD = ['ffd060', 'fff0a8', 'f4f6ff'], FEUER = ['ff8a3c', 'ffe06a', 'f4f6ff'], WIND = ['7fd4ff', 'f4f6ff'], KLANG = ['d6a2ff', 'f4f6ff'], GRUEN = ['9be564', 'f4f6ff'];
+  const ERDE = ['a8784a', '7a5138', '7cc650'], KORN = ['eec452', 'b8882e', 'fce47c'], STEIN = ['9ba8d0', '7580b0', '585d92'], GOLD = ['ffd060', 'fff0a8', 'f4f6ff'], FEUER = ['ff8a3c', 'ffe06a', 'f4f6ff'], WIND = ['7fd4ff', 'f4f6ff'], KLANG = ['d6a2ff', 'f4f6ff'], GRUEN = ['9be564', 'f4f6ff'], THYMIAN = ['c69af0', 'e6ccfc', '9c70d6'], LAUB = ['78c04a', 'c2e868', 'e8b04a'], BIRKE = ['faf6ea', 'c8bfbe', '8f6a48'], GLUECK = ['ffe9a8', 'f4f6ff', 'ffd060'];
   const STOFF = { wolf: ['7580b0', '585d92', 'c5d0ea'], strolch: ['a8784a', 'c23a46', '7a5138'], wilderer: ['5f9a4a', 'a8784a', '3f8a3c'], zuendler: ['ff8a3c', 'e8b04a', '7a5138'], schildner: ['9ba8d0', 'c23a46', 'f4f6ff'], scheuche: KORN, zoellner: ['c23a46', 'f4f6ff', 'ffd060'], dornfels: ['9ba8d0', 'c23a46', 'ffd060'] };
-  const FARBE = { schwert: 'f4f6ff', klingenwelle: 'c5d0ea', glut: 'ff8a3c', topf: 'ff8a3c', fass: 'ffb060', anprall: '7fd4ff' };
+  const FARBE = { schwert: 'f4f6ff', klingenwelle: 'c5d0ea', glut: 'ff8a3c', topf: 'ff8a3c', fass: 'ffb060', anprall: '7fd4ff', stamm: 'eae2d4', feuerstein: 'ffb84a', feder: '72baf8' };
   const farbeVon = q => FARBE[q] || (Gu.GABEN[q] && Gu.GABEN[q].von ? Gu.LEUTE[Gu.GABEN[q].von].farbe : 'f4f6ff');
   // Der Schwung trägt die Farbe der Gabe, die auf dem Platz liegt
   const platzFarbe = (S, platz, sonst) => { const id = Gu.imPlatz(S, platz); return id ? Gu.LEUTE[Gu.GABEN[id].von].farbe : sonst; };
@@ -15,7 +15,15 @@
   const ring = (x, y, r, f, dauer = 0.35) => w.ringe.push({ x, y, r, f, t: 0, dauer }), stoss = v => { w.stoss = Math.max(w.stoss, v); }, halt = v => { w.halt = Math.max(w.halt, v); };
   const zahl = (x, y, v, f, gross = 1) => { if (w.zahlen.length > 44) w.zahlen.shift(); w.zahlen.push({ x: x + zu(-0.3, 0.3), y: y - 0.9 + zu(-0.15, 0.15), v: String(v), f, gross, t: 0, dauer: gross > 1 ? 0.85 : 0.6 }); };
   const staub = (x, y, n = 6) => funken(x, y, n, ERDE, 2, 0.1);
+  // Feiner Duft, der aufsteigt, ohne zu fallen
+  const duft = (x, y, n) => { for (let i = 0; i < n && w.funken.length < 260; i++) w.funken.push({ x: x + zu(-0.35, 0.35), y: y - 0.1, z: zu(0.5, 0.9), vx: zu(-0.3, 0.3), vy: 0, vz: zu(4, 6.5), t: 0, dauer: zu(0.6, 1.1), f: THYMIAN[i % 3], g: 2 }); };
   const TUN = {
+    // ---------- Geschichte ----------
+    rede: e => ton(e.wer === 'dornfels' ? 'redetief' : e.wer === 'lied' ? 'lied' : 'rede'), knopf: e => { funken(e.x, e.y, 6, GOLD, 2, 0.8); ton('knopf'); }, erschrickt: e => { duft(e.x, e.y, 14); ton('fiept'); }, niest: e => { funken(e.x, e.y, 5, THYMIAN, 2.5, 0.8, 1); ton('niest'); }, huepft: e => { duft(e.x, e.y, 5); ton('fiept'); }, duftet: e => duft(e.x, e.y, 5), schlaeft: () => ton('schlaeft'), scharrt: e => { funken(e.x, e.y, 4, ERDE, 2.6, 0.1); ton('scharrt'); },
+    raschelt: e => { funken(e.x, e.y, 3, LAUB, 1.6, 0.5); ton('raschelt'); }, farn: e => { funken(e.x, e.y, 34, LAUB, 5, 0.5, 3); ton('raschelt'); ton('karten'); }, rums: e => { funken(e.x, e.y, 26, LAUB, 5, 0.9, 3); stoss(0.5); ton('wucht'); ton('fiept'); }, auf: e => { funken(e.x, e.y, 10, GLUECK, 2.5, 0.5); ton('truhe'); }, feuer: e => { funken(e.x, e.y, 20, FEUER, 3, 0.3); ton('lunte'); ton('topf'); }, abend: () => ton('abend'),
+    fund: e => { for (let i = 1; i < 6; i++) funken(e.x0 + (e.x - e.x0) * i / 6, e.y0 + (e.y - e.y0) * i / 6, 2, ERDE, 1.6, 0.1); funken(e.x, e.y, 10, GLUECK, 2.5, 0.2); ton('fund'); }, nimmt: e => { w.blitz = { x: e.x, y: e.y, f: 'ffe9a8', t: 0.5 }; ring(e.x, e.y, 2, 'ffe9a8', 0.4); funken(e.x, e.y, 30, GLUECK, 5, 0.6, 3); ton('truhe'); }, versinkt: e => { staub(e.x, e.y, 10); ton('scharrt'); },
+    atem: () => { w.atem = 3; stoss(0.25); ton('atem'); }, holz: e => { funken(e.x, e.y, 24, BIRKE, 5, 0.6, 3); stoss(0.4); ton('holz'); }, sinkt: () => { w.ende = 0; w.lupe = 0.5; ton('sinkt'); },
+    // ---------- Kampf ----------
     kommt: () => ton('kommt'), landet: e => { staub(e.x, e.y, 6); ring(e.x, e.y, 0.8, 'c5d0ea', 0.2); }, sprung: () => ton('sprung'), sturm: e => ton(e.gross ? 'sturm' : 'sprung'), wurf: () => ton('wurf'), grollen: () => ton('grollen'), schuss: e => ton(e.art === 'kraehe' ? 'kraehe' : e.art === 'klinge' ? 'schwert' : 'pfeil'),
     wucht: e => { staub(e.x, e.y, 8); ring(e.x, e.y, e.r, 'f58a5c', 0.25); stoss(0.22); ton('wucht'); },
     hieb: e => { w.hiebe.push({ x: e.x, y: e.y, w: e.w, r: e.r, halb: 1.6, f: 'ff5a5a', t: 0, dauer: 0.24 }); stoss(0.3); ton('schwer'); },
@@ -57,9 +65,10 @@
     // Blende zwischen zwei Orten: 1 ist schwarz
     blenden(v) { w.blende = v; }, blende: () => w.blende,
     weiter(S, dt) {
-      w.dt = dt; if (w.blitz && (w.blitz.t -= dt) <= 0) w.blitz = null; w.stoss = Math.max(0, w.stoss - dt * 3); w.ruft = Math.max(0, w.ruft - dt); w.glanz = Math.max(0, w.glanz - dt); if (w.ende != null) w.ende += dt; w.schleierT = Math.max(0, w.schleierT - dt);
+      w.dt = dt; if (w.blitz && (w.blitz.t -= dt) <= 0) w.blitz = null; w.stoss = Math.max(0, w.stoss - dt * 3); w.ruft = Math.max(0, w.ruft - dt); w.glanz = Math.max(0, w.glanz - dt); w.atem = Math.max(0, w.atem - dt); if (w.ende != null) w.ende += dt; w.schleierT = Math.max(0, w.schleierT - dt);
       w.schleier = w.blende > 0 ? [0.04, 0.03, 0.09, w.blende] : w.schleierT > 0 ? [0.76, 0.16, 0.2, w.schleierT * 0.95] : null;
       for (const [n, d] of [['ringe', 0], ['leichen', 1.6], ['spuren', 0.28], ['hiebe', 0], ['zahlen', 0], ['funken', 0]]) { for (const q of w[n]) q.t += dt; w[n] = w[n].filter(q => q.t < (d || q.dauer)); }
+      for (const s of S.staemme || []) if (s.t >= 0 && Math.random() < dt * 30) funken(s.x + zu(-1.2, 1.2), s.y, 1, ERDE, 1.5, 0.1);
       for (const q of w.funken) { q.x += q.vx * dt; q.y += q.vy * dt; q.z = Math.max(0, q.z + q.vz * dt); q.vz -= 11 * dt; }
       if (S.held.sprint > 0) { w.spurT -= dt; if (w.spurT <= 0) { w.spurT = 0.025; w.spuren.push({ x: S.held.x, y: S.held.y, n: G.Leinwand.heldBild(S, null), f: platzFarbe(S, 'dash', '9ba8d0'), t: 0 }); } } return w;
     }

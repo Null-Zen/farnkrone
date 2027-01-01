@@ -1,0 +1,69 @@
+// Die Geschichte: fester Ablauf, Quendel, Glücksfunde, Scheitern ohne Verlust
+const test = require('node:test'), assert = require('node:assert/strict'), G = require('../werkzeuge/regeln-laden'), { erzaehlen } = require('../werkzeuge/balance');
+const { Kampf, Level, Gunst, Wald, Geschichte: Ge, Quendel } = G, STILL = { x: 0, y: 0 }, { ORTE, ABSCHNITT, LAGER, WERTE } = Ge, W = Gunst.FUNDWERT;
+const laufen = (S, n, ein = STILL) => { const l = []; for (let i = 0; i < n && S.phase === 'lauf'; i++) l.push(...Kampf.schritt(S, { x: ein.x, y: ein.y })); return l; };
+// Mitten in einen Kampfplatz, ohne Gegner und ohne dass die nächste Welle kommt
+function platz(id = 'wald1', funde = [], saat = 3) { const S = Ge.neu(saat); S.funde = funde; Ge.betreten(S, id, null); S.warten = 1e9; S.atem = null; const L = Level.von(S), h = S.held; h.x = L.raum.mx; h.y = L.raum.my; S.truemmer = L.objekte.map(o => o.k); S.urnen = []; return { S, L, h }; }
+function gegner(S, art, dx, dy, leben = 5000) { const e = Kampf.setzen(S, art, S.held.x + dx, S.held.y + dy, false); return Object.assign(e, { zu: 'lauf', t: 0, cd: 1e9, tempo: 0, w: Math.PI, leben, voll: leben }); }
+const gewinnen = S => { S.warten = 0; S.welle = S.wellen.length; S.gegner = []; Kampf.schritt(S, STILL); };
+
+test('Der erste Abschnitt: endet immer am Feuer, niemand bleibt hängen, auf keinem Weg geschieht lange nichts', () => {
+  for (let i = 0; i < 10; i++) {
+    let still = 0, meiste = 0, n = 0; const orte = new Set(), S = erzaehlen(7000 + i, { verzug: i % 2 ? 18 : 6, geschick: i % 2 ? 0 : 1, jeder: (S, l) => {
+      orte.add(S.g.ort); meiste = Math.max(meiste, S.gegner.length); still = S.stand !== 'offen' || S.rede || l.some(e => ['ort', 'rede', 'fund', 'niest', 'huepft', 'duftet', 'feuer', 'rums'].includes(e.a)) ? 0 : still + 1; assert.ok(still < 20 * 60, `Saat ${S.saat}: ${S.g.ort}, 20 Sekunden ohne Ereignis`);
+      if (n++ % 30) return; const L = Level.von(S); for (const o of [S.held, S.q, ...S.gegner, ...S.fundstuecke]) assert.ok(Number.isFinite(o.x) && Number.isFinite(o.y), 'Stelle ist keine Zahl'); for (const e of [S.held, ...S.gegner]) assert.ok(Wald.lesen(L, L.rand, e.x, e.y) > -0.6, `${e.art || 'Held'} außerhalb, ${S.g.ort}`); assert.deepEqual(JSON.parse(JSON.stringify(S)).q, S.q, 'reines JSON');
+    } });
+    assert.equal(S.phase, 'abend', `Saat ${S.saat} endet nicht: ${S.g.ort}, ${S.stand}, Quendel ${S.q.tut}`); assert.deepEqual(Object.keys(ORTE).filter(id => !orte.has(id)), [], 'alle Orte gesehen'); assert.ok(meiste <= 12); assert.ok(ABSCHNITT.every(id => S.g.ruhig[id])); assert.equal(S.funde.length, ABSCHNITT.filter(id => ORTE[id].fund).length); assert.ok(S.g.kirsche && S.held.voll === 125);
+  }
+});
+test('Orte der Geschichte sehen immer gleich aus, die Plätze dazwischen nicht', () => {
+  const bild = (saat, id) => { const S = Ge.neu(saat); Ge.betreten(S, id, null); const L = Level.von(S); return JSON.stringify([L.raum, L.start, L.tueren, L.objekte]); };
+  for (const id in ORTE) assert[ORTE[id].fest ? 'equal' : 'notEqual'](bild(1, id), bild(2, id), id);
+  for (const id in ORTE) for (const nach of ORTE[id].weiter) assert.equal(ORTE[nach].zurueck, id, `von ${nach} zurück nach ${id}`);
+});
+test('Wege: jeder Ausgang und jeder Fund ist zu erreichen, auch auf gewürfelten Plätzen', () => {
+  for (let saat = 0; saat < 25; saat++) for (const id in ORTE) { if (ORTE[id].fest && saat) continue; const S = Ge.neu(saat); Ge.betreten(S, id, null); const L = Level.von(S); for (const z of [...L.tueren.map(t => t.davor), ...(ORTE[id].fund ? L.funde : []), ...(ORTE[id].zurueck ? [L.eingang] : [])]) { const h = { x: L.start.x, y: L.start.y }; let n = 0; S.zu = null; while (G.Raum.abstand(h, z) > 0.9 && n++ < 1500) { const w = G.Raum.richtung(S, L, h, z, 0.3); G.Raum.schieben(S, L, h, Math.cos(w) * 0.08, Math.sin(w) * 0.08, 0.3); } assert.ok(n < 1500, `${id}, Saat ${saat}: kommt nicht nach ${z.x.toFixed(1)}, ${z.y.toFixed(1)}`); } }
+});
+test('Quendel: versteckt sich im Kampf, nichts trifft es, klemmt nie', () => {
+  const { S, h } = platz(); gegner(S, 'wolf', 2, 0); laufen(S, 240); assert.equal(S.q.tut, 'versteckt'); assert.ok(G.Raum.abstand(S.q, S.q.ziel) < 0.4, 'im Versteck'); assert.ok(!S.gegner.some(e => e.ziel === S.q)); S.schuesse.push({ x: S.q.x - 1, y: S.q.y, w: 0, v: 10, t: 2, schaden: 50, art: 'pfeil', von: 0 }); const leben = h.leben; laufen(S, 30); assert.equal(h.leben, leben); assert.ok(!('leben' in S.q), 'kein Lebensbalken');
+  // Kreuz und quer über alle Plätze: Es holt den Knappen immer wieder ein
+  for (let saat = 0; saat < 12; saat++) for (const id of ['wald1', 'hang', 'wald2', 'linde']) { const S = Ge.neu(saat); S.g.ruhig[id] = 1; S.g.offen = true; Ge.betreten(S, id, null); const L = Level.von(S), h = S.held, r = L.raum; for (let k = 0; k < 4; k++) { let x, y, i = 0; do { const w = saat * 2.1 + k * 1.9 + i++ * 0.7, d = 0.75 - i * 0.02; x = r.mx + Math.cos(w) * r.rx * d; y = r.my + Math.sin(w) * r.ry * d; } while (!L.frei(x, y, 0.4) && i < 30); h.x = x; h.y = y; S.rede = null; h.liegt = 0; laufen(S, 360); if (S.phase !== 'lauf') break; assert.ok(G.Raum.abstand(S.q, h) < 1.7, `${id}, Saat ${saat}: Quendel kommt nicht nach (${G.Raum.abstand(S.q, h).toFixed(1)}, ${S.q.tut})`); } }
+});
+test('Quendel horcht dorthin, wo die nächste Gruppe wirklich herauskommt', () => {
+  const S = Ge.neu(5); Ge.betreten(S, 'wald1', null); const erst = S.kommt; assert.ok(erst); while (!S.gegner.length) Kampf.schritt(S, STILL); for (const e of S.gegner) assert.ok(Math.hypot(e.x - erst.x, e.y - erst.y) < 3.2, 'erste Gruppe'); const dann = S.kommt; assert.ok(dann); S.gegner = []; Kampf.schritt(S, STILL); assert.ok(S.gegner.length); for (const e of S.gegner) assert.ok(Math.hypot(e.x - dann.x, e.y - dann.y) < 3.2, 'zweite Gruppe');
+});
+test('Stehen bleiben: Quendel kommt, Jost kniet sich hin, es schläft ein', () => {
+  const S = Ge.neu(2); S.g.ruhig.wald2 = 1; Object.assign(S.g.gesehen, { name: 1, nach: 1 }); Ge.betreten(S, 'wald2', null); laufen(S, 240); assert.equal(S.q.tut, 'genießt'); assert.equal(S.held.kniet, true); const l = laufen(S, 600); assert.equal(S.q.tut, 'schlaeft'); assert.ok(l.some(e => e.a === 'schlaeft')); laufen(S, 5, { x: 1, y: 0 }); assert.equal(S.held.kniet, false, 'Laufen geht sofort');
+});
+test('Funde: zwei zur Wahl, einer bleibt, der andere versinkt, keiner kommt doppelt', () => {
+  const { S, h } = platz('wald1', ['zahn', 'klee']); gewinnen(S); assert.equal(S.stand, 'lohn'); laufen(S, 420); assert.equal(S.fundstuecke.length, 2); const [a, b] = S.fundstuecke; assert.notEqual(a.id, b.id); assert.ok(![a.id, b.id].some(id => ['zahn', 'klee'].includes(id))); assert.equal(S.zu, 'alle', 'erst wählen'); h.x = b.x; h.y = b.y; const l = laufen(S, 2); assert.deepEqual(S.funde, ['zahn', 'klee', b.id]); assert.deepEqual([S.fundstuecke.length, S.stand, S.zu], [0, 'offen', null]); assert.ok(l.some(e => e.a === 'versinkt'));
+  const o = platz('wald1', Object.keys(Gunst.FUNDE).slice(1)); gewinnen(o.S); laufen(o.S, 420); assert.equal(o.S.fundstuecke.length, 1, 'nur was noch fehlt');
+});
+test('Jeder Fund tut, was dasteht', () => {
+  const text = id => Gunst.FUNDE[id].text; for (const [id, z] of [['feder', W.feder], ['stein', W.stein], ['wabe', W.wabe], ['klee', W.klee], ['kaefer', W.kaefer]]) assert.match(text(id), new RegExp(`\\b${z}\\b`), id);
+  { const { S, h } = platz('wald1', ['ahorn']); laufen(S, 600); assert.equal(h.dashs, 3); }
+  { const { S, h } = platz('wald1', ['zahn']); h.dashs = 0; const e = gegner(S, 'wolf', 1, 0, 1); laufen(S, 30); assert.ok(!S.gegner.includes(e)); assert.equal(h.dashs, 1); }
+  { const { S, h } = platz('wald1', ['nuss']); assert.equal(S.hart, 1); for (const weg of [0, 10]) { S.schuesse.push({ x: h.x + 0.6, y: h.y, w: Math.PI, v: 10, t: 2, schaden: 10, art: 'pfeil', von: 0 }); const v = h.leben; laufen(S, 90); assert.equal(v - h.leben, weg); } }
+  const schlag = funde => { const { S } = platz('wald1', funde), e = gegner(S, 'strolch', 1, 0), l = []; for (let i = 0; i < 20 && e.leben === e.voll; i++) laufen(S, 1); return e.voll - e.leben; }; assert.equal(schlag(['feder']) - schlag([]), W.feder);
+  const heil = funde => { const { S, h } = platz('wald1', funde); h.leben = 20; gewinnen(S); return h.leben - 20; }; assert.equal(heil([]), WERTE.heilt); assert.equal(heil(['wabe']), WERTE.heilt + W.wabe);
+  { const { S, h } = platz('wald1', ['klee']); const tot = () => { h.leben = 1; h.schon = h.sicher = 0; S.schuesse.push({ x: h.x + 0.6, y: h.y, w: Math.PI, v: 10, t: 2, schaden: 10, art: 'pfeil', von: 0 }); return laufen(S, 30); }; tot(); assert.deepEqual([h.leben, S.funde.length, S.phase], [W.klee, 0, 'lauf']); tot(); assert.equal(S.g.sinkt, true, 'nur einmal'); }
+  // Abschluss: Feuerstein trifft die Umstehenden, Hirschkäfer stößt gegen ein Hindernis
+  { const { S, h } = platz('wald1', ['stein']); h.folge = 2; h.ruhe = 0; gegner(S, 'strolch', 1, 0, 1); const neben = gegner(S, 'strolch', 2.6, 1.2); S.held.w = 0; laufen(S, 40); assert.ok(neben.voll - neben.leben >= W.stein, `Funken ${neben.voll - neben.leben}`); }
+  { const { S, L, h } = platz('hang', ['kaefer']); S.truemmer = []; const o = L.objekte.find(o => o.art.startsWith('findling')); h.x = o.x - o.r - 2.2; h.y = o.y; h.folge = 2; h.ruhe = 0; h.w = 0; const e = gegner(S, 'strolch', 1, 0); const l = laufen(S, 45); assert.ok(l.some(x => x.a === 'anprall')); assert.equal(e.zu, 'benommen'); }
+});
+test('Niederlage: nichts geht verloren, nur der eine Kampf beginnt neu', () => {
+  const S = Ge.neu(4); for (const id of ['wald1', 'hang']) S.g.ruhig[id] = 1; S.g.knoepfe = 5; S.funde = ['zahn', 'wabe']; Ge.betreten(S, 'wald2', 'hang'); laufen(S, 30); S.held.leben = 1; S.held.schon = 0; S.schuesse.push({ x: S.held.x + 0.6, y: S.held.y, w: Math.PI, v: 10, t: 2, schaden: 10, art: 'pfeil', von: 0 }); const l = laufen(S, 30); assert.ok(l.some(e => e.a === 'sinkt')); assert.ok(!l.some(e => e.a === 'ende')); assert.equal(S.phase, 'wechsel');
+  const r = G.Stand.lesen(G.Stand.schreiben(Object.assign(G.Stand.neu(1), { geschichte: S })), 1); assert.ok(r.stand.geschichte, 'auch mitten im Versinken zu speichern'); Kampf.wechseln(S); assert.deepEqual([S.g.ort, S.held.leben, S.funde.join(), S.g.verloren, Object.keys(S.g.ruhig).join()], [LAGER, S.held.voll, 'zahn,wabe', 'wald2', 'wald1,hang']); assert.equal(S.held.liegt > 0, true); laufen(S, 900); assert.equal(S.g.gesehen.laub, 1);
+  const L = Level.von(S); S.held.x = L.eingang.x; S.held.y = L.eingang.y; S.rede = null; laufen(S, 2); assert.equal(S.phase, 'wechsel'); Kampf.wechseln(S); assert.deepEqual([S.g.ort, S.stand, S.welle], ['wald2', 'kampf', 0]); gewinnen(S); assert.equal(S.g.verloren, null);
+});
+test('Der Hirsch atmet: Bahn erst rot, dann rollt der Stamm, trifft beide Seiten, ein Findling hält ihn auf', () => {
+  const { S, h } = platz('hang'); S.atem = 0.1; const l = laufen(S, 12); assert.ok(l.some(e => e.a === 'atem')); assert.equal(S.marken.filter(m => m.art === 'linie').length, S.staemme.length); const s = S.staemme[0]; h.x = s.x; const e = gegner(S, 'strolch', 0, 1.5), leben = h.leben; laufen(S, Math.floor(WERTE.stammWarnt * 60) - 14); assert.equal(h.leben, leben, 'noch nicht'); laufen(S, 200); assert.equal(leben - h.leben, WERTE.stamm); assert.ok(e.voll - e.leben >= WERTE.stammHart);
+  const b = platz('hang'); b.S.truemmer = []; const f = b.L.objekte.filter(o => o.hoch).sort((a, c) => a.y - c.y)[0]; b.h.x = f.x; b.h.y = f.y + f.r + 1; b.S.atem = 0.1; laufen(b.S, 12); b.S.staemme = [Object.assign(b.S.staemme[0], { x: f.x })]; const v = b.h.leben, m = laufen(b.S, 260); assert.ok(m.some(x => x.a === 'holz')); assert.equal(b.h.leben, v, 'hinter dem Findling sicher');
+});
+test('Texte: kurz, keine leeren Zeilen, Wichtiges wird nachgeholt', () => {
+  for (const [id, l] of [...Object.entries(Ge.SZENEN), ...Ge.RUECKKEHR.map((l, i) => ['rueck' + (i + 1), l])]) for (const [wer, t] of l) { assert.ok(['jost', 'dornfels', 'lied'].includes(wer), id); assert.ok(t.length > 3 && t.length < 80, `${id}: ${t}`); assert.match(t, /[.?!]$/, id); }
+  const S = Ge.neu(3); S.g.ruhig.wald1 = 1; Ge.betreten(S, 'wald1', null); laufen(S, 10); assert.equal(S.rede.id, 'name'); Ge.betreten(S, 'hang', 'wald1'); S.g.ruhig.hang = 1; S.stand = 'offen'; S.g.gesehen.spur = S.g.gesehen.pfad = 1; laufen(S, 10); assert.ok(S.rede && S.rede.id === 'name' || S.g.gesehen.name === 0, 'noch nicht zu Ende gehört');
+});
+test('Gleiche Eingaben ergeben dieselbe Geschichte, auch nach Speichern und Laden', () => {
+  const geladen = S => { const r = G.Stand.lesen(G.Stand.schreiben(Object.assign(G.Stand.neu(1), { geschichte: S })), 1); assert.equal(r.meldung, null); return r.stand.geschichte; }; let a = Ge.neu(9), b = Ge.neu(9); for (let i = 0; i < 4500; i++) { const e = G.KI.spieler.bewegung(a); for (const S of [a, b]) { Kampf.schritt(S, e); if (S.phase === 'wechsel') Kampf.wechseln(S); } if (i % 500 === 0) b = geladen(b); } assert.deepEqual(a, b); assert.ok(a.g.ruhig.wald1);
+});

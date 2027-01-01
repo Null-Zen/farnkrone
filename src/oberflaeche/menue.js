@@ -8,6 +8,7 @@
   // Farbe einer Gabe: die ihres Fürsprechers, bei einem Bündnis beide
   const farben = id => { const g = GABEN[id]; return (g.bund || [g.von, g.von]).map(w => '#' + Gu.LEUTE[w].farbe); }, stil = id => { const [a, b] = farben(id); return `--a:${a};--b:${b}`; };
   const PLAETZE = ['hieb', 'schluss', 'dash', 'ruf'], ortName = nr => Lv.LAENDER[Lv.landVon(nr)].name;
+  const Ge = G.Geschichte, FUNDFARBE = '--a:#ffe9a8;--b:#ffe9a8', fundZeile = id => `<div class="ding" style="${FUNDFARBE}">${bild('fund_' + id, 'klein')}<div><strong>${Gu.FUNDE[id].name}</strong><p>${Gu.FUNDE[id].text}</p></div></div>`;
   const gabeText = (S, id) => Gu.text({ id, r: S.gaben[id].r, s: S.gaben[id].s });
   // Zeile einer Gabe in Pause und Regeln
   const zeile = (z, name, text, dazu = '', st = '') => `<div class="ding" style="${st}">${bild('z_' + z, 'klein')}<div><strong>${name}</strong>${dazu}<p>${text}</p></div></div>`;
@@ -28,10 +29,10 @@
 
   const FENSTER = {
     titel(A) {
-      const b = A.stand.bilanz, stand = b.siege ? `${b.siege} ${b.siege === 1 ? 'Sieg' : 'Siege'}, beste Zeit ${uhr(b.beste)}` : b.versuche ? `Weiteste Reise: Ort ${b.weit} von ${Lv.REISE.length}` : 'Trag die Krone aus Farn über die Grenzbrücke.';
-      return `<div class="titel"><h1>Farnkrone</h1><p class="stand">${stand}</p>${A.meldung ? `<p class="meldung">${A.meldung}</p>` : ''}${A.fassungNeu ? knopf('erneuern', 'Neue Fassung laden', 'hell') : ''}
-        <div class="reihe">${offen(A) ? knopf('weiter', `Weiterspielen <small>Ort ${A.stand.lauf.ort.nr + 1}</small>`, 'hell gross') + knopf('neu', 'Neu aufbrechen', 'gross') : knopf('neu', 'Aufbrechen', 'hell gross')}</div>
-        <div class="reihe klein">${knopf('regeln', 'Regeln')}${ton(A)}${G.Auswertung.alle().length ? knopf('bericht', 'Bericht senden') : ''}${A.stand.reisen || G.Auswertung.alle().length ? knopf('leeren', 'Zurücksetzen') : ''}</div><small>${G.FASSUNG || ''}</small></div>`;
+      const b = A.stand.bilanz, g = A.stand.geschichte, siege = `${b.siege} ${b.siege === 1 ? 'Sieg' : 'Siege'} auf der Reise, beste Zeit ${uhr(b.beste)}`, stand = g ? '' : !A.stand.reisen ? 'Bring das Kalb zum König. Halte nicht an. Frag nicht.' : b.siege ? siege : b.versuche ? `Weiteste Reise: Ort ${b.weit} von ${Lv.REISE.length}` : 'Trag die Krone aus Farn über die Grenzbrücke.';
+      return `<div class="titel"><h1>Farnkrone</h1><p class="stand">${stand || (b.siege ? siege : '')}</p>${A.meldung ? `<p class="meldung">${A.meldung}</p>` : ''}${A.fassungNeu ? knopf('erneuern', 'Neue Fassung laden', 'hell') : ''}
+        <div class="reihe">${knopf('geschichte', g ? `Weiterspielen <small>${Ge.name(g, g.g.ort).replace(/^(Der|Die|Das) /, '')}</small>` : 'Geschichte beginnen', 'hell gross')}${offen(A) ? knopf('weiter:reise', `Reise fortsetzen <small>Ort ${A.stand.lauf.ort.nr + 1}</small>`, 'gross') : knopf('neu', 'Auf Reise gehen', 'gross')}</div>
+        <div class="reihe klein">${offen(A) ? knopf('neu', 'Neue Reise') : ''}${knopf('regeln', 'Regeln')}${ton(A)}${G.Auswertung.alle().length ? knopf('bericht', 'Bericht senden') : ''}${A.stand.reisen || g || G.Auswertung.alle().length ? knopf('leeren', 'Zurücksetzen') : ''}</div><small>${G.FASSUNG || ''}</small></div>`;
     },
     aufbruch() { return `<div class="wahl">${kopfzeile('Neu aufbrechen?')}<p class="text">Deine angefangene Reise endet damit.</p><div class="reihe">${knopf('beginn', 'Aufbrechen', 'hell')}${knopf('titel', 'Abbrechen')}</div></div>`; },
     wahl(A) {
@@ -41,7 +42,7 @@
         ${W.karten.map((k, i) => karte(S, k, i)).join('')}${p.regel ? `<p class="regel">${p.regel}</p>` : ''}</div></div>`;
     },
     pause(A) {
-      const S = A.stand.lauf, neben = Object.keys(S.gaben).filter(id => GABEN[id].platz === 'neben');
+      if (A.spielt === 'geschichte') return pauseGeschichte(A); const S = A.stand.lauf, neben = Object.keys(S.gaben).filter(id => GABEN[id].platz === 'neben');
       const platz = p => { const id = Gu.imPlatz(S, p); return id ? `<h3>${Gu.PLATZ[p]}</h3>` + besessen(S, id) : `<h3>${Gu.PLATZ[p]}</h3><div class="ding leer">${bild('z_' + p, 'klein')}<div><p>${{ hieb: 'Noch keine Gabe', schluss: 'Noch keine Gabe', dash: 'Noch keine Gabe', ruf: 'Noch keine Gabe. Ein Ruf lädt sich auf, wenn du kämpfst.' }[p]}</p></div></div>`; };
       return `<div class="wahl">${kopfzeile('Pause', `${ortName(S.ort.nr)}, Ort ${S.ort.nr + 1} von ${Lv.REISE.length}, ${uhr(S.zeit / 60)}`)}<div class="sorten"><section>${platz('hieb')}${platz('schluss')}</section><section>${platz('dash')}${platz('ruf')}</section><section><h3>Nebenher</h3>${neben.map(id => besessen(S, id)).join('') + S.kunst.map(k => zeile(k, Sw.KUNST[k].name, Sw.KUNST[k].text, '', '--a:#c5d0ea;--b:#c5d0ea')).join('') || '<div class="ding leer"><p>Noch nichts</p></div>'}</section></div>
         <div class="reihe">${knopf('weiter', 'Weiterspielen', 'hell')}${knopf('regeln', 'Regeln')}${ton(A)}${knopf('titel', 'Zum Titel')}</div></div>`;
@@ -55,6 +56,14 @@
         ${x ? `<div class="fragen">${frage('schwer', 'Wie war die Reise?')}${frage('karten', 'Und die Auswahl der Gaben?')}</div>` : ''}</div>
         <div class="reihe">${knopf('beginn', 'Noch einmal', 'hell')}${x ? knopf('bericht', 'Bericht senden') : ''}${knopf('titel', 'Zum Titel')}</div></div>`;
     },
+    vorn() { return `<div class="wahl">${kopfzeile('Die Geschichte von vorn beginnen?')}<p class="text">Dein Stand in der Geschichte geht dabei verloren.</p><div class="reihe">${knopf('vornja', 'Von vorn', 'hell')}${knopf('zurueck', 'Abbrechen')}</div></div>`; },
+    abend(A) {
+      const S = A.stand.geschichte, g = S.g;
+      return `<div class="wahl schluss">${kopfzeile('Der erste Abend', `Jost und Quendel haben einen Schlafplatz. ${uhr(S.zeit / 60)} unterwegs.`)}
+        <div class="sorten zwei"><section><h3>Was ihr dabeihabt</h3><p>${g.knoepfe} von 6 Knöpfen. ${g.kirsche ? 'Und die Herzkirsche im Bauch.' : 'Am rutschenden Hang hat Quendel etwas gerochen, das noch dort ist.'}</p>${S.funde.length ? `<div class="sammlung">${S.funde.map(id => bild('fund_' + id)).join('')}</div>` : ''}</section>
+        <section><h3>Wie es weitergeht</h3><p>Hinter der Linde führt ein Pfad zu Wildas Hochsitz. Er ist noch zugewachsen, denn hier endet, was von der Geschichte schon gebaut ist.</p></section></div>
+        <div class="reihe">${knopf('umsehen', 'Noch umsehen', 'hell')}${knopf('vorn', 'Von vorn beginnen')}${knopf('titel', 'Zum Titel')}</div></div>`;
+    },
     // A.paket: vorbereitet in auswertung.js, undefined solange gepackt wird, null ohne abgeschlossene Reise
     bericht(A) {
       const p = A.paket; if (!p) return `<div class="wahl">${kopfzeile('Bericht senden', p === null ? 'Es gibt noch keine abgeschlossene Reise.' : 'Einen Moment, der Bericht wird gepackt.')}${knopf('zurueck', 'Zurück')}</div>`;
@@ -65,14 +74,20 @@
         <div class="reihe">${teil ? `<a class="knopf hell" href="${p.link.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}" target="_blank" rel="noopener" data-tat="gesendet">Auf GitHub öffnen</a>` : ''}${knopf('kopieren', 'Text kopieren')}${p.neu ? knopf('loeschen', 'Nicht gesendete löschen') : ''}${knopf('zurueck', 'Zurück')}</div></div>`;
     },
     loeschen(A) { return sicher('Nicht gesendete Berichte löschen?', `Gelöscht wird, was du noch nicht gesendet hast: ${reisen(A.paket.neu)}. Bestzeiten und eine angefangene Reise bleiben erhalten.`, 'loeschenja', 'berichtda'); },
-    leeren() { return sicher('Alles zurücksetzen?', 'Siege, Bestzeiten, eine angefangene Reise und alle Berichte auf diesem Gerät werden gelöscht. Schon gesendete Berichte bleiben auf GitHub, der Ton bleibt eingestellt.', 'leerenja', 'titel'); },
+    leeren() { return sicher('Alles zurücksetzen?', 'Die Geschichte, Siege, Bestzeiten, eine angefangene Reise und alle Berichte auf diesem Gerät werden gelöscht. Schon gesendete Berichte bleiben auf GitHub, der Ton bleibt eingestellt.', 'leerenja', 'titel'); },
     regeln() {
       const alle = m => Object.keys(GABEN).filter(m).map(id => zeile(id, GABEN[id].name, Gu.text({ id, r: 0 }), ` <em>${GABEN[id].bund ? 'Bündnis' : Gu.PLATZ[GABEN[id].platz]}</em>`, stil(id))).join('');
       const wesen = (b, name, text) => `<p>${figur(b)}<span><strong>${name}</strong> ${text}</span></p>`, lohn = (b, name, text) => `<p>${bild('lohn_' + b)}<span><strong>${name}</strong> ${text}</span></p>`;
       return `<div class="regeln"><div class="rolle">${kopfzeile('Regeln')}
         <h3>Bewegen und ausweichen</h3><p><span>Der erste Finger bewegt dich, egal wo du ihn aufsetzt. Tippst du mit einem weiteren Finger irgendwohin, machst du einen Dash in Laufrichtung. Dabei bist du kurz unverwundbar und läufst durch Gegner hindurch. Du hast zwei Dashs auf Vorrat, jeder lädt gut eine Sekunde.</span></p>
         <h3>Dein Schwert</h3><p>${bild('z_hieb')}<span>Es schlägt von selbst zu, sobald ein Gegner nah genug ist: zwei <b>Hiebe</b>, dann der <b>Abschluss</b>. Der trifft härter und weiter und unterbricht kleine Gegner mitten im Angriff. Gleich nach einem Dash wird der nächste Schlag ein <b>Stich</b>, lang und schmal.</span></p>
-        <h3>Die Reise</h3><p><span>Zwölf Orte führen vom Alten Wald durchs Kornland zur Grenzbrücke. Ist ein Platz gewonnen, erscheint seine Belohnung. Danach öffnen sich die Wege, und jeder zeigt an einer Tafel, was es am nächsten Ort zu holen gibt. Unter einer Krone wartet dort ein Hauptmann in goldener Rüstung. Er ist zäher, dafür fällt die Gunst danach oft edler aus. Fällst du, beginnt die Reise von vorn.</span></p>
+        <h3>Die Geschichte</h3><p>${figur('quendel_steht0_1')}<span>Jost soll ein Hirschkalb zum König bringen. Quendel läuft mit, niemand greift es an, und wegen Quendel kannst du nie verlieren. Im Kampf versteckt es sich. Hebt es den Kopf und horcht, kommt aus dieser Richtung die nächste Gruppe. Bleibst du stehen, kommt es zu dir.</span></p>
+        <p>${bild('mulde')}<span><strong>Glücksfunde</strong> Nach manchem Kampf scharrt Quendel zwei Dinge frei. Lauf zu einem, der andere versinkt. Funde halten bis zum Ende des Abschnitts, auch wenn du einen Kampf verlierst.</span></p>
+        ${Object.keys(Gu.FUNDE).map(fundZeile).join('')}
+        <p><span><strong>Verschnaufen</strong> Jeder gewonnene Kampf bringt ${Ge.WERTE.heilt} Leben zurück.</span></p>
+        <p>${bild('rolle0')}<span><strong>Rutschendes Holz</strong> Am Hang atmet der Boden. Dann zeigt eine rote Bahn, wo gleich ein Stamm herunterkommt. Er trifft auch deine Gegner und wirft sie um. Große Steine halten ihn auf.</span></p>
+        <p><span><strong>Zu Boden gehen</strong> Du wachst an der Rastlinde auf und verlierst nichts. Nur der verlorene Kampf beginnt neu.</span></p>
+        <h3>Die Reise</h3><p><span>Ein Spiel für sich, ohne die Geschichte. Zwölf Orte führen vom Alten Wald durchs Kornland zur Grenzbrücke. Ist ein Platz gewonnen, erscheint seine Belohnung. Danach öffnen sich die Wege, und jeder zeigt an einer Tafel, was es am nächsten Ort zu holen gibt. Unter einer Krone wartet dort ein Hauptmann in goldener Rüstung. Er ist zäher, dafür fällt die Gunst danach oft edler aus. Fällst du, beginnt die Reise von vorn.</span></p>
         <h3>Gunst</h3><p><span>Vier Leute im Königsland helfen dir. Jeder bietet drei Gaben an, eine darfst du nehmen. Hieb, Abschluss, Dash und Ruf fassen je eine Gabe, eine neue ersetzt die alte. Alles andere wirkt nebenher. Hast du Gaben von zweien, bieten sie manchmal ein Bündnis an.</span></p>
         <p>${bild('z_ruf')}<span><strong>Ruf</strong> Hast du eine Gabe für den Ruf, füllt sich unten rechts ein Knopf, während du kämpfst und getroffen wirst. Ist er voll, tipp darauf.</span></p>
         <h3>Was es zu holen gibt</h3>${lohn('stein', 'Schleifstein', 'Verändert, wie dein Schwert sich führt.')}${lohn('herz', 'Herzkirsche', 'Bringt 25 mehr Leben.')}${lohn('brot', 'Honigbrot', 'Hebt eine deiner Gaben eine Stufe an.')}${lohn('beutel', 'Münzbeutel', 'Bringt 60 Münzen. Der Krämer am Rastplatz nimmt sie gern.')}${lohn('rast', 'Rastplatz', 'Der Brunnen heilt dich einmal. Zum Kaufen stell dich vor eine Ware.')}
@@ -87,37 +102,60 @@
     }
   };
 
+  function pauseGeschichte(A) {
+    const S = A.stand.geschichte, g = S.g, f = S.funde.map(fundZeile);
+    return `<div class="wahl">${kopfzeile('Pause', `${Ge.name(S, g.ort)}, ${uhr(S.zeit / 60)}`)}<div class="sorten"><section><h3>Glücksfunde</h3>${f.slice(0, 2).join('') || '<div class="ding leer"><p>Noch nichts. Quendel findet nach manchem Kampf etwas.</p></div>'}</section>
+      <section>${f.length > 2 ? '<h3>&nbsp;</h3>' + f.slice(2).join('') : `<h3>Dein Schwert</h3><div class="ding"><div><p>Zwei Hiebe, dann der Abschluss. Gleich nach einem Dash ein Stich.</p></div></div>`}</section>
+      <section><h3>Jost und Quendel</h3><div class="ding">${figur('quendel_steht0_1')}<div><p>${g.gesehen.name ? 'Quendel riecht nach Thymian, wenn es Angst hat.' : 'Ein Hirschkalb. Es hat noch keinen Namen.'} ${g.knoepfe < 6 ? `Josts Wams hat noch ${g.knoepfe} von 6 Knöpfen.` : ''}${g.kirsche ? ' Die Herzkirsche gab 25 mehr Leben.' : ''}</p></div></div></section></div>
+      <div class="reihe">${knopf('weiter', 'Weiterspielen', 'hell')}${knopf('regeln', 'Regeln')}${ton(A)}${knopf('vorn', 'Von vorn')}${knopf('titel', 'Zum Titel')}</div></div>`;
+  }
+
   // ---------- Werte im Spiel ----------
   let zuletzt = {}, schilder = [];
   const setzen = (n, v, tun) => { if (zuletzt[n] !== v) { zuletzt[n] = v; tun(v); } };
+  function schilderGeschichte(S, L) {
+    const G8 = 'ffe9a8', l = S.fundstuecke.filter(f => f.t > 0.5).map(f => [f.x, f.y, 1.5, G8, Gu.FUNDE[f.id].name, Gu.FUNDE[f.id].text, '', 0, 'fund']); if (S.stand !== 'offen' || S.held.sitzt) return l;
+    L.tueren.forEach((t, i) => { const w = S.wege[i]; if (S.zu === 'geheim' && i === Ge.ORTE[S.g.ort].geheim) return; if (w.nach) l.push([t.tor.x + 2.4, t.tor.y, 0.3, G8, Ge.name(S, w.nach), S.g.ruhig[w.nach] || Ge.ORTE[w.nach].art === 'ruhig' ? '' : 'Dort wird gekämpft', '', 1]); else if (Math.hypot(S.held.x - t.tor.x, S.held.y - t.tor.y) < 5) l.push([t.tor.x + 2.4, t.tor.y, 0.3, '9ba8d0', 'Wildas Hochsitz', 'Der Pfad ist noch zugewachsen', '', 1]); });
+    if (G.Land.zurueckNah(S, L)) l.push([L.eingang.tor.x - 1.6, L.eingang.tor.y, 1.6, '9ba8d0', Ge.name(S, Ge.zurueck(S)), 'Zurück', '']); return l;
+  }
+  // Was gerade gesagt wird: Jost über seinem Kopf, Erinnerungen und das Lied oben in der Mitte
+  function reden(S) {
+    const r = S.g && S.phase !== 'abend' ? Ge.sagt(S) : null, e = $('#rede'); setzen('rede', r ? r.wer + r.text : '', v => { e.className = v ? 'da ' + r.wer : ''; if (v) { e.textContent = r.text; $('#banner').className = ''; } zuletzt.redeB = e.offsetWidth / 2; zuletzt.redeH = e.offsetHeight; }); if (!r) return; if (r.wer !== 'jost') { e.style.transform = `translate(${Math.round(innerWidth / 2 - zuletzt.redeB)}px, 44px)`; return; }
+    const [x, y] = G.Leinwand.stelle(S.held.x, S.held.y, S.held.sitzt || S.held.kniet ? 1.25 : 1.6), b = zuletzt.redeB; e.style.transform = `translate(${Math.round(Math.max(b + 10, Math.min(innerWidth - b - 10, x)) - b)}px, ${Math.round(Math.max(10, y - zuletzt.redeH - 8))}px)`;
+  }
   // Schilder über Wegen, Waren und Belohnungen. [Stelle x, y, Höhe, Farbe, Überschrift, Text, Zusatz, 1 = Weg hinaus]
   function schildListe(S, L) {
-    if (S.phase !== 'lauf') return []; if (S.stand === 'lohn' && S.lohn.t > 0.4) { const l = Lv.lohn(S.lohn.art) || Lv.LOHN.gunst; return [[S.lohn.x, S.lohn.y, 2.5, G.Leinwand.lohnFarbe(S.lohn.art), l.name, l.text, '']]; }
+    if (S.phase !== 'lauf') return []; if (S.g) return schilderGeschichte(S, L); if (S.stand === 'lohn' && S.lohn.t > 0.4) { const l = Lv.lohn(S.lohn.art) || Lv.LOHN.gunst; return [[S.lohn.x, S.lohn.y, 2.5, G.Leinwand.lohnFarbe(S.lohn.art), l.name, l.text, '']]; }
     if (S.stand !== 'offen') return []; const l = L.tueren.map((t, i) => { const w = S.wege[i], z = Lv.lohn(w.lohn); return [t.tor.x + 2.4, t.tor.y, 0.3, G.Leinwand.lohnFarbe(w.lohn), z.name, z.text, w.haupt ? 'Hauptmann' : '', 1]; });
     const w = G.Kampf.ware(S); if (w) { const z = w.art === 'trank' ? { name: 'Heiltrank', text: '40 Leben zurück' } : Lv.lohn(w.art); l.push([w.x, w.y, 1.6, G.Leinwand.lohnFarbe(w.art), z.name, z.text, '']); } return l;
   }
   function schilderZeigen(S) {
-    const l = schildListe(S, Lv.von(S)), k = l.map(q => q.join('|')).join('#'); setzen('schilder', k, () => { $('#schilder').innerHTML = l.map(q => `<div class="schild" style="--f:#${q[3]}">${q[6] ? `<em>${q[6]}</em>` : ''}<strong>${q[4]}</strong><span>${q[5]}</span></div>`).join(''); schilder = [...$('#schilder').children].map(e => ({ e, b: 0, h: 0 })); });
+    const l = schildListe(S, Lv.von(S)), k = l.map(q => q.join('|')).join('#'); setzen('schilder', k, () => { $('#schilder').innerHTML = l.map(q => `<div class="schild ${q[8] || ''}" style="--f:#${q[3]}">${q[6] ? `<em>${q[6]}</em>` : ''}<strong>${q[4]}</strong>${q[5] ? `<span>${q[5]}</span>` : ''}</div>`).join(''); schilder = [...$('#schilder').children].map(e => ({ e, b: 0, h: 0 })); });
+    // Zwei Funde nah beieinander oder am Rand: Ihre Schilder weichen einander aus
+    const neben = []; if (l.length === 2 && l.every(q => q[8] === 'fund')) { const m = l.map((q, i) => { const s = schilder[i]; if (!s.b) { s.b = s.e.offsetWidth / 2; s.h = s.e.offsetHeight; } return { i, b: s.b, x: G.Leinwand.stelle(q[0], q[1], q[2])[0] }; }).sort((a, b) => a.x - b.x), [A, B] = m, eng = A.b + B.b + 8 - (B.x - A.x); if (eng > 0) { A.x -= eng / 2; B.x += eng / 2; } const links = Math.max(0, A.b + 8 - A.x), rechts = Math.max(0, B.x + B.b + 8 - innerWidth); for (const q of m) neben[q.i] = q.x; if (links) { neben[A.i] = A.b + 8; neben[B.i] = Math.max(B.x, 2 * A.b + B.b + 16); } else if (rechts) { neben[B.i] = innerWidth - B.b - 8; neben[A.i] = Math.min(A.x, innerWidth - 2 * B.b - A.b - 16); } }
     // Unten rechts gehört der Platz dem Ruf
-    const ecke = Gu.imPlatz(S, 'ruf') ? 100 : 0; let unten = 0; l.forEach((q, i) => { const s = schilder[i]; if (!s.b) { s.b = s.e.offsetWidth / 2; s.h = s.e.offsetHeight; } const [x, y] = G.Leinwand.stelle(q[0], q[1], q[2]), weg = q[7]; let oben = Math.max(44, weg ? y - s.h / 2 : y - s.h); if (weg) { oben = Math.max(oben, unten + 6); unten = oben + s.h; } const rand = ecke && oben + s.h > innerHeight - ecke ? ecke : 8; s.e.style.transform = `translate(${Math.round(Math.max(s.b + 8, Math.min(innerWidth - s.b - rand, x)) - s.b)}px, ${Math.round(oben)}px)`; });
+    const ecke = Gu.imPlatz(S, 'ruf') ? 100 : 0; let unten = 0; l.forEach((q, i) => { const s = schilder[i]; if (!s.b) { s.b = s.e.offsetWidth / 2; s.h = s.e.offsetHeight; } const [x, y] = G.Leinwand.stelle(q[0], q[1], q[2]), weg = q[7]; let oben = Math.max(44, weg ? y - s.h / 2 : y - s.h); if (weg) { oben = Math.max(oben, unten + 6); unten = oben + s.h; } const rand = ecke && oben + s.h > innerHeight - ecke ? ecke : 8; s.e.style.transform = `translate(${Math.round(Math.max(s.b + 8, Math.min(innerWidth - s.b - rand, neben[i] ?? x)) - s.b)}px, ${Math.round(oben)}px)`; });
   }
+  const ansagen = v => { const a = $('#ansage'); a.textContent = v; a.classList.toggle('da', !!v); };
   let bannerT = 0;
   G.Menue = {
     zeigen(n, A) { const f = $('#fenster'); f.hidden = !n; f.className = n || ''; f.innerHTML = n ? FENSTER[n](A) : ''; $('#hud').hidden = !!n; },
-    vergessen() { zuletzt = {}; },
+    vergessen() { zuletzt = {}; $('#ruf').hidden = $('#kaufen').hidden = $('#boss').hidden = true; },
     // Großer Schriftzug beim Betreten eines Ortes und wenn ein Großer auftritt
     banner(titel, text, gross) { const b = $('#banner'); b.children[0].textContent = titel; b.children[1].textContent = text || ''; b.className = ''; void b.offsetWidth; b.className = 'da' + (gross ? ' gross' : ''); $('#schilder').hidden = !!gross; clearTimeout(bannerT); bannerT = setTimeout(() => { b.className = ''; $('#schilder').hidden = false; }, gross ? 2600 : 2100); },
     // Schreibt nur, was sich geändert hat
     werte(S, ansage) {
       const h = S.held; setzen('leben', Math.ceil(h.leben / h.voll * 200), v => { $('.leben i').style.width = v / 2 + '%'; $('.leben').classList.toggle('knapp', v <= 60); }); setzen('zahl', Math.ceil(h.leben) + ' / ' + h.voll, v => { $('.leben b').textContent = v; }); setzen('voll', h.voll, v => { $('.leben').style.width = Math.min(270, innerWidth * 0.33, 130 + v * 0.55) + 'px'; });
       const vorrat = G.Kampf.vorrat(S); setzen('dashs', h.dashs + '/' + vorrat, () => { $('#dashs').innerHTML = Array.from({ length: vorrat }, (_, i) => `<i class="${i < h.dashs ? 'an' : ''}"><b></b></i>`).join(''); delete zuletzt.lade; }); if (h.dashs < vorrat) setzen('lade', Math.round(h.lade / G.Schwert.HELD.dashTakt * 10), v => { const b = $('#dashs').children[h.dashs]; if (b) b.firstChild.style.width = v * 10 + '%'; });
+      setzen('spielt', S.g ? 'geschichte' : 'reise', v => { $('#hud').className = v; }); reden(S);
+      if (S.g) { setzen('funde', S.funde.join(), () => { $('#plaetze').innerHTML = S.funde.map(id => `<div class="platz" style="${FUNDFARBE}">${bild('fund_' + id)}</div>`).join(''); }); setzen('ansage', ansage || '', ansagen); schilderZeigen(S); return; }
       setzen('muenzen', S.muenzen, v => { $('#muenzen').innerHTML = `${bild('z_muenze', 'winzig')}${v}`; });
       const da = PLAETZE.map(p => Gu.imPlatz(S, p)); setzen('plaetze', da.join() + JSON.stringify(S.gaben), () => { $('#plaetze').innerHTML = da.map((id, i) => id ? `<div class="platz" style="${stil(id)}">${bild('z_' + id)}${S.gaben[id].s > 1 ? `<b>${S.gaben[id].s}</b>` : ''}</div>` : `<div class="platz leer">${bild('z_' + PLAETZE[i])}</div>`).join(''); });
       setzen('reise', S.ort.nr, v => { $('#reise').innerHTML = weg(v); });
       const ruf = da[3]; setzen('rufart', ruf || '', v => { const k = $('#ruf'); k.hidden = !v; if (v) { k.style.cssText = stil(v); k.querySelector('i').style.backgroundImage = `url(${G.Leinwand.ausschnitt('z_' + v)})`; } }); if (ruf) { setzen('ruf', Math.floor(h.ruf / 2), v => { $('#ruf b').style.height = v * 2 + '%'; }); setzen('rufvoll', h.ruf >= 100, v => { $('#ruf').classList.toggle('voll', v); }); }
       const w = G.Kampf.ware(S); setzen('ware', w ? w.art + (S.muenzen >= w.preis) : '', v => { const k = $('#kaufen'); k.hidden = !v; if (v) { k.innerHTML = S.muenzen >= w.preis ? `Kaufen ${bild('z_muenze', 'winzig')} ${w.preis}` : `Dir fehlen ${bild('z_muenze', 'winzig')} ${w.preis - S.muenzen}`; k.classList.toggle('arm', S.muenzen < w.preis); } });
       const b = S.gegner.find(e => ARTEN[e.art].gross && e.zu !== 'erwacht'); setzen('boss', b ? b.art : '', v => { $('#boss').hidden = !v; $('#boss span').textContent = v ? ARTEN[v].name : ''; }); if (b) setzen('bossleben', Math.ceil(b.leben / b.voll * 200), v => { $('#boss i').style.width = v / 2 + '%'; });
-      setzen('ansage', ansage || '', v => { const a = $('#ansage'); a.textContent = v; a.classList.toggle('da', !!v); }); schilderZeigen(S);
+      setzen('ansage', ansage || '', ansagen); schilderZeigen(S);
     }
   };
 })(globalThis.Farnkrone = globalThis.Farnkrone || {});

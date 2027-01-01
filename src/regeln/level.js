@@ -32,8 +32,8 @@
   const L = G.Level = {
     REISE, LAENDER, LOHN, PREIS, TRUPPS, ARTEN, HAUPTLEUTE, FREI, NIEDRIG, HOHES, landVon, wege,
     lohn(l) { const [a, w] = l.split(':'); return w ? { name: 'Gunst: ' + Gu.LEUTE[w].name, text: Gu.LEUTE[w].kern, farbe: Gu.LEUTE[w].farbe } : LOHN[a]; },
-    holen(saat, k) { const n = [saat, k.nr, k.tueren, k.thema || ''].join(); let l = speicher.get(n); if (!l) { l = G.Wald.bauen(saat, k); if (speicher.size > 8) speicher.clear(); speicher.set(n, l); } return l; },
-    von: S => L.holen(S.saat, S.ort),
+    holen(saat, k) { const n = [saat, k.nr, k.tueren, k.thema || '', k.fest || ''].join(); let l = speicher.get(n); if (!l) { l = G.Wald.bauen(saat, k); if (speicher.size > 8) speicher.clear(); speicher.set(n, l); } return l; },
+    von: S => L.holen(S.ort.saat ?? S.saat, S.ort),   // in der Geschichte hat jeder Ort seine eigene Saat
     // Was steht an der Stelle (x, y)? Es zählen die runden Körper, der Saum, das Wasser und geschlossene Dornen
     an(S, l, x, y) {
       const W = G.Wald; if (W.lesen(l, l.rand, x, y) < -0.15) return HOHES; let da = W.lesen(l, l.geh, x, y) < 0 ? NIEDRIG : FREI; if (S.zu) for (const q of l.sperren[S.zu]) if (W.naehe(q, x, y) < q.r) return HOHES;

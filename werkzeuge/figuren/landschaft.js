@@ -8,7 +8,7 @@ import { haendler } from './leute.js';
 
 const BLICKZU = V(0, 0.52, 0.86).normalize();   // ungefähr zur Kamera
 // Blätter auf Kugeln: bueschel = [{x, y, z, r}], mitte und gross der ganzen Krone
-function laub(g, stoff, bueschel, mitte, gross, { blatt = 0.2, dicht = 34, tiefe = 0.5, spitz = 0.42 } = {}) {
+export function laub(g, stoff, bueschel, mitte, gross, { blatt = 0.2, dicht = 34, tiefe = 0.5, spitz = 0.42 } = {}) {
   const ort = [], nor = [], quer = V(0, 0, 0), hoch = V(0, 0, 0), n = V(0, 0, 0), N = V(0, 0, 0), m = V(0, 0, 0);
   for (const b of bueschel) {
     const zahl = Math.round(dicht * b.r * b.r / 0.16); teil(g, kugel(b.r * 0.84, 16, 12), M(stoff, 0, -0.45), V(b.x, b.y, b.z));
@@ -26,7 +26,7 @@ function laub(g, stoff, bueschel, mitte, gross, { blatt = 0.2, dicht = 34, tiefe
 }
 const laubStoffe = {}; function laubStoff(n) { if (laubStoffe[n]) return laubStoffe[n]; const m = M(n, 2).clone(); m.uniforms = M(n, 2).uniforms; m.fragmentShader = m.fragmentShader.replace('if(!gl_FrontFacing)m=-m;', ''); return (laubStoffe[n] = m); }
 // Büschel auf der Vorderseite eines Ellipsoids, mit Abstand zueinander
-function krone(mitte, gross, r, wie) { const l = [], versuche = 900; for (let i = 0; i < versuche; i++) { const a = rr(0, 6.283), y = rr(-0.62, 1), q = Math.sqrt(1 - y * y), n = V(Math.cos(a) * q, y, Math.sin(a) * q); if (n.dot(BLICKZU) < -0.35) continue; const s = rr(0.82, 1.18) * r * (y < -0.2 ? 0.9 : 1), k = { x: mitte.x + n.x * (gross.x - s * 0.8), y: mitte.y + n.y * (gross.y - s * 0.8), z: mitte.z + n.z * (gross.z - s * 0.8), r: s }; if (l.every(o => Math.hypot(o.x - k.x, o.y - k.y, o.z - k.z) > wie * (o.r + s) * 0.5)) l.push(k); } return l; }
+export function krone(mitte, gross, r, wie) { const l = [], versuche = 900; for (let i = 0; i < versuche; i++) { const a = rr(0, 6.283), y = rr(-0.62, 1), q = Math.sqrt(1 - y * y), n = V(Math.cos(a) * q, y, Math.sin(a) * q); if (n.dot(BLICKZU) < -0.35) continue; const s = rr(0.82, 1.18) * r * (y < -0.2 ? 0.9 : 1), k = { x: mitte.x + n.x * (gross.x - s * 0.8), y: mitte.y + n.y * (gross.y - s * 0.8), z: mitte.z + n.z * (gross.z - s * 0.8), r: s }; if (l.every(o => Math.hypot(o.x - k.x, o.y - k.y, o.z - k.z) > wie * (o.r + s) * 0.5)) l.push(k); } return l; }
 function stamm(g, h, r, stoff = 'rinde', wurzeln = 6) {
   const b = M(stoff), d = M(stoff, 0, -0.2), e = M(stoff, 0, 0.1); teil(g, drehkoerper([[r * 1.5, 0], [r * 1.14, h * 0.1], [r * 0.98, h * 0.3], [r * 0.9, h * 0.7], [r * 1.05, h]], 22), b);
   for (let i = 0; i < wurzeln; i++) { const a = i / wurzeln * 6.283 + 0.35, l = rr(1.9, 2.5) * r; glied(g, V(Math.sin(a) * r * 0.75, r * 0.95, Math.cos(a) * r * 0.75), V(Math.sin(a) * l, 0.02, Math.cos(a) * l), r * 0.42, r * 0.16, b); }
@@ -45,9 +45,9 @@ export function busch(art, stoff = 'laub', beeren) { saeen(art * 131 + 9); const
 export function farn(art) { saeen(art * 71 + 1); const g = new THREE.Group(), n = 9; for (let i = 0; i < n; i++) { const a = i / n * 6.283 + rr(-0.2, 0.2), l = rr(0.55, 0.8), auf = rr(0.35, 0.6); for (let k = 1; k < 8; k++) { const v = k / 8, x = v * l, y = Math.sin(v * 2.3) * auf, w = 0.17 * (1 - v * 0.75), m = V(Math.cos(a) * x, y + 0.05, Math.sin(a) * x); for (const s of [-1, 1]) { const f = teil(g, flach(vieleck([[0, -0.028], [w, 0.03], [0, 0.045]]), 0.006, 0.003), M('farn', 2, 0.18 - v * 0.3 + (s > 0 ? 0.06 : -0.06)), m); f.rotation.set(-0.7, -a + (s > 0 ? 1.1 : -1.1 + Math.PI), 0, 'YXZ'); } } } return g; }
 
 // ---------- Steine und Holz ----------
-function findling(r, s, neigung = 0) { const geo = new THREE.IcosahedronGeometry(r, 1), p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const v = V(p.getX(i), p.getY(i), p.getZ(i)), n = v.clone().normalize(), k = 1 + 0.13 * Math.sin(n.x * 3.1 + s) * Math.cos(n.y * 2.7 + s * 2) + 0.1 * Math.sin(n.z * 4.2 + s * 3); let y = n.y * r * k; if (y > r * 0.62) y = r * 0.62 + (y - r * 0.62) * 0.35; p.setXYZ(i, n.x * r * k * 1.1 + y * neigung, y, n.z * r * k * 0.95); } geo.computeVertexNormals(); return geo; }
+export function findling(r, s, neigung = 0) { const geo = new THREE.IcosahedronGeometry(r, 1), p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const v = V(p.getX(i), p.getY(i), p.getZ(i)), n = v.clone().normalize(), k = 1 + 0.13 * Math.sin(n.x * 3.1 + s) * Math.cos(n.y * 2.7 + s * 2) + 0.1 * Math.sin(n.z * 4.2 + s * 3); let y = n.y * r * k; if (y > r * 0.62) y = r * 0.62 + (y - r * 0.62) * 0.35; p.setXYZ(i, n.x * r * k * 1.1 + y * neigung, y, n.z * r * k * 0.95); } geo.computeVertexNormals(); return geo; }
 // Moospolster aus kleinen Blättchen, liegt flach auf
-const moos = (g, l) => { for (const [x, y, z, r, b = 1.2, h = 0.4] of l) { const k = new THREE.Group(); k.position.set(x, y, z); k.scale.set(b, Math.max(h, 0.34), 1); g.add(k); laub(k, 'moos', [{ x: 0, y: 0, z: 0, r: r * 0.9 }, { x: r * 0.5, y: 0, z: r * 0.3, r: r * 0.6 }, { x: -r * 0.55, y: 0, z: r * 0.25, r: r * 0.6 }], V(0, -r * 0.4, 0), V(r * 1.4, r * 1.2, r * 1.4), { blatt: 0.16, dicht: 60, spitz: 0.5 }); } };
+export const moos = (g, l) => { for (const [x, y, z, r, b = 1.2, h = 0.4] of l) { const k = new THREE.Group(); k.position.set(x, y, z); k.scale.set(b, Math.max(h, 0.34), 1); g.add(k); laub(k, 'moos', [{ x: 0, y: 0, z: 0, r: r * 0.9 }, { x: r * 0.5, y: 0, z: r * 0.3, r: r * 0.6 }, { x: -r * 0.55, y: 0, z: r * 0.25, r: r * 0.6 }], V(0, -r * 0.4, 0), V(r * 1.4, r * 1.2, r * 1.4), { blatt: 0.16, dicht: 60, spitz: 0.5 }); } };
 const G = () => new THREE.Group();
 export const DINGE = {
   findling0() { const g = G(); teil(g, findling(0.8, 1.2, 0.1), M('fels'), V(0, 0.5, 0)); teil(g, findling(0.4, 2.7), M('fels'), V(-0.72, 0.22, 0.34)); teil(g, findling(0.3, 4.1), M('fels'), V(0.76, 0.16, 0.36)); moos(g, [[-0.05, 1.02, -0.08, 0.5, 1.15, 0.24], [0.35, 0.92, 0.14, 0.24, 1.2, 0.4], [-0.74, 0.5, 0.36, 0.22, 1.2, 0.35]]); return g; },

@@ -11,7 +11,7 @@ async function starten({ groesse = IPHONE, url, stand, gelernt = true } = {}) {
   const ziel = fs.mkdtempSync(path.join(os.tmpdir(), 'farnkrone-')); bauen(ziel, 'v-Test'); const server = url ? null : await ausliefern(path.join(ziel, 'seite'));
   const b = await playwright[ART].launch({ args: GRAFIK }), c = await b.newContext({ viewport: groesse, deviceScaleFactor: 1, hasTouch: true, isMobile: true, locale: 'de-DE' });
   const p = await c.newPage(), fehler = []; p.setDefaultTimeout(20000); p.on('pageerror', e => fehler.push(e.message)); p.on('console', m => { if (m.type() === 'error') fehler.push(m.text()); });
-  if (!stand && gelernt) stand = JSON.stringify({ version: 2, zufall: 1003, gelernt: { laufen: true, sprint: true, lohn: true, wege: true, ruf: true } });
+  if (!stand && gelernt) stand = JSON.stringify({ version: 3, zufall: 1003, gelernt: { laufen: true, sprint: true, lohn: true, wege: true, ruf: true, fund: true, kalb: true } });
   if (stand) await p.addInitScript(t => { if (!localStorage.getItem('farnkrone.stand') && !sessionStorage.gesetzt) { sessionStorage.gesetzt = 1; localStorage.setItem('farnkrone.stand', t); } }, stand);
   const bereit = () => p.waitForFunction(() => globalThis.Farnkrone && Farnkrone.App && Farnkrone.App.A.bereit); await p.goto(url || `http://127.0.0.1:${server.port}/`); await bereit();
   // Mehrere Finger: in Chromium echte Berührungen, sonst Zeigerereignisse mit eigener Kennung je Finger

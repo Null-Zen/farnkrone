@@ -7,9 +7,17 @@
     let g = 0; const bahn = (o, w, l, b) => { const dx = x - o.x, dy = y - o.y, v = dx * Math.cos(w) + dy * Math.sin(w), q = Math.abs(dy * Math.cos(w) - dx * Math.sin(w)); return v > -0.5 && v < l + 0.5 && q < b; };
     for (const m of S.marken) { if (m.dauer - m.t > voraus) continue; const d = Math.hypot(x - m.x, y - m.y); if (m.art === 'kreis' && d < m.r + 0.45) g += 2; if (m.art === 'bogen' && d < m.r + 0.45 && Math.abs(R.winkel(Math.atan2(y - m.y, x - m.x), m.w)) < m.halb + 0.3) g += 2; if (m.art === 'linie' && bahn(m, m.w, m.l, m.breit / 2 + 0.5)) g += 1.5; }
     for (const f of S.fallen) if (f.dauer - f.t < voraus && Math.hypot(x - f.x, y - f.y) < f.r + 0.4) g += 2; for (const f of S.felder) if (f.held && Math.hypot(x - f.x, y - f.y) < f.r + 0.25) g += 1.2; for (const f of S.faesser) if (f.t > 0 && Math.hypot(x - f.x, y - f.y) < 2.8) g += 2;
+    for (const s of S.staemme || []) if (s.t > 0 && Math.abs(x - s.x) < 1.9 && y > s.y - 0.8 && y < s.y + 7.5 * voraus + 0.8) g += 2;
     for (const s of S.schuesse) if (!s.eigen && bahn(s, s.w, s.v * Math.min(0.45, voraus), 0.6)) g += 1.5; for (const e of S.gegner) if (e.zu === 'sturm' && bahn(e, e.w, 6, e.r + 0.65)) g += 2; return g;
   }
   const zu = (w, sprint = false) => ({ x: Math.cos(w), y: Math.sin(w), sprint }), STEHT = { x: 0, y: 0, sprint: false }, frei = (S, L, h, w, weit) => !Lv.an(S, L, h.x + Math.cos(w) * weit, h.y + Math.sin(w) * weit);
+  // In der Geschichte: zu Quendel, zu den Funden, jeden Winkel ansehen, dann weiter
+  function erzaehlt(S, L, h, hin) {
+    if (h.sitzt) return STEHT; const g = S.g, O = G.Geschichte.ORTE[g.ort], da = i => hin(L.tueren[i]); if (S.fundstuecke.length) return hin(S.fundstuecke[(S.saat + S.zeit % 1) % S.fundstuecke.length]); if (S.stand === 'lohn') return STEHT; if (S.q.tut === 'bockt') return hin(S.q); if (['nickt', 'döst'].includes(S.q.tut)) return R.abstand(h, S.q) < 1.2 ? STEHT : hin(S.q);
+    if (S.kirsche) return hin(S.kirsche); if (S.zu === 'geheim') return hin(L.tueren[O.geheim].davor); if (g.ort === 'hang' && !g.kirsche) return da(1);
+    if (g.ort === 'linde') { if (!g.tasche) return hin(S.tasche); if (!g.verloren && !g.fertig) return R.abstand(h, S.lager) < 1.3 ? STEHT : hin(S.lager); return hin(L.eingang); }
+    return S.wege.length && S.wege[0].nach ? da(0) : hin(L.eingang);
+  }
   G.KI.spieler = {
     gefahr,
     // geschick 0..1: wie früh Ankündigungen wahrgenommen werden
@@ -26,7 +34,7 @@
         if (d > 1.3) return mit(Object.assign(hin(ziel), { sprint: d > 3 && d < 5.5 && h.dashs > 1 && !gefahr(S, h.x + (ziel.x - h.x) * 0.6, h.y + (ziel.y - h.y) * 0.6, 0.8) }));
         if (ziel.art === 'schildner' && !(ziel.offen > 0) && ziel.zu !== 'benommen') for (const q of [1.4, -1.4]) if (frei(S, L, h, w + q, 0.9)) return mit(zu(w + q)); return mit(d < 0.5 ? zu(w + 0.6) : STEHT);
       }
-      if (S.stand === 'kampf') return STEHT; const herz = h.leben < h.voll - 9 && S.drops.find(k => k.art === 'herz'); if (herz) return hin(herz); if (S.lohn) return hin(S.lohn);
+      if (S.stand === 'kampf') return STEHT; if (S.g) return erzaehlt(S, L, h, hin); const herz = h.leben < h.voll - 9 && S.drops.find(k => k.art === 'herz'); if (herz) return hin(herz); if (S.lohn) return hin(S.lohn);
       if (S.brunnen && S.brunnen.voll && h.leben < h.voll) return hin(S.brunnen); const w = S.laden.find(q => !q.weg && q.preis <= S.muenzen && !(q.art === 'trank' && h.leben > h.voll * 0.7)); if (w) return G.Kampf.ware(S) === w ? Object.assign({}, STEHT, { kaufen: true }) : hin(w);
       if (S.stand !== 'offen') return STEHT; const i = (S.saat + S.ort.nr) % L.tueren.length; return hin(L.tueren[i]);
     },

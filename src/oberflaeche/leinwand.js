@@ -77,7 +77,7 @@ int x=q.x&3,y=q.y&3,s=((x^y)&1)*8+(y&1)*4+(((x^y)>>1)&1)*2+((y>>1)&1);o=vec4(flo
   function flamme(x, y, hoch, zeit, nr, hell = 1.2, n = 1) { for (let i = 0; i < n; i++) setze('z_flamme' + (Math.floor(zeit * 9 + nr * 3.7 + i * 2) & 3), x + (i - (n - 1) / 2) * 0.24, y, { hoch: hoch + 0.18, gross: n > 1 ? 2 : 1 }); if (hell) schein(x, y - hoch, hell * (1 + 0.05 * Math.sin(zeit * 17 + nr)), F('ffa040'), 0.5); }
   // Zahl aus Pixelziffern, mittig über (x, y)
   function ziffern(v, x, y, f, gross = 1, a = 1) { const b = 7 * gross; let px = Math.round(x * K) - kx - Math.round(v.length * b / 2), py = Math.round(y * K) - ky; for (const c of v) { const s = B['z_n' + c]; if (s) { const w = s[2] * gross, h = s[3] * gross; viereck([px, py, px + w, py, px, py + h, px + w, py + h], [s[0] / BB, s[1] / BH, (s[0] + s[2]) / BB, s[1] / BH, s[0] / BB, (s[1] + s[3]) / BH, (s[0] + s[2]) / BB, (s[1] + s[3]) / BH], f, a); } px += b; } }
-  const lohnBild = l => { const [a, w] = l.split(':'); return 'lohn_' + (w || a); }, LOHNFARBE = { stein: 'c5d0ea', herz: 'ff6a6a', brot: 'ffb84a', beutel: 'ffd060', trank: 'ff6a8a', rast: '7fd4ff', mini: 'ff5a5a', boss: 'ff5a5a' }, lohnFarbe = l => { const [a, w] = l.split(':'); return w ? G.Gunst.LEUTE[w].farbe : LOHNFARBE[a] || 'ffd060'; };
+  const lohnBild = l => { const [a, w] = l.split(':'); return 'lohn_' + (w || a); }, LOHNFARBE = { stein: 'c5d0ea', herz: 'ff6a6a', brot: 'ffb84a', beutel: 'ffd060', trank: 'ff6a8a', rast: '7fd4ff', mini: 'ff5a5a', boss: 'ff5a5a' }, lohnFarbe = l => { if (!l) return 'ffe9a8'; const [a, w] = l.split(':'); return w ? G.Gunst.LEUTE[w].farbe : LOHNFARBE[a] || 'ffd060'; };
 
   // Was die Orte zum Zeichnen brauchen. kx, ky: linke obere Ecke des Bildes in Punkten
   const Z = { K, W: 0, H: 0, kx: 0, ky: 0, gl: () => gl, B: () => B, bogen: () => tex, ecken: () => ecken, programm, textur, FV, setze, oval, rund, balken, flaeche, schein, viereck, F, E, flamme, ziffern, lohnBild, lohnFarbe, wuerfel: (i, j, k) => { let h = (i * 374761393 + j * 668265263 + k * 2147483647) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }, drin: (x, y, m) => x > Z.x0 - m && x < Z.x1 + m && y > Z.y0 - m && y < Z.y1 + m + 2 };
@@ -85,7 +85,7 @@ int x=q.x&3,y=q.y&3,s=((x^y)&1)*8+(y&1)*4+(((x^y)>>1)&1)*2+((y>>1)&1);o=vec4(flo
   // ---------- Figuren ----------
   const richtung = w => ((Math.round(w / (Math.PI / 4)) % 8) + 8) % 8;
   function heldBild(S, ende, ruft) {
-    const h = S.held, r = richtung(h.w); if (ende != null && !S.ergebnis.sieg) return `knappe_tot${Math.min(2, Math.floor(ende * 7))}_0`; if (ruft) return `knappe_ruft0_${r}`; if (h.sprint > 0) return `knappe_stoss0_${richtung(h.sprintw)}`;
+    const h = S.held, r = richtung(h.w); if (ende != null && !(S.ergebnis && S.ergebnis.sieg)) return `knappe_tot${Math.min(2, Math.floor(ende * 7))}_0`; if (h.liegt > 0) return `knappe_tot${h.liegt > 0.35 ? 2 : 0}_0`; if (h.sitzt) return `knappe_sitzt${S.rede && S.rede.zeilen[S.rede.i][0] === 'lied' ? 1 : 0}_2`; if (h.kniet) return `knappe_kniet0_${r}`; if (ruft) return `knappe_ruft0_${r}`; if (h.sprint > 0) return `knappe_stoss0_${richtung(h.sprintw)}`;
     if (h.hieb > 0) { const d = G.Schwert.SCHLAG[h.schlag].dauer, n = h.schlag === 'stich' ? 3 : 5, i = Math.max(0, Math.min(n - 1, Math.floor((d - h.hieb) / d * n))); return `knappe_${h.schlag}${h.geht && n === 5 ? 'lauf' : ''}${i}_${richtung(h.hiebw)}`; }
     if (h.geht) return `knappe_lauf${Math.floor(S.zeit / 4) % 8}_${r}`; return `knappe_steht${S.zeit % 210 < 9 ? 2 : Math.floor(S.zeit / 34) % 2}_${r}`;
   }
@@ -95,8 +95,26 @@ int x=q.x&3,y=q.y&3,s=((x^y)&1)*8+(y&1)*4+(((x^y)>>1)&1)*2+((y>>1)&1);o=vec4(flo
     const A = G.KI.gegner.ARTEN[e.art], r = richtung(e.w), t = S.zeit + e.nr * 7, zu = e.zu === 'kommt' ? 'sturm' : e.offen > 0 && e.zu === 'lauf' ? 'offen' : e.zu, z = zahl(`${e.art}_${zu}`);
     if (z && zu !== 'lauf') return `${e.art}_${zu}${Math.floor(t / 4) % z}_${r}`; const n = zahl(e.art + '_lauf'); return `${e.art}_lauf${e.geht || A.steht ? Math.floor(t / (A.steht ? 56 : A.gross ? 44 : 32) * n) % n : 0}_${r}`;
   }
+  // Quendel: Wie es steht, sagt, was es gerade tut. Im Kampf duckt es sich oder horcht dorthin, wo die nächste Welle herauskommt
+  const AM_ZIEL = { schnuppert: 'scharrt', bett: 'liegt', droht: 'droht' }, HALTUNG = { scharrt: 'scharrt', frisst: 'frisst', schlaeft: 'schlaeft', döst: 'schlaeft', genießt: 'geniesst', huepft: 'huepft' };
+  function quendelBild(S) {
+    const q = S.q, r = richtung(q.w), t = S.zeit; if (q.springt > 0) return `quendel_huepft0_${r}`; if (q.geht) return `quendel_lauf${Math.floor(t / 4) % 6}_${r}`; if (q.tut === 'versteckt') return `quendel_${q.angst || !S.kommt || S.warten > 0 ? 'duckt' : 'horcht'}0_${r}`;
+    const h = HALTUNG[q.tut] || AM_ZIEL[q.tut]; if (h) return `quendel_${h}${Math.floor(t / 9) % zahl('quendel_' + h)}_${r}`; return `quendel_steht${t % 170 < 9 ? 2 : Math.floor(t / 34) % 2}_${r}`;
+  }
   const kopfzeichen = (n, x, y, zeit) => setze(n, x, y - 0.2 + Math.sin(zeit * 5) * 0.04);
 
+  // Was es nur in der Geschichte gibt: Quendel, die Glücksfunde, Stämme oben am Hang, die Herzkirsche
+  function geschichte(S, ort, w, zeit, liste, h) {
+    const q = S.q, o = ort({ nr: 'q', x: q.x, y: q.y }), THYMIAN = F('c69af0'), HORCHT = F('ecdcff'), GLUECK = F('ffe9a8'), n = quendelBild(S), springt = q.springt > 0 ? Math.sin(Math.min(1, q.springt / 0.5) * 3.14) * 0.5 : q.tut === 'huepft' ? Math.abs(Math.sin(zeit * 9)) * 0.45 : 0;
+    oval(o.x, o.y, 0.42, 0.2, 0.3); if (q.tut === 'bett') schein(o.x, o.y - 0.3, 2.4, THYMIAN, 0.55); liste.push({ y: o.y - 0.02, z: () => {
+      setze(n, o.x, o.y, { hoch: springt }); if (q.tut === 'schlaeft' || q.tut === 'döst' || q.tut === 'bett' && !q.geht) for (let k = 0; k < 2; k++) { const v = (zeit * 0.45 + k / 2) % 1; flaeche(Math.round((o.x + 0.35 + v * 0.35) * K) - kx, Math.round((o.y - 1 - v * 0.9) * K) - ky, 3 - k, 3 - k, F('e6ccfc'), Math.sin(v * 3.14)); }
+      // Die Ohren zeigen, woher die nächste Welle kommt
+      if (S.kommt && q.tut === 'versteckt' && !q.geht && S.warten <= 0) { const a = Math.atan2(S.kommt.y - q.y, S.kommt.x - q.x); for (let k = 0; k < 3; k++) { const v = (zeit * 1.1 + k / 3) % 1; const weit = 0.75 + v * 1.5; for (let j = -3; j <= 3; j++) { const b = a + j * 0.19; flaeche(Math.round((o.x + Math.cos(b) * weit) * K) - kx - 1, Math.round((o.y - 0.9 + Math.sin(b) * weit) * K) - ky - 1, 3, 3, HORCHT, Math.min(1, 1.7 * (1 - v)) * (Math.abs(j) > 2 ? 0.5 : 1)); } } }
+    } });
+    for (const f of S.fundstuecke) { const v = Math.min(1, f.t / 0.7), nah = Math.hypot(f.x - h.x, f.y - h.y) < 2; setze('mulde', f.x, f.y + 0.1); rund(f.x, f.y, 0.8 + 0.05 * Math.sin(zeit * 3), GLUECK, (nah ? 0.9 : 0.55) * v, 6, 0.91); schein(f.x, f.y - 0.3, 2.2, GLUECK, 0.6 * v); liste.push({ y: f.y, z: () => { setze('fund_' + f.id, f.x, f.y, { teil: Math.max(0.1, v), hoch: 0.16 * v + 0.05 * Math.sin(zeit * 3 + f.x) }); } }); }
+    for (const s of S.staemme) if (s.t < 0) { const zittert = Math.sin(zeit * 50) * 0.05; liste.push({ y: s.y, z: () => setze('rolle0', s.x + zittert, s.y + 0.1) }); } else oval(s.x, s.y + 0.15, 1.45, 0.34, 0.34);
+    if (S.kirsche && S.kirsche.da) { const k = S.kirsche, v = Math.min(1, k.t / 0.5), rot = F('ff6a6a'); oval(k.x, k.y, 0.5, 0.25, 0.3); rund(k.x, k.y, 0.85, rot, 0.7 * v, 6, 0.92); schein(k.x, k.y - 0.4, 2.6, rot, 0.7 * v); liste.push({ y: k.y, z: () => setze('lohn_herz', k.x, k.y, { hoch: 0.25 + 0.08 * Math.sin(zeit * 3) + (1 - v) * 1.5 }) }); }
+  }
   // S: Zustand, ort(e): zwischengerechnete Stelle, w: Wirkungen, zeit in Sekunden
   function malen(S, ort, w, zeit) {
     if (!bereit) return; const L = Lv.von(S), ARTEN = G.KI.gegner.ARTEN, h = ort(S.held), h2 = S.held, r = L.raum;
@@ -104,7 +122,7 @@ int x=q.x&3,y=q.y&3,s=((x^y)&1)*8+(y&1)*4+(((x^y)>>1)&1)*2+((y>>1)&1);o=vec4(flo
     let zx = h.x * 0.6 + r.mx * 0.4, zy = (h.y - 0.4) * 0.6 + (r.my - 0.6) * 0.4; const auftritt = S.gegner.find(e => e.zu === 'erwacht'); if (auftritt) { zx = zx * 0.35 + auftritt.x * 0.65; zy = zy * 0.35 + auftritt.y * 0.65; }
     if (w.blick) { zx = w.blick.x; zy = w.blick.y; }
     if (!kam.da) { kam.x = zx; kam.y = zy; kam.da = true; } else { const v = 1 - Math.pow(auftritt ? 0.03 : 0.004, w.dt); kam.x += (zx - kam.x) * v; kam.y += (zy - kam.y) * v; }
-    const st = w.stoss > 0 ? w.stoss * w.stoss : 0; kx = Math.round(kam.x * K - W / 2 + Math.sin(zeit * 71) * st * 7); ky = Math.round(kam.y * K - H / 2 + Math.cos(zeit * 83) * st * 7);
+    const st = w.stoss > 0 ? w.stoss * w.stoss : 0; kx = Math.round(kam.x * K - W / 2 + Math.sin(zeit * 71) * st * 7); ky = Math.round(kam.y * K - H / 2 + Math.cos(zeit * 83) * st * 7 + Math.sin(w.atem * 2.1) * 5 * Math.min(1, w.atem));
     bild.n = licht.n = 0; ziel = bild; Object.assign(Z, { kx, ky, x0: kx / K - 1, x1: (kx + W) / K, y0: ky / K - 1, y1: (ky + H) / K, held: h }); const drin = Z.drin;
     const steht = G.Land.boden(Z, S, L, w, zeit);   // zeichnet den Boden und gibt zurück, was darauf steht, von hinten nach vorn
     const GOLD = F('ffd060'), ROT = F('ea2c40'), GLUT = F('ff8a3c'), liste = [], figurschatten = (x, y, r) => oval(x, y, r * 1.25, r * 0.62, 0.3);
@@ -123,13 +141,14 @@ int x=q.x&3,y=q.y&3,s=((x^y)&1)*8+(y&1)*4+(((x^y)>>1)&1)*2+((y>>1)&1);o=vec4(flo
     for (const f of S.fallen) { const v = f.t / f.dauer; rund(f.x, f.y, f.r, ROT, v > 0.85 ? 1 : 0.8, 4, v, 0.94); schein(f.x, f.y, f.r * 1.3, ROT, 0.35); }
     for (const q of S.ringe) if (q.r > 0.3) { rund(q.x, q.y, q.r + 0.24, F('7a1428'), 0.7, 6, 1 - 0.62 / (q.r + 0.24)); rund(q.x, q.y, q.r + 0.12, ROT, 1, 6, 1 - 0.3 / (q.r + 0.12)); for (let k = 0; k < 14; k++) schein(q.x + Math.cos(k * 0.449) * q.r, q.y + Math.sin(k * 0.449) * q.r, 1.3, ROT, 0.35); }
     for (const q of w.ringe) { const v = q.t / q.dauer, g = Math.max(0.1, q.r * (0.3 + 0.7 * Math.sqrt(v))); rund(q.x, q.y, g, F(q.f), 1 - v, 6, 0.8 + 0.14 * v); schein(q.x, q.y, q.r * 1.4, F(q.f), 0.6 * (1 - v)); }
-    if (S.hart) rund(h.x, h.y, 0.62, F('ffb060'), 0.8, 6, 0.86); if (h2.ruf >= 100 && S.phase === 'lauf') { const f = F(G.Wirkung.platzFarbe(S, 'ruf', 'ffd060')), v = 0.5 + 0.3 * Math.sin(zeit * 6); rund(h.x, h.y, 0.8 + 0.06 * Math.sin(zeit * 6), f, v, 6, 0.88); schein(h.x, h.y, 1.8, f, 0.3); }
+    if (S.hart && S.stand !== 'offen') rund(h.x, h.y, 0.62, F('ffb060'), 0.8, 6, 0.86); if (h2.ruf >= 100 && S.phase === 'lauf') { const f = F(G.Wirkung.platzFarbe(S, 'ruf', 'ffd060')), v = 0.5 + 0.3 * Math.sin(zeit * 6); rund(h.x, h.y, 0.8 + 0.06 * Math.sin(zeit * 6), f, v, 6, 0.88); schein(h.x, h.y, 1.8, f, 0.3); }
     if (S.rufen) {
       const q = S.rufen, a = Math.min(1, q.t * 3); if (q.id === 'esse') { rund(h.x, h.y, 2.7, GLUT, 0.35 * a, 6, 0.95); schein(h.x, h.y, 4, GLUT, 0.8 * a); for (let i = 0; i < 18; i++) { const b = i * 0.349 + zeit * 1.6, d = i % 2 ? 2.45 : 2, x = h.x + Math.cos(b) * d, y = h.y + Math.sin(b) * d; liste.push({ y, z: () => flamme(x, y, 0, zeit, i, 0, 1) }); } }
       else { const f = F('7fd4ff'); for (let i = 0; i < 6; i++) { const v = (zeit * 1.1 + i / 6) % 1, R = 5.6 * (1 - v) + 0.4; rund(q.x, q.y, R, i % 2 ? f : F('f4f6ff'), a * v, 7, 0.62, 1.1, zeit * 7 + i * 1.05); } schein(q.x, q.y, 5, f, 0.5 * a); }
     }
 
     // ---------- Was steht: von hinten nach vorn ----------
+    if (S.g) geschichte(S, ort, w, zeit, liste, h);
     for (const k of S.drops) { const hoch = 0.12 + Math.abs(Math.sin(k.t * 4)) * 0.16 + Math.max(0, 0.35 - k.t) * 2; oval(k.x, k.y, 0.22, 0.12, 0.25); liste.push({ y: k.y, z: () => setze(k.art === 'herz' ? 'z_herz' : Math.floor(k.t * 6) & 1 ? 'muenze1' : 'muenze', k.x, k.y - (k.art === 'herz' ? 0.2 : 0), { hoch }) }); if (k.art === 'herz') schein(k.x, k.y - 0.2, 1.1, F('ff6a6a'), 0.4); }
     for (const l of w.leichen) { const n = `${l.art}_tot${Math.min(2, Math.floor(l.t * 9))}_0`; if (l.t < 1 || Math.floor(l.t * 16) % 2) liste.push({ y: l.y - 0.3, z: () => { setze(n, l.x, l.y); if (l.t < 0.07) setze(n, l.x, l.y, { m: 1, a: 0.8 }); } }); }
     for (const f of S.faesser) { oval(f.x, f.y, 0.46, 0.24, 0.3); const an = f.t > 0 && Math.floor(f.t * 14) % 2; if (f.t > 0) { rund(f.x, f.y, 2.4, GLUT, 0.8, 4, 1 - f.t / f.dauer, 0.95); schein(f.x, f.y, 2.6, GLUT, 0.5); } liste.push({ y: f.y, z: () => { setze('fass', f.x, f.y); if (an) setze('fass', f.x, f.y, { m: 1, a: 0.7 }); if (f.t > 0) flamme(f.x + 0.1, f.y, 0.9, zeit, 1, 0); } }); }
@@ -157,7 +176,7 @@ int x=q.x&3,y=q.y&3,s=((x^y)&1)*8+(y&1)*4+(((x^y)>>1)&1)*2+((y>>1)&1);o=vec4(flo
       } });
     }
     for (const q of S.glocken) { const v = q.t / q.dauer; rund(q.x, q.y, 2.1, F('d6a2ff'), 0.6, 6, 0.95); oval(q.x, q.y, 0.7, 0.36, 0.3 * (1 - v)); liste.push({ y: q.y, z: () => setze('glocke', q.x, q.y, { hoch: v * v * 6 }) }); }
-    { const n = heldBild(S, w.ende, w.ruft > 0); figurschatten(h.x, h.y, 0.4); const flackert = h2.schon > 0 && h2.leben > 0 && w.ende == null && Math.floor(S.zeit / 4) % 2; for (const q of w.spuren) liste.push({ y: q.y - 0.05, z: () => setze(q.n, q.x, q.y, { m: 1, a: 0.6 * (1 - q.t / 0.28), f: F(q.f) }) }); liste.push({ y: h.y, held: 1, z: () => { setze(n, h.x, h.y); if (flackert) setze(n, h.x, h.y, { m: 1, a: 0.45, f: F('e85a50') }); if (w.glanz > 0) setze(n, h.x, h.y, { m: 1, a: w.glanz * 0.7, f: F(G.Wirkung.platzFarbe(S, 'ruf', 'ffd060')) }); } }); }
+    { const n = heldBild(S, w.ende, w.ruft > 0); figurschatten(h.x, h.y, 0.4); const flackert = h2.schon > 0 && h2.leben > 0 && w.ende == null && Math.floor(S.zeit / 4) % 2; for (const q of w.spuren) liste.push({ y: q.y - 0.05, z: () => setze(q.n, q.x, q.y, { m: 1, a: 0.6 * (1 - q.t / 0.28), f: F(q.f) }) }); liste.push({ y: h.y, held: 1, z: () => { setze(n, h.x, h.y); if (h2.laub > 0 && w.ende == null && !(h2.liegt > 0)) for (const [a, b, f] of [[-5, 31, 'e8b04a'], [2, 34, 'd98a4a'], [6, 29, 'b4e468']]) flaeche(Math.round(h.x * K) - kx + a, Math.round(h.y * K) - ky - b, 3, 2, F(f)); if (flackert) setze(n, h.x, h.y, { m: 1, a: 0.45, f: F('e85a50') }); if (w.glanz > 0) setze(n, h.x, h.y, { m: 1, a: w.glanz * 0.7, f: F(G.Wirkung.platzFarbe(S, 'ruf', 'ffd060')) }); } }); }
     liste.sort((a, b) => a.y - b.y); let q = 0; for (const o of liste) { while (q < steht.length && steht[q].y <= o.y) steht[q++].z(); o.z(); } while (q < steht.length) steht[q++].z();
 
     // ---------- Darüber: Schwünge, Geschosse, Funken, Zahlen ----------
@@ -166,6 +185,7 @@ int x=q.x&3,y=q.y&3,s=((x^y)&1)*8+(y&1)*4+(((x^y)>>1)&1)*2+((y>>1)&1);o=vec4(flo
       if (q.art === 'stich') { const a = 1 - v * v, l = q.r * Math.min(1, 0.55 + v * 1.4), c = Math.cos(q.w), s = Math.sin(q.w); for (const [breit, farbe, k] of [[0.62, f, 0.75], [0.3, WEISS, 0.95]]) { const b = breit * (1 - v * 0.6) / 2, p = (u, o) => [(x + c * u - s * o) * K - kx, (y + s * u + c * o) * K - ky]; viereck([...p(0.3, b * 0.3), ...p(l * 0.72, b), ...p(0.3, -b * 0.3), ...p(l * 0.72, -b)], E, farbe, a * k, 2); viereck([...p(l * 0.72, b), ...p(l, 0), ...p(l * 0.72, -b), ...p(l, 0)], E, farbe, a * k, 2); } schein(x + c * l * 0.6, y + s * l * 0.6, 2, f, 0.5 * a); continue; }
       rund(x, y, q.r, f, 0.95, 7, 0.28 + v * 0.72, q.halb, q.w); schein(x + (q.halb > 3 ? 0 : Math.cos(q.w)), y + (q.halb > 3 ? 0 : Math.sin(q.w)), q.r, f, 0.5 * (1 - v));
     }
+    for (const s of S.staemme || []) if (s.t >= 0) setze('rolle' + (Math.floor(s.t * 11) & 3), s.x, s.y + 0.1);
     for (const s of S.schuesse) {
       const y = s.y - 0.5, c = Math.cos(s.w), n = Math.sin(s.w);
       if (s.art === 'boee' || s.art === 'welle') { const boee = s.art === 'boee', R = boee ? 1.05 : 0.7, a = Math.min(1, s.t * 6); for (let k = 0; k < (boee ? 3 : 1); k++) rund(s.x - c * (R + k * 0.45), s.y - 0.25 - n * (R + k * 0.45), R * (1 - k * 0.14), F(boee ? k % 2 ? 'f4f6ff' : '7fd4ff' : 'dfe8ff'), a * (0.95 - k * 0.25), 7, 0.55, 1.15, s.w); schein(s.x, s.y, 1.6, F('a8e0ff'), 0.4); continue; }
@@ -194,7 +214,7 @@ int x=q.x&3,y=q.y&3,s=((x^y)&1)*8+(y&1)*4+(((x^y)>>1)&1)*2+((y>>1)&1);o=vec4(flo
   // Schneidet ein Bild aus dem Bogen aus, für Knöpfe und Karten
   const ausschnitte = {};
   function ausschnitt(n) { if (ausschnitte[n]) return ausschnitte[n]; const s = B[n], k = document.createElement('canvas'); k.width = s[2]; k.height = s[3]; k.getContext('2d').drawImage(bogen, s[0], s[1], s[2], s[3], 0, 0, s[2], s[3]); return (ausschnitte[n] = k.toDataURL()); }
-  G.Leinwand = { laden, groesse, malen, ausschnitt, heldBild, bereit: () => bereit, lohnBild, lohnFarbe, neueSicht: () => { kam.da = false; },
+  G.Leinwand = { quendelBild, laden, groesse, malen, ausschnitt, heldBild, bereit: () => bereit, lohnBild, lohnFarbe, neueSicht: () => { kam.da = false; },
     // Stelle in Kacheln → Punkt auf dem Bildschirm, für Schilder über dem Bild
     stelle: (x, y, hoch = 0) => { const s = faktor / (window.devicePixelRatio || 1); return [(x * K - kx) * s, ((y - hoch) * K - ky) * s]; }, masse: () => ({ W, H, faktor, vierecke: bild.n, lichter: licht.n }) };
 })(globalThis.Farnkrone = globalThis.Farnkrone || {});

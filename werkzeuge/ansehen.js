@@ -1,0 +1,8 @@
+// Zeigt einzelne Teile aus dem Bilderbogen vergrößert, ohne den ganzen Bogen neu zu rechnen: node werkzeuge/ansehen.js ziel.png quendel,geschichte [filter] [vergrößerung]
+const path = require('path'), esbuild = require('esbuild'), { chromium } = require('playwright'), [, , ziel, teile, filter = '', gross = '3'] = process.argv;
+(async () => {
+  const code = esbuild.buildSync({ entryPoints: [path.join(__dirname, 'figuren/alles.js')], bundle: true, write: false, format: 'iife', logLevel: 'error' }).outputFiles[0].text, b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 1400, height: 900 } });
+  p.on('pageerror', e => { console.error(e.message); process.exitCode = 1; }); await p.setContent('<body style="margin:8px;background:#5f9a4a;font:11px sans-serif;color:#fff"></body>'); await p.addScriptTag({ content: code });
+  await p.evaluate(([teile, filter, k]) => { for (const t of teile) { const a = window.erzeugen(t); for (const n in a) { if (filter && !new RegExp(filter).test(n)) continue; const s = a[n], c = document.createElement('canvas'), d = document.createElement('div'); c.width = s.b; c.height = s.h; const x = c.getContext('2d'), m = x.createImageData(s.b, s.h); s.i.forEach((f, i) => { if (f >= 0) m.data.set([f >> 16, f >> 8 & 255, f & 255, 255], i * 4); }); x.putImageData(m, 0, 0); c.style.cssText = `width:${s.b * k}px;image-rendering:pixelated;display:block`; d.style.cssText = 'display:inline-block;margin:4px;vertical-align:bottom'; d.append(c, n); document.body.append(d); } } }, [teile.split(','), filter, +gross]);
+  await p.screenshot({ path: ziel, fullPage: true }); await b.close();
+})();

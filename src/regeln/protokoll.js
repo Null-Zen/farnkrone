@@ -8,6 +8,7 @@
 //   rufe, kauf [Waren]            geht  Prozent der Zeit in Bewegung
 //   Am Ende: aus (sieg, tot, auf = aufgegeben), t, rest (Leben), voll, besiegt, wo (Nummer des Ortes), boss (Rest in Prozent), hat (Gaben), kunst, scha (Schaden je Quelle), muenzen, fps
 //   urteil  { schwer: leicht | passt | schwer, karten: klar | gut | wirr }, freiwillig danach angetippt
+// Die Geschichte schreibt kein Protokoll. Ihre Angriffe (Stämme) und Funde kommen hier deshalb nicht vor
 // Berichte mit art 1 stammen aus den Fassungen bis v0.1.7 und bleiben lesbar
 (function (G) {
   'use strict';

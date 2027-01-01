@@ -12,6 +12,7 @@ const V = {
   birke: '4e4a5c 9c94a0 c8bfbe eae2d4 faf6ea ffffff', ton: '4a2228 86402e b8623c e08c50 f6ba7a ffe0ae', dorn: '241430 45244a 6b3860 965070 bd7486 e0a4a4', bluete: '7a4a78 c880b0 eca6cc fccce2 ffeaf4 ffffff', pilzgelb: '5c2c20 a85a24 dc8c2e f6ba44 ffde78 fff6c0',
   wolf: '1c2036 343c5a 566082 818ca8 b2bccc e4e8ea', bauch: '4c4a5e 8a8894 bcb8b4 e2dccc f8f2e2 ffffff', lumpen: '2c1c2c 53343a 80504a a87458 cc9c72 e8c89c', tuch: '4a1626 86222e bc3438 e25c48 f8926a ffc8a0', jagd: '122c2a 1e4c36 2e7040 4c9648 80bc58 bce080', senf: '4a2418 8a4c1c c47a24 eaa83a fcd468 fff2a8',
   stroh: '5a3618 9a6a28 cc9a3c ecc65c fce690 fffad0', kuerbis: '4c1c14 94381a d2602a f28c3c fcbc64 ffe4a0', rock: '241438 432464 6a3c94 9660bc c494de ead0f8', rot: '3a0e20 6e1a2c a82834 d44a40 f08058 ffc090', nacht: '0e1024 1e2240 343a60 545e88 8490b4 c4cee2', korn: '5a3a1c a07428 d0a038 eec452 fce47c fffac0', segel: '6a5468 a898a4 d2c6bc f0e6d0 fcf8e8 ffffff',
+  kalb: '4a2026 8a482c bf7638 e4a050 f8ca80 ffeab8', thymian: '3e2a62 6c4ca4 9c70d6 c69af0 e6ccfc fbf0ff', linde: '1a382c 2c5e3c 4a8a3e 7ab443 aed856 e4f48c',
   fels: '2e2e4c 50567a 767fa0 9ea8bc c6ced6 eef2ec', erde: '3a2030 5e3a36 85583e ab7a4c cfa268 ecca92'
 };
 // Einzelne Leuchtfarben ohne Schatten

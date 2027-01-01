@@ -65,6 +65,16 @@ u { display: flex; gap: 3px; text-decoration: none; }
 .schild { position: absolute; left: 0; top: 0; max-width: 220px; padding: 4px 10px 6px; background: rgba(13, 11, 30, .86); border-bottom: 3px solid var(--f); text-align: center; line-height: 1.05; }
 .schild strong { display: block; color: var(--f); font-size: 20px; white-space: nowrap; }
 .schild span { font-size: 16px; color: var(--text); }
+/* Zwei Funde liegen nebeneinander, ihre Schilder dürfen sich nicht berühren */
+.schild.fund { max-width: 168px; }
+.schild.fund strong { white-space: normal; }
+.geschichte #muenzen, .geschichte #reise { display: none; }
+#rede { position: absolute; left: 0; top: 0; max-width: min(330px, 46vw); padding: 7px 13px 9px; background: #fbf0cc; color: #33191f; font-size: 21px; line-height: 1.08; text-align: center; box-shadow: 0 3px 0 var(--nacht), 0 0 0 2px var(--nacht); visibility: hidden; }
+#rede.da { visibility: visible; }
+#rede.jost::after { content: ''; position: absolute; left: 50%; bottom: -8px; width: 10px; height: 10px; margin-left: -5px; background: #fbf0cc; box-shadow: 2px 2px 0 var(--nacht); transform: rotate(45deg); }
+/* Der Herr spricht nur in der Erinnerung, das Lied gehört Jost und dem Abend */
+#rede.dornfels { max-width: min(520px, 62vw); background: rgba(13, 11, 30, .86); color: #ffc8a0; font-size: 24px; border-left: 4px solid var(--rot); border-right: 4px solid var(--rot); box-shadow: none; }
+#rede.lied { max-width: min(720px, 76vw); background: none; box-shadow: none; color: #fff2b0; font-size: 26px; text-shadow: 2px 2px 0 var(--nacht), -1px 0 0 var(--nacht); }
 .schild em { display: block; font-style: normal; font-size: 15px; color: var(--gold); }
 @keyframes puls { to { border-color: #fff; } }
 @keyframes bereit { to { box-shadow: 0 0 0 3px var(--nacht), 0 0 34px 6px var(--a); } }
@@ -123,6 +133,9 @@ button:active, a:active { transform: translateY(2px); filter: brightness(1.25); 
 @keyframes zeile { from { transform: translateX(60px); opacity: 0; } }
 @keyframes glanz { from { background-position: 160% 0; } 45%, to { background-position: -90% 0; } }
 .sorten { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; width: min(860px, 100%); min-height: 0; overflow-y: auto; touch-action: pan-y; text-align: left; }
+.sorten.zwei { grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(720px, 100%); }
+.sammlung { display: flex; gap: 10px; margin-top: 8px; }
+.ding .figur { width: 58px; height: 52px; }
 .sorten section { background: rgba(28, 24, 54, .94); border-top: 3px solid var(--kante); padding: 8px 12px 10px; }
 .sorten h3 { color: var(--leise); font-size: 18px; margin: 0 0 1px; line-height: 1; }
 .sorten .ding + h3 { margin-top: 10px; }

@@ -1,14 +1,14 @@
 # Farnkrone
 
-Action-Rollenspiel fürs Handy im Querformat: Ein Knappe trägt die Krone aus Farn durchs Königsland. Schnelle Kämpfe auf einzelnen Plätzen, automatische Angriffe, wenige Gegner, taktische Bosse. Das Spielgefühl orientiert sich auf Wunsch des Nutzers an Hades, Thema und Figuren sind eigene (keine Unterwelt). Stand: Prototyp mit einer Reise, ohne Fortschritt zwischen den Reisen. Als Nächstes wird daraus ein Abenteuer mit durchgehender Geschichte, siehe „Der nächste große Schritt“. Bis v0.1.7 war es ein langer Waldweg mit Zaubern, Karten und einem fertigen Kriegshammer, wer davon etwas braucht, findet es in der Git-Geschichte.
+Action-Rollenspiel fürs Handy im Querformat: Ein Knappe trägt die Krone aus Farn durchs Königsland. Schnelle Kämpfe auf einzelnen Plätzen, automatische Angriffe, wenige Gegner, taktische Bosse. Das Spielgefühl orientiert sich auf Wunsch des Nutzers an Hades, Thema und Figuren sind eigene (keine Unterwelt). Stand: Im Titel liegen zwei Spiele nebeneinander, die Geschichte (Etappe 1 von Kapitel 1) und die Reise (der Prototyp, ohne Fortschritt zwischen den Reisen). Die Geschichte ist die Zukunft des Spiels, siehe „Der nächste große Schritt“. Bis v0.1.7 war es ein langer Waldweg mit Zaubern, Karten und einem fertigen Kriegshammer, wer davon etwas braucht, findet es in der Git-Geschichte.
 
 ## Befehle
 
 - `npm run bauen` baut nach `dist/` (Einzeldatei und Seite). Direkt aus `src/` läuft das Spiel nicht, der Bilderbogen kommt erst beim Bauen dazu.
 - `npm test` alle Tests, einzeln `npm run test:regeln` und `npm run test:oberflaeche`
-- `npm run balance` misst die Schwierigkeit mit dem Testspieler, auch mit menschlicher Reaktionszeit. Nach jeder Änderung an Werten ausführen. `npm run balance -- gaben` zeigt, was jede Gabe wert ist (dauert einige Minuten), `-- boss` misst nur den letzten Kampf, `--laeufe 100` misst genauer, `--voll` zeigt, wovon der Schaden kommt.
+- `npm run balance` misst die Schwierigkeit mit dem Testspieler, auch mit menschlicher Reaktionszeit. Nach jeder Änderung an Werten ausführen. `npm run balance -- gaben` zeigt, was jede Gabe wert ist (dauert einige Minuten), `-- boss` misst nur den letzten Kampf, `-- geschichte` den ersten Abschnitt der Geschichte, `--laeufe 100` misst genauer, `--voll` zeigt, wovon der Schaden kommt.
 - `npm run berichte` liest die Berichte, die der Nutzer aus dem Spiel an GitHub geschickt hat (`-- --voll` für jede Einzelheit). Vor Änderungen an der Balance ansehen, echte Reisen zählen mehr als der Testspieler. Einträge erst nach Rücksprache schließen.
-- `npm run figuren` rendert den Bilderbogen neu, danach `npm run symbole`
+- `npm run figuren` rendert den Bilderbogen neu, danach `npm run symbole`. `node werkzeuge/ansehen.js ziel.png teil1,teil2` zeigt einzelne Modelle, ohne alles neu zu rendern.
 
 ## Zielplattform und Bedienung
 
@@ -83,12 +83,17 @@ Action-Rollenspiel fürs Handy im Querformat: Ein Knappe trägt die Krone aus Fa
 
 ### Der nächste große Schritt: die Geschichte
 
-Der Abschnitt „Spiel“ beschreibt, was heute gebaut ist. Dieser hier sagt, wohin es geht, und gilt bei Widersprüchen für alles Neue.
+Der Abschnitt „Spiel“ beschreibt die Reise. Dieser hier sagt, wohin es geht, und gilt bei Widersprüchen für die Geschichte und alles Neue.
+
+**Gebaut ist Etappe 1:** Nackensteig, Hang, Kirschlichtung, Birkensteg, Kamm und Rastlinde, dazwischen drei gewürfelte Waldplätze. Quendel, Glücksfunde, Herzkirsche, Scheitern ohne Verlust, das Lied am Feuer. Es fehlen noch: der Prolog, Wilda und die neue Gunst, das Fragen, der Beistand, das Lager mit Menschen. Als Nächstes kommt Etappe 2, aber erst nach Rückmeldung des Nutzers zur Frage „Mag man das Kalb?“.
 
 - **Geschichte und Welt** stehen in `doku/geschichte.md` (zweite Fassung, freigegeben): Das Königreich lebt auf schlafenden, riesigen Hirschen. Der Knappe Jost bringt das Hirschkalb Quendel zum König. Erst tut er gehorsam das Falsche, dann ungehorsam das Richtige. Die Königsstadt geht am Ende verloren.
 - **Erster Abschnitt:** nur Prolog und Kapitel 1, in vier spielbaren Etappen. Der Plan steht in `doku/plan-kapitel-1.md` und ist freigegeben.
 - **Der Kampf bleibt.** Seine Grundlagen sind für den Nutzer in Ordnung.
 - **Gunst** (der Nutzer hat die Entscheidung abgegeben, sie ersetzt das Ziehen aus drei Gaben): Das Spiel ist keine Reise zum Wiederholen mehr, deshalb würfelt niemand mehr Gaben aus. Gaben bekommt man von Menschen und behält sie, auch nach einer Niederlage. Jede der vier Figuren hat je eine für Hieb, Abschluss, Dash und Beistand, zusammen 16. Wie viele man tragen darf, wächst mit der Geschichte von einer auf vier. Gewechselt wird an der Rastlinde und an Brunnen. Ränge, Stufen und Honigbrot entfallen, Bündnisse werden Freundschaften im Lager.
+- **Der Hirsch atmet:** Auf dem Hang und dem Kamm rutschen bei jedem Atemzug Stämme hinab, erst rot angekündigt. Sie treffen alle, auch Gegner, und machen sie benommen. Hinter Findlingen ist man sicher. Man kann Gegner also in die Bahn locken.
+- **Verschnaufen:** Jeder gewonnene Kampf heilt 25 Leben. In der Geschichte gibt es keine Münzen und keinen Krämer.
+- **Kein Bericht:** Die Geschichte schreibt kein Protokoll, der Bericht gehört nur zur Reise.
 - **Glücksfunde:** „Menschen bleiben, Glück vergeht.“ Nach einem Kampf scharrt Quendel zwei Funde frei, man läuft zu einem, der andere versinkt. Kein Fenster, das Spiel hält nicht an. Funde sind gewürfelt, halten bis zum Ende des Abschnitts, auch nach einer Niederlage, und sind schwächer als Gaben. Wenn die Hirsche erwachen, gibt es keine mehr. Aus den acht Gaben nebenher wurden acht Funde.
 - **Feste Orte, gewürfelte Wege:** Orte der Geschichte sehen immer gleich aus. Die Kampfplätze dazwischen und ihre Gegner werden gewürfelt.
 - **Keine leeren Wege:** Nach höchstens 20 Sekunden Laufen geschieht etwas. Ein Test prüft das.
@@ -96,7 +101,8 @@ Der Abschnitt „Spiel“ beschreibt, was heute gebaut ist. Dieser hier sagt, wo
 - **Träume:** Gleich nach Kapitel 1 wird die heutige Reise ein freiwilliger Traum an der Rastlinde, beliebig oft spielbar. Er macht in der Geschichte nicht stärker. Bis dahin bleibt sie im Titel.
 - **Beistand** heißt, was bisher Ruf heißt. In der Geschichte gibt es nur Quendels Ruf.
 - **Scheitern:** Der Knappe wacht an der Rastlinde auf. Nur der verlorene Kampf beginnt neu, alles andere bleibt. Keine Szene darf davon abhängen, dass man verliert.
-- **Quendel:** Wegen Quendel kann man nie verlieren, es hat keinen Lebensbalken und bleibt nie hängen.
+- **Quendel:** Wegen Quendel kann man nie verlieren, es hat keinen Lebensbalken und bleibt nie hängen. Im Kampf horcht es dorthin, wo die nächste Gruppe herauskommt. Wer stehen bleibt, zu dem kommt es, und Jost kniet sich hin. Das hat keinen Nutzen und soll auch keinen bekommen.
+- **Reden:** Jost spricht in Sprechblasen, das Spiel hält dabei nie an. Dornfels ist vorerst nur eine Erinnerung am oberen Rand. Höchstens zwei Sätze am Stück.
 
 ## Ideen, noch nicht zum Bauen freigegeben
 
@@ -133,10 +139,10 @@ Frage des Nutzers war eine offene Welt mit natürlichen Grenzen, die mit der Zei
 
 ## Aufbau des Codes
 
-- `src/regeln/` Regeln ohne Oberfläche: kein DOM, keine Uhr, kein `Math.random`. `kampf.js` ist der Ablauf. Werte stehen in `schwert.js` (Held, Schläge, Schwertkünste), `gunst.js` (Fürsprecher, Gaben, Auswahl) und `level.js` (Reise, Gruppen, Wege, Preise). `wald.js` baut die Orte, `raum.js` macht Bewegung, Sicht und Wegsuche. `protokoll.js` schreibt für den Bericht mit.
+- `src/regeln/` Regeln ohne Oberfläche: kein DOM, keine Uhr, kein `Math.random`. `kampf.js` ist der Ablauf. Werte stehen in `schwert.js` (Held, Schläge, Schwertkünste), `gunst.js` (Fürsprecher, Gaben, Auswahl) und `level.js` (Reise, Gruppen, Wege, Preise). `wald.js` baut die Orte, `raum.js` macht Bewegung, Sicht und Wegsuche. `geschichte.js` enthält die Orte, Szenen und den Ablauf der Geschichte, `quendel.js` das Verhalten des Kalbs. Alles, was in der Geschichte bleibt, steht in `S.g`. Ohne `S.g` ist es eine Reise. `protokoll.js` schreibt für den Bericht mit.
 - `src/ki/gegner.js` Verhalten und Werte der Gegner, `spieler.js` nur für Tests und Balance, nicht im Spiel enthalten
-- `src/oberflaeche/` Zeichnen (`leinwand.js`, die Landschaft in `land.js`), Wirkungen, Ton, Finger, Fenster (`menue.js`), Bericht (`auswertung.js`), Ablauf (`app.js`)
+- `src/oberflaeche/` Zeichnen (`leinwand.js`, die Landschaft in `land.js`), Wirkungen, Ton, Finger, Fenster (`menue.js`), Bericht (`auswertung.js`), Ablauf (`app.js`). `A.spielt` sagt, ob gerade die Geschichte oder die Reise läuft, beide liegen nebeneinander im Spielstand
 - Wer das Format des Spielstands ändert, erhöht `VERSION` in `stand.js` und ergänzt dort eine Umwandlung.
-- `werkzeuge/figuren/` Modelle für den Bilderbogen: `knappe.js`, `leute.js`, `tiere.js`, `portraet.js` (Brustbilder), `landschaft.js`, `grund.js` (Bodenflächen), `zeichen.js` (Symbole) und gemeinsame Bausteine. Welche Bilder es gibt, steht in `alles.js`.
+- `werkzeuge/figuren/` Modelle für den Bilderbogen: `knappe.js`, `leute.js`, `tiere.js`, `portraet.js` (Brustbilder), `geschichte.js` (Quendel, Rastlinde, Funde), `landschaft.js`, `grund.js` (Bodenflächen), `zeichen.js` (Symbole) und gemeinsame Bausteine. Welche Bilder es gibt, steht in `alles.js`.
 - Wer Bilder ändert, führt `npm run figuren` aus und schaut sich das Ergebnis im Spiel an.
 - Bezeichner, Kommentare und Texte sind deutsch.

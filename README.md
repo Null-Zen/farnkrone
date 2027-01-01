@@ -1,16 +1,27 @@
 # Farnkrone
 
-Ein junger Knappe trägt die Krone aus Farn durchs Königsland bis über die Grenzbrücke. Action-Rollenspiel fürs Handy im Querformat, spielbar mit zwei Fingern und ohne Internet.
+Der Knappe Jost soll ein Hirschkalb zum König bringen. Halte nicht an, frag nicht. Action-Rollenspiel fürs Handy im Querformat, spielbar mit zwei Fingern und ohne Internet.
 
 **Spielen:** https://null-zen.github.io/farnkrone/
 
-Auf dem iPhone in Safari öffnen, dann Teilen und „Zum Home-Bildschirm“. Danach startet Farnkrone wie eine App, auch offline. Neue Fassungen bietet das Spiel im Titelbild an, nie mitten in einer Reise. Es braucht iOS 15 oder neuer.
+Auf dem iPhone in Safari öffnen, dann Teilen und „Zum Home-Bildschirm“. Danach startet Farnkrone wie eine App, auch offline. Neue Fassungen bietet das Spiel im Titelbild an, nie mitten im Spiel. Es braucht iOS 15 oder neuer.
 
 ## Stand
 
-Prototyp. Er soll zeigen, ob Bewegung, Ausweichen, die Wahl der Gaben und die Bosskämpfe Spaß machen. Fortschritt zwischen den Reisen fehlt noch.
+Prototyp. Im Titel liegen zwei Spiele nebeneinander:
 
-- eine Reise über zwölf Orte: Alter Wald, Kornland und Grenzbrücke, jedes Mal neu gewürfelt
+**Die Geschichte** ist der Anfang des eigentlichen Abenteuers. Spielbar ist der erste Abschnitt, vom Nackensteig bis zum Feuer unter der Rastlinde.
+
+- Quendel, ein Hirschkalb mit eigenem Kopf. Seinetwegen kann man nie verlieren
+- sechs feste Orte, dazwischen gewürfelte Kampfplätze
+- acht Glücksfunde, ein versteckter Pfad, rutschende Stämme
+- wer fällt, wacht an der Rastlinde auf und verliert nichts
+
+Der Plan für das ganze erste Kapitel steht in `doku/plan-kapitel-1.md`. Er verrät, was geschieht.
+
+**Die Reise** ist der frühere Prototyp für Kampf und Bosse, ohne Fortschritt zwischen den Reisen.
+
+- zwölf Orte: Alter Wald, Kornland und Grenzbrücke, jedes Mal neu gewürfelt
 - ein Schwert, das von selbst zuschlägt, mit Hieb, Abschluss und Stich
 - vier Fürsprecher mit 24 Gaben, dazu sechs Bündnisse und fünf Schwertkünste
 - sechs Gegnerarten und ihre Hauptleute, der Zöllner auf halbem Weg und Ritter Dornfels am Ende

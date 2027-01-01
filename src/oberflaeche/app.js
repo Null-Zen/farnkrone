@@ -1,40 +1,46 @@
 // Ablauf: Fenster, Spielschleife, Speichern, neue Fassungen.
 (function (G) {
   'use strict';
-  const ORT = 'farnkrone.stand', DT = G.Kampf.DT, A = { stand: null, ansicht: 'titel', meldung: '', fassungNeu: false, tempo: 1, ansage: '', ansageT: 0 };
-  let rest = 0, letzte = 0, vor = new Map(), laeuft = false, wirkungen = null, offenSeit = 0, vorher = 'titel', gespeichert = 0, gelaufen = 0, zeit = 0, schaukasten = null, P = null, bilder = null, verdeckt = 0;
-  const S = () => A.stand.lauf, wuerfeln = () => (Math.random() * 2 ** 31) | 0, Pr = G.Protokoll, Aw = G.Auswertung, BILDER = () => ({ n: 0, t: 0, sn: 0, st: 0, tief: 0 });
+  const ORT = 'farnkrone.stand', DT = G.Kampf.DT, A = { stand: null, ansicht: 'titel', meldung: '', fassungNeu: false, tempo: 1, ansage: '', ansageT: 0, spielt: 'geschichte' };
+  let rest = 0, letzte = 0, vor = new Map(), laeuft = false, wirkungen = null, offenSeit = 0, vorher = 'titel', gespeichert = 0, gelaufen = 0, zeit = 0, schaukasten = null, P = null, bilder = null, verdeckt = 0, amTitel = true;
+  // Zwei Spiele, ein Ablauf: die Geschichte und die Reise, jedes mit eigenem Zustand. A.spielt sagt, welches gerade dran ist
+  const S = () => A.spielt === 'reise' ? A.stand.lauf : A.stand.geschichte, reise = () => A.spielt === 'reise', wuerfeln = () => (Math.random() * 2 ** 31) | 0, Pr = G.Protokoll, Aw = G.Auswertung, BILDER = () => ({ n: 0, t: 0, sn: 0, st: 0, tief: 0 });
 
   // ---------- Speichern ----------
   function speichern() { try { localStorage.setItem(ORT, G.Stand.schreiben(A.stand)); } catch (e) { /* Speicher voll oder gesperrt: Es geht ohne weiter */ } Aw.sichern(P); }
   function laden() {
     let t = null; try { t = localStorage.getItem(ORT); } catch (e) { /* gesperrt */ } const { stand, meldung } = G.Stand.lesen(t, wuerfeln()); A.stand = stand;
     if (meldung === 'defekt' || meldung === 'zukunft') { try { localStorage.setItem(ORT + '.alt', t); } catch (e) { /* voll */ } }
-    A.meldung = { defekt: 'Der alte Spielstand war nicht lesbar. Du fängst neu an.', zukunft: 'Der Spielstand stammt aus einer neueren Fassung. Du fängst neu an.', laufweg: 'Die angefangene Reise passte nicht mehr zu dieser Fassung.' }[meldung] || '';
-    if (S() && S().phase === 'ende') A.stand.lauf = null; if (S()) P = Pr.lesen(Aw.laufend(), S()) || protokoll();
+    A.meldung = { defekt: 'Der alte Spielstand war nicht lesbar. Du fängst neu an.', zukunft: 'Der Spielstand stammt aus einer neueren Fassung. Du fängst neu an.', laufweg: 'Die angefangene Reise passte nicht mehr zu dieser Fassung.', geschichteweg: 'Der Stand deiner Geschichte passte nicht mehr zu dieser Fassung.' }[meldung] || '';
+    const l = A.stand.lauf; if (l && l.phase === 'ende') A.stand.lauf = null; else if (l) P = Pr.lesen(Aw.laufend(), l) || protokoll(); A.spielt = A.stand.lauf && !A.stand.geschichte ? 'reise' : 'geschichte';
   }
   // ---------- Protokoll für den Bericht ----------
-  function protokoll() { bilder = BILDER(); return Pr.neu(S(), Math.random().toString(36).slice(2, 10), A.stand.reisen, G.FASSUNG || ''); }
+  function protokoll() { bilder = BILDER(); return Pr.neu(A.stand.lauf, Math.random().toString(36).slice(2, 10), A.stand.reisen, G.FASSUNG || ''); }
   // Schließt die Reise ab und merkt sie für den Bericht. Ganz kurze abgebrochene Reisen sagen nichts aus
-  function abschliessen() { if (!P) return; const b = bilder, n = Pr.ende(P, S(), b && b.t > 5 ? [b.n / b.t, b.tief || b.n / b.t] : null); P = null; if (n.aus !== 'auf' || n.t > 20) { Aw.merken(n); A.letzte = n.id; } }
+  function abschliessen() { if (!P) return; const b = bilder, n = Pr.ende(P, A.stand.lauf, b && b.t > 5 ? [b.n / b.t, b.tief || b.n / b.t] : null); P = null; if (n.aus !== 'auf' || n.t > 20) { Aw.merken(n); A.letzte = n.id; } }
 
   // ---------- Fenster ----------
-  function oeffnen(n) { A.ansicht = n || 'spiel'; offenSeit = performance.now(); G.Menue.zeigen(n, A); if (n) G.Finger.loslassen(); else starten(); neuMalen(); }
+  function oeffnen(n) { A.ansicht = n || 'spiel'; if (!n || n === 'titel') amTitel = !!n; offenSeit = performance.now(); G.Menue.zeigen(n, A); if (n) G.Finger.loslassen(); else starten(); neuMalen(); }
   // Welches Fenster gehört zum Stand?
-  const passend = () => ({ wahl: 'wahl', ende: 'ende' })[S().phase] || null;
+  const passend = () => ({ wahl: 'wahl', ende: 'ende', abend: 'abend' })[S().phase] || null;
   const sagen = (t, dauer) => { A.ansage = t; A.ansageT = dauer; };
   function beginnen() {
-    if (S() && S().phase !== 'ende') abschliessen(); A.stand.lauf = G.Kampf.neu(G.Stand.wuerfeln(A.stand), wuerfeln()); A.stand.bilanz.versuche++; A.stand.reisen++; P = protokoll(); A.meldung = ''; angekommen(); speichern(); oeffnen(null);
+    A.spielt = 'reise'; if (S() && S().phase !== 'ende') abschliessen(); A.stand.lauf = G.Kampf.neu(G.Stand.wuerfeln(A.stand), wuerfeln()); A.stand.bilanz.versuche++; A.stand.reisen++; P = protokoll(); A.meldung = ''; angekommen(); speichern(); oeffnen(null);
   }
   // Neuer Ort: Blende auf, Schriftzug, frische Sicht
   function angekommen() {
-    const s = S(), nr = s.ort.nr, L = G.Level.von(s), neu = !nr || G.Level.landVon(nr) !== G.Level.landVon(nr - 1); G.Wirkung.zuruecksetzen(); G.Leinwand.neueSicht(); G.Menue.vergessen(); vor.clear(); rest = 0; A.ansage = '';
+    const s = S(), nr = s.ort.nr, L = G.Level.von(s); G.Wirkung.zuruecksetzen(); G.Leinwand.neueSicht(); G.Menue.vergessen(); vor.clear(); rest = 0; A.ansage = '';
+    if (s.g) { const O = G.Geschichte.ORTE[s.g.ort], k = '@' + s.g.ort, erst = !!O.fest && !s.g.gesehen[k]; s.g.gesehen[k] = 1; G.Menue.banner(G.Geschichte.name(s, s.g.ort), erst || s.ergebnis ? O.unter || '' : '', erst); return; }
+    const neu = !nr || G.Level.landVon(nr) !== G.Level.landVon(nr - 1);
     A.stand.bilanz.weit = Math.max(A.stand.bilanz.weit, nr + 1); const o = { rast: 'Der Rastplatz', mini: 'Das Zollhaus', boss: '', start: 'Dein Lager' }[s.ort.art]; G.Menue.banner(neu ? G.Level.LAENDER[s.ort.land].name : o || L.raum.thema || '', neu ? o ?? L.raum.thema ?? '' : '', neu);
   }
   const TATEN = {
     // Eine angefangene Reise geht nie ungefragt verloren
-    neu() { if (S() && S().phase !== 'ende') oeffnen('aufbruch'); else beginnen(); }, beginn: beginnen, weiter() { G.Leinwand.neueSicht(); G.Menue.vergessen(); vor.clear(); oeffnen(passend()); }, pause() { if (A.ansicht !== 'spiel' || S().phase !== 'lauf') return; speichern(); oeffnen('pause'); },
-    titel() { if (S() && S().phase === 'ende') A.stand.lauf = null; speichern(); G.Wirkung.zuruecksetzen(); G.Leinwand.neueSicht(); schaukasten = null; oeffnen('titel'); }, regeln() { vorher = A.ansicht; oeffnen('regeln'); }, zurueck() { oeffnen(vorher); },
+    neu() { const l = A.stand.lauf; if (l && l.phase !== 'ende') oeffnen('aufbruch'); else beginnen(); }, beginn: beginnen,
+    geschichte() { A.spielt = 'geschichte'; if (S()) TATEN.weiter(); else TATEN.vornja(); }, vorn() { vorher = A.ansicht; oeffnen('vorn'); }, vornja() { A.spielt = 'geschichte'; A.stand.geschichte = G.Geschichte.neu(G.Stand.wuerfeln(A.stand), wuerfeln()); A.meldung = ''; angekommen(); speichern(); oeffnen(null); }, umsehen() { S().phase = 'lauf'; speichern(); oeffnen(null); },
+    // Im Titel führt „weiter“ immer zur Reise, die Geschichte hat dort ihren eigenen Knopf
+    weiter(was) { if (was === 'reise') A.spielt = 'reise'; G.Leinwand.neueSicht(); G.Menue.vergessen(); vor.clear(); oeffnen(passend()); }, pause() { if (A.ansicht !== 'spiel' || S().phase !== 'lauf') return; speichern(); oeffnen('pause'); },
+    titel() { if (A.stand.lauf && A.stand.lauf.phase === 'ende') A.stand.lauf = null; if (!S()) A.spielt = A.stand.geschichte || !A.stand.lauf ? 'geschichte' : 'reise'; speichern(); G.Wirkung.zuruecksetzen(); G.Leinwand.neueSicht(); schaukasten = null; oeffnen('titel'); }, regeln() { vorher = A.ansicht; oeffnen('regeln'); }, zurueck() { oeffnen(vorher); },
     urteil(frage, antwort) { Aw.urteilen(A.letzte, frage, antwort); oeffnen('ende'); },
     bericht() { if (A.ansicht !== 'bericht') vorher = A.ansicht; A.kopiert = ''; packen(); }, gesendet() { const p = A.paket; if (p) setTimeout(() => { Aw.abhaken(p.linkIds); if (A.ansicht === 'bericht') packen(); }, 600); },
     kopieren() { const p = A.paket; if (p) Aw.kopieren(p.text).then(ging => { A.kopiert = ging ? 'Kopiert. Du kannst den Text jetzt überall einfügen.' : 'Kopieren geht hier nicht.'; if (ging) Aw.abhaken(p.ids); if (A.ansicht === 'bericht') oeffnen('bericht'); }); },
@@ -58,40 +64,51 @@
   document.addEventListener('click', e => { const k = e.target.closest('[data-tat]'); if (!k || k.id === 'pause' && A.ansicht !== 'spiel' || performance.now() - fremd < 300) return; G.Ton.wecken(); G.Ton.spiele('tippen'); const [t, ...r] = k.dataset.tat.split(':'); TATEN[t](...r); });
 
   // ---------- Schleife ----------
-  const merken = s => { vor.clear(); vor.set(0, [s.held.x, s.held.y]); for (const e of s.gegner) vor.set(e.nr, [e.x, e.y]); };
+  const merken = s => { vor.clear(); vor.set(0, [s.held.x, s.held.y]); if (s.q) vor.set('q', [s.q.x, s.q.y]); for (const e of s.gegner) vor.set(e.nr, [e.x, e.y]); };
   // Das Tutorial: kurze Hinweise, jeder nur, bis man es einmal getan hat
   function lernen(s, ein) {
-    const g = A.stand.gelernt, h = s.held;
+    const g = A.stand.gelernt, h = s.held; if (s.rede && !(ein.x || ein.y)) return;
     if (!g.laufen) { if (ein.x || ein.y) { if (!gelaufen) gelaufen = s.zeit; if (s.zeit - gelaufen > 50) { g.laufen = true; A.ansage = ''; gelaufen = 0; } } else if (!gelaufen) sagen('Leg einen Finger auf und zieh, um zu laufen.', 1); return; }
-    if (!g.sprint) { if (h.sprint > 0) { g.sprint = true; sagen('Gut. Dein Schwert schlägt später von selbst zu.', 3); } else sagen('Tipp dabei mit einem zweiten Finger: Dash.', 1); return; }
+    if (s.g && !s.g.gesehen.knopf) { if (s.g.gesehen.kommst && !s.rede) sagen('Lauf zurück zu dem Kalb.', 1); return; }
+    if (!g.sprint) { if (h.sprint > 0) { g.sprint = true; sagen('Gut. Dein Schwert schlägt von selbst zu.', 3); } else sagen('Tipp dabei mit einem zweiten Finger: Dash.', 1); return; }
+    if (s.g) { lernenGeschichte(s, g, h); return; }
     if (!g.lohn && s.stand === 'lohn' && A.ansageT <= 0.5) sagen('Lauf zum leuchtenden Zeichen.', 1);
     if (g.lohn && !g.wege && s.stand === 'offen' && A.ansageT <= 0.5) sagen('Folge einem Weg. Die Tafel zeigt, was dich am nächsten Ort erwartet.', 1);
     if (!g.ruf && h.ruf >= 100 && s.stand === 'kampf' && A.ansageT <= 0.5) sagen('Dein Ruf ist bereit. Tipp unten rechts auf den Knopf.', 1);
   }
+  function lernenGeschichte(s, g, h) {
+    const k = s.g, frei = A.ansageT <= 0.5 && !s.rede; if (h.kniet) { g.kalb = true; if (A.ansage) A.ansageT = 0.01; } if (!frei) return;
+    if (!g.fund && s.stand === 'lohn' && s.fundstuecke.length) sagen('Lauf zu einem der beiden Funde. Der andere versinkt wieder.', 1); else if (s.stand !== 'offen') return;
+    else if (!g.kalb && k.gesehen.name && k.ort === 'wald1') sagen('Bleib stehen, dann kommt Quendel zu dir.', 1);
+    else if (s.q.tut === 'döst' && Math.hypot(h.x - s.q.x, h.y - s.q.y) > 1.5) sagen('Bleib kurz bei Quendel, bis es aufwacht.', 1);
+    else if (k.ort === G.Geschichte.LAGER && !k.fertig && k.gesehen.hohl | k.gesehen.laub && G.Geschichte.ABSCHNITT.every(id => k.ruhig[id]) && (k.gesehen.tasche || s.zeit % 1500 > 1100)) sagen('Setz dich ans Lagerfeuer.', 1);
+  }
   function ansagen(l, s) {
     const g = A.stand.gelernt, N = G.KI.gegner.ARTEN;
-    for (const e of l) { if (e.a === 'boss') G.Menue.banner(N[e.art].name, N[e.art].titel, true); if (e.a === 'findling' && s.ort.art === 'boss') sagen('Benommen! Jetzt zuschlagen', 2); if (e.a === 'weiter') g.wege = true; if (e.a === 'ruf') g.ruf = true; if (e.a === 'wahl') { g.lohn = true; begegnen(s); } }
+    for (const e of l) { if (e.a === 'boss') G.Menue.banner(N[e.art].name, N[e.art].titel, true); if (e.a === 'findling' && s.ort.art === 'boss') sagen('Benommen! Jetzt zuschlagen', 2); if (e.a === 'weiter') g.wege = true; if (e.a === 'ruf') g.ruf = true; if (e.a === 'nimmt') g.fund = true; if (e.a === 'wahl') { g.lohn = true; begegnen(s); } }
   }
   function schritt() {
-    const s = S(), ein = Object.assign(G.Finger.lesen(), { ruf: A.ruf, kaufen: A.kaufen }); A.ruf = A.kaufen = false; merken(s); lernen(s, ein); const l = G.Kampf.schritt(s, ein); if (P) Pr.schritt(P, s, l); if (l.length) { G.Wirkung.aus(l, s); ansagen(l, s); }
+    const s = S(), ein = Object.assign(G.Finger.lesen(), { ruf: A.ruf, kaufen: A.kaufen }); A.ruf = A.kaufen = false; merken(s); lernen(s, ein); const l = G.Kampf.schritt(s, ein); if (P && reise()) Pr.schritt(P, s, l); if (l.length) { G.Wirkung.aus(l, s); ansagen(l, s); }
     if (A.ansageT > 0) { A.ansageT -= DT; if (A.ansageT <= 0) A.ansage = ''; }
-    if (s.phase === 'wahl') { speichern(); A.wahlT = A.tempo > 1 ? 0 : 0.3; } else if (s.phase === 'ende') { const b = A.stand.bilanz, e = s.ergebnis; abschliessen(); if (e.sieg) { b.siege++; b.beste = b.beste ? Math.min(b.beste, e.zeit) : e.zeit; } speichern(); }
+    if (s.phase === 'abend') { speichern(); A.wahlT = A.tempo > 1 ? 0 : 1.6; } else if (s.phase === 'wahl') { speichern(); A.wahlT = A.tempo > 1 ? 0 : 0.3; } else if (s.phase === 'ende') { const b = A.stand.bilanz, e = s.ergebnis; abschliessen(); if (e.sieg) { b.siege++; b.beste = b.beste ? Math.min(b.beste, e.zeit) : e.zeit; } speichern(); }
     if (s.zeit - gespeichert > 300 || s.zeit < gespeichert) { gespeichert = s.zeit; speichern(); }
   }
   const zwischen = anteil => e => { const v = vor.get(e.nr || 0); return v ? { x: v[0] + (e.x - v[0]) * anteil, y: v[1] + (e.y - v[1]) * anteil } : e; };
-  // Hinter dem Titel steht der Knappe an seinem Lagerfeuer, nur Feuer, Licht und Laub bewegen sich
-  function hintergrund() { if (S()) return S(); if (!schaukasten) { schaukasten = G.Kampf.neu(7); const r = G.Level.von(schaukasten).raum, h = schaukasten.held; h.x = r.mx + 0.7; h.y = r.my + 1.1; h.w = 2.6; schaukasten.lohn = schaukasten.zu = null; schaukasten.stand = 'ruhe'; } return schaukasten; }
+  // Hinter dem Titel sitzt Jost am Lagerfeuer unter der Rastlinde, Quendel schläft in seiner Kuhle. Nur Feuer, Licht und Laub bewegen sich
+  function hintergrund() { if (!amTitel && S()) return S(); if (!schaukasten) { const s = schaukasten = G.Geschichte.neu(7), g = s.g; G.Geschichte.betreten(s, G.Geschichte.LAGER, null); const r = G.Level.von(s).raum; Object.assign(s.held, { x: r.mx - 1.2, y: r.my + 0.9, w: 1.2, sitzt: true }); Object.assign(s.q, { x: r.mx - 4, y: r.my - 1.5, w: 0, tut: 'bett', ziel: null }); g.feuer = 1; s.abend = 1.3; } return schaukasten; }
+  // Das Lager links neben den Knöpfen, egal wie breit das Handy ist
+  const lagerblick = s => { const { W } = G.Leinwand.masse(), knoepfe = 490 / innerWidth * W; return { x: s.held.x - 1.1 + (W / 2 - Math.min(118, (W - knoepfe) / 2 - 66)) / 28, y: s.held.y - 0.5 }; };
   function bildLauf(t) {
     if (!laeuft) return; requestAnimationFrame(bildLauf); if (!G.Leinwand.bereit()) return;
-    if (A.ansicht !== 'spiel') { if (t - letzte < (A.ansicht === 'titel' ? 100 : 1e9) && !A.neu) return; A.neu = false; const dt = Math.min(0.1, (t - letzte) / 1000); letzte = t; zeit += dt; G.Wirkung.blenden(0); const s = hintergrund(), w = G.Wirkung.weiter(s, 0.001); w.blick = S() ? null : { x: s.held.x + 6.5, y: s.held.y - 0.6 }; G.Leinwand.malen(s, e => e, w, zeit); return; }
-    const echt = Math.max(0, (t - letzte) / 1000), dt = Math.min(0.1, echt); letzte = t; zeit += dt; const s = S(); if (s.phase === 'lauf') zaehlen(echt);
+    if (A.ansicht !== 'spiel') { if (t - letzte < (A.ansicht === 'titel' ? 100 : 1e9) && !A.neu) return; A.neu = false; const dt = Math.min(0.1, (t - letzte) / 1000); letzte = t; zeit += dt; G.Wirkung.blenden(0); const s = hintergrund(), w = G.Wirkung.weiter(s, 0.001); w.blick = amTitel ? lagerblick(s) : null; G.Leinwand.malen(s, e => e, w, zeit); return; }
+    const echt = Math.max(0, (t - letzte) / 1000), dt = Math.min(0.1, echt); letzte = t; zeit += dt; const s = S(); if (s.phase === 'lauf' && reise()) zaehlen(echt);
     wechseln(s, dt * A.tempo); const v = A.tempo > 1 ? 1 : G.Wirkung.tempo(dt);
     if (s.phase === 'lauf' && v) { rest += dt * A.tempo * v; let n = 0; while (rest >= DT && n++ < 6 * A.tempo && A.ansicht === 'spiel' && s.phase === 'lauf') { rest -= DT; schritt(); } if (rest > DT) rest = 0; }
     const w = G.Wirkung.weiter(s, dt * Math.min(4, A.tempo) * (v || 0.15)); G.Leinwand.malen(s, zwischen(s.phase === 'lauf' ? rest / DT : 1), w, zeit); G.Menue.werte(s, A.ansage);
-    if (s.phase === 'ende' && w.ende == null) w.ende = 9; if (s.phase === 'ende' && w.ende > (s.ergebnis.sieg ? 1.8 : 1.2) && A.ansicht === 'spiel') oeffnen('ende'); if (s.phase === 'wahl' && (A.wahlT -= dt) <= 0) oeffnen('wahl');
+    if (s.phase === 'abend' && (A.wahlT -= dt) <= 0) oeffnen('abend'); if (s.phase === 'ende' && w.ende == null) w.ende = 9; if (s.phase === 'ende' && w.ende > (s.ergebnis.sieg ? 1.8 : 1.2) && A.ansicht === 'spiel') oeffnen('ende'); if (s.phase === 'wahl' && (A.wahlT -= dt) <= 0) oeffnen('wahl');
   }
   // Am Ende eines Weges wird es dunkel, am nächsten Ort wieder hell
-  function wechseln(s, dt) { const b = G.Wirkung.blende(); if (s.phase !== 'wechsel') { if (b > 0) G.Wirkung.blenden(Math.max(0, b - dt * 3)); return; } if (b < 1) { G.Wirkung.blenden(Math.min(1, b + dt * 5)); return; } G.Kampf.wechseln(s); angekommen(); speichern(); }
+  function wechseln(s, dt) { const b = G.Wirkung.blende(); if (s.phase !== 'wechsel') { if (b > 0) G.Wirkung.blenden(Math.max(0, b - dt * 3)); return; } if (b < 1) { G.Wirkung.blenden(Math.min(1, b + dt * (s.g && s.g.sinkt ? 0.85 : 5))); return; } G.Kampf.wechseln(s); angekommen(); speichern(); }
   // Bilder je Sekunde im Mittel und in der langsamsten Sekunde
   function zaehlen(dt) { const b = bilder || (bilder = BILDER()); b.n++; b.t += dt; b.sn++; b.st += dt; if (b.st >= 1) { const f = b.sn / b.st; b.tief = b.tief ? Math.min(b.tief, f) : f; b.sn = b.st = 0; } }
   function starten() { letzte = performance.now(); if (bilder) bilder.sn = bilder.st = 0; if (!laeuft) { laeuft = true; requestAnimationFrame(bildLauf); } }

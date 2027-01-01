@@ -8,7 +8,8 @@
     findling0: { r: 0.8, hoch: true, bruch: true }, findling1: { r: 0.72, hoch: true, bruch: true }, stein0: { r: 0.4 }, stamm0: { r: 0.36, l: 1.45 }, stumpf: { r: 0.45 }, riesenstumpf: { r: 1.25, hoch: true },
     menhir0: { r: 0.48, hoch: true }, menhir1: { r: 0.48, hoch: true }, ruine0: { r: 0.46, hoch: true }, ruine1: { r: 0.46, hoch: true }, mauer0: { r: 0.4, l: 1.1, hoch: true }, mauer1: { r: 0.44, l: 1.1, laengs: true, hoch: true }, brunnenstein: { r: 0.36 }, birke: { r: 0.26, hoch: true }, riesenpilz: { r: 0.42, hoch: true },
     heuballen: { r: 0.72, hoch: true }, garbe: { r: 0.34 }, zaun0: { r: 0.16, l: 1.35 }, zaun1: { r: 0.16, l: 1.2, laengs: true }, karren: { r: 0.62, l: 0.7, hoch: true },
-    grenzstein: { r: 0.55, hoch: true, bruch: true }, lagerfeuer: { r: 0.5 }, zelt: { r: 1.05, hoch: true }, brunnen: { r: 0.72 }, haendler: { r: 0.4 }
+    grenzstein: { r: 0.55, hoch: true, bruch: true }, lagerfeuer: { r: 0.5 }, zelt: { r: 1.05, hoch: true }, brunnen: { r: 0.72 }, haendler: { r: 0.4 },
+    rastlinde: { r: 1.55, hoch: true }, eimer: { r: 0.3 }, bank: { r: 0.3, l: 0.6 }, kirschbusch: { r: 0.62 }
   };
   // Was auf einem Kampfplatz steht. p: Platz, an(art, x, y) stellt etwas relativ zur Mitte auf und gibt zurück, ob dort Platz war
   const streuen = (o, p, an, art, n) => { let da = 0; for (let i = 0; i < 40 && da < n; i++) if (an(typeof art === 'string' ? art : waehle(o, art), zwischen(o, -p.rx, p.rx) * 0.8, zwischen(o, -p.ry, p.ry) * 0.8)) da++; };
@@ -27,6 +28,15 @@
     ernte: { name: 'Der Erntewagen', bauen(o, p, an) { an('karren', zwischen(o, -2, 2), zwischen(o, -1, 1)); ring(o, p, an, ['garbe', 'garbe', 'heuballen'], 7, 0.62); } }
   };
   const LAENDER = { wald: ['riese', 'steinring', 'windbruch', 'ruine', 'birken', 'pilze', 'tuempel', 'furt'], korn: ['heu', 'zaun', 'ernte', 'steinring', 'tuempel', 'heu', 'ernte'] };
+  // Die festen Orte der Geschichte sehen immer gleich aus. dinge: [Art, x, y] von der Mitte aus. flach: liegt nur da, steht nicht im Weg
+  const FEST = {
+    fuss: { name: 'Der Nackensteig', saat: 11, rx: 10.8, ry: 4.9, steig: true, dinge: [['stamm0', -0.6, -3.1], ['stumpf', 5.2, 2.5], ['stein0', -5.6, 2.9], ['birke', 7.2, -2.6], ['birke', -6.6, -2.6], ['riesenpilz', 2.6, 3.1]] },
+    hang: { name: 'Der rutschende Hang', saat: 12, rx: 11.8, ry: 6.9, steig: true, geheim: 1, dinge: [['findling0', 3.4, -2.7], ['findling1', -3.9, 2.5], ['stumpf', -6.2, -3], ['stumpf', 6.6, 2.9], ['birke', -1.2, -4.9]] },
+    lichtung: { name: 'Die Kirschlichtung', saat: 13, rx: 7.6, ry: 5, steig: true, dinge: [['kirschbusch', 2.6, -0.9], ['stein0', -2.2, 2.6], ['birke', 4.9, 2.4], ['riesenpilz', -3.8, -2.6]] },
+    steg: { name: 'Der Birkensteg', saat: 16, rx: 9.6, ry: 4.9, steig: true, bach: [0.6, 0.3], dinge: [['birke', -4.6, -2.6], ['birke', 5.4, -2.3], ['stein0', -5.2, 2.4], ['riesenpilz', 4.6, 2.5]] },
+    kamm: { name: 'Der Nackenkamm', saat: 14, rx: 12.2, ry: 7.1, steig: true, dinge: [['findling1', -1.4, -2.9], ['findling0', 2.2, 2.6], ['menhir0', 7.4, -3], ['menhir1', -7.2, 3.1], ['stumpf', -6.4, -3.4]] },
+    linde: { name: 'Die Rastlinde', saat: 15, rx: 10.6, ry: 6.3, dinge: [['rastlinde', 0.4, -3.3], ['lagerfeuer', -0.3, 1.5], ['bank', -2.3, 2.2], ['eimer', 3.7, -1.9], ['stein0', 6.2, 3]], flach: [['kuhle', -4, -1.5], ['satteltasche', -1.9, -2.3]] }
+  };
   // Umrisse der Plätze: ein bis drei Rundungen, die ineinanderlaufen. [x, y, Breite, Höhe] als Anteil von rx und ry
   const UMRISSE = [[[0, 0, 1, 1]], [[-0.36, -0.12, 0.68, 0.84], [0.36, 0.12, 0.68, 0.84]], [[-0.36, 0.14, 0.68, 0.82], [0.36, -0.14, 0.68, 0.82]], [[-0.42, 0, 0.6, 0.92], [0.12, -0.16, 0.62, 0.8], [0.46, 0.14, 0.56, 0.8]]];
 
@@ -45,10 +55,10 @@
   function kurve(l) { const aus = []; for (let i = 0; i < l.length - 1; i++) { const a = l[Math.max(0, i - 1)], b = l[i], c = l[i + 1], d = l[Math.min(l.length - 1, i + 2)], n = Math.ceil(Math.hypot(c[0] - b[0], c[1] - b[1]) / 0.5); for (let k = 0; k < n; k++) { const t = k / n; aus.push([0, 1].map(q => 0.5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * t * t + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * t * t * t))); } } aus.push(l[l.length - 1].slice()); return aus; }
   const naehe = (o, x, y) => Math.hypot(x - o.x - (o.l && !o.laengs ? Math.max(-o.l, Math.min(o.l, x - o.x)) : 0), y - o.y - (o.l && o.laengs ? Math.max(-o.l, Math.min(o.l, y - o.y)) : 0));
 
-  // k: { nr, art: start | kampf | mini | rast | boss, land: wald | korn | burg, tueren: Zahl der Wege hinaus }
+  // k: { nr, art: start | kampf | mini | rast | boss | ruhig, land: wald | korn | burg, tueren: Zahl der Wege hinaus, fest: Name eines festen Orts }
   function bauen(saat, k) {
-    const o = { zufall: (Math.imul(saat + 1, 2654435) ^ Math.imul(k.nr + 1, 40503) ^ 0x3c6ef37) | 0 }, breit = BREIT, hoch = HOCH, fb = breit * F, fh = hoch * F, ruhig = k.art === 'start' || k.art === 'rast', kampf = k.art === 'kampf';
-    const [rx, ry] = ruhig ? [7.8, 5.2] : k.art === 'boss' ? [12.4, 7.4] : k.art === 'mini' ? [11.4, 6.9] : [zwischen(o, 10.6, 12), zwischen(o, 6.3, 7.1)], r = { art: k.art, mx: 21 + zwischen(o, -0.4, 0.4), my: 14 + zwischen(o, -0.3, 0.3), rx, ry, wellig: [zwischen(o, 0, 6.28), zwischen(o, 0, 6.28), zwischen(o, 0, 6.28)] };
+    const o = { zufall: (Math.imul(saat + 1, 2654435) ^ Math.imul(k.nr + 1, 40503) ^ 0x3c6ef37) | 0 }, breit = BREIT, hoch = HOCH, fb = breit * F, fh = hoch * F, ruhig = ['start', 'rast', 'ruhig'].includes(k.art), fester = k.fest ? FEST[k.fest] : null, kampf = k.art === 'kampf' && !fester;
+    const [rx, ry] = fester ? [fester.rx, fester.ry] : ruhig ? [7.8, 5.2] : k.art === 'boss' ? [12.4, 7.4] : k.art === 'mini' ? [11.4, 6.9] : [zwischen(o, 10.6, 12), zwischen(o, 6.3, 7.1)], r = { art: k.art, mx: 21 + zwischen(o, -0.4, 0.4), my: 14 + zwischen(o, -0.3, 0.3), rx, ry, wellig: [zwischen(o, 0, 6.28), zwischen(o, 0, 6.28), zwischen(o, 0, 6.28)] };
     const umriss = kampf ? waehle(o, UMRISSE) : UMRISSE[0], objekte = [], wasser = [], tief = [], bruecken = [], furten = [];
     // Wie weit liegt (x, y) im Platz, außerhalb negativ
     const platz = (x, y) => { let best = -9; for (const [a, b, c, d] of umriss) { const u = (x - r.mx - a * rx) / (c * rx), v = (y - r.my - b * ry) / (d * ry), w = Math.atan2(v, u), g = 1 + 0.06 * Math.sin(2 * w + r.wellig[0]) + 0.05 * Math.sin(3 * w + r.wellig[1]) + 0.035 * Math.sin(5 * w + r.wellig[2]); best = Math.max(best, (g - Math.hypot(u, v)) * d * ry); } return best; };
@@ -56,14 +66,14 @@
     const e = zwischen(o, -2.5, 2.5), wege = [kurve([[-3, r.my + e * 1.6], [4, r.my + e], [r.mx - rx * 0.8, r.my + e * 0.4], [r.mx, r.my]])], faecher = [[], [zwischen(o, -0.5, 0.5)], [-1, 1], [-1.12, 0, 1.12]][k.tueren];
     for (const s of faecher) wege.push(kurve([[r.mx, r.my], [r.mx + rx * 0.62, r.my + s * ry * 0.5], [r.mx + rx + 2.4, r.my + s * (ry * 0.62 + 0.6)], [breit + 3, r.my + s * ry * 1.25 + zwischen(o, -0.8, 0.8)]]));
     const wert = new Float32Array(fb * fh).fill(-9), spur = new Float32Array(fb * fh).fill(9);
-    wege.forEach((linie, nr) => linie.forEach(([x, y], i) => { const halb = nr ? 1.75 : 2, w = halb + Math.sin(i * 0.23 + r.wellig[0]) * 0.25 + Math.sin(i * 0.61 + r.wellig[1]) * 0.15, R = halb + 2.2; for (let b = Math.max(0, Math.floor((y - R) * F)); b < Math.min(fh, (y + R) * F); b++) for (let a = Math.max(0, Math.floor((x - R) * F)); a < Math.min(fb, (x + R) * F); a++) { const q = b * fb + a, d = Math.hypot((a + 0.5) / F - x, (b + 0.5) / F - y); if (w - d > wert[q]) wert[q] = w - d; if (d + 0.3 < spur[q]) spur[q] = d + 0.3; } }));
+    wege.forEach((linie, nr) => linie.forEach(([x, y], i) => { const halb = nr ? 1.75 : 2, w = halb + Math.sin(i * 0.23 + r.wellig[0]) * 0.25 + Math.sin(i * 0.61 + r.wellig[1]) * 0.15, R = halb + 2.2; for (let b = Math.max(0, Math.floor((y - R) * F)); b < Math.min(fh, (y + R) * F); b++) for (let a = Math.max(0, Math.floor((x - R) * F)); a < Math.min(fb, (x + R) * F); a++) { const q = b * fb + a, d = Math.hypot((a + 0.5) / F - x, (b + 0.5) / F - y); if (w - d > wert[q]) wert[q] = w - d; if (d + 0.3 < spur[q] && !(fester && nr && nr - 1 === fester.geheim)) spur[q] = d + 0.3; } }));
     for (let b = 0; b < fh; b++) for (let a = 0; a < fb; a++) { const v = platz((a + 0.5) / F, (b + 0.5) / F), q = b * fb + a, d = Math.max(0, 1.6 - Math.abs(v - wert[q])) / 1.6; wert[q] = Math.max(v, wert[q]) + d * d * 0.4; }
     const land = new Uint8Array(fb * fh); for (let q = 0; q < land.length; q++) land[q] = wert[q] > 0 ? 1 : 0;
-    const L = { saat, nr: k.nr, art: k.art, land: k.land, breit, hoch, fb, fh, F, raum: r, raeume: [r], objekte, bruecken, furten, wege, themen: {}, sperren: { alle: [], hinten: [] }, tueren: [] }; L.rand = abstaende(fb, fh, land);
+    const L = { saat, nr: k.nr, art: k.art, land: k.land, breit, hoch, fb, fh, F, raum: r, raeume: [r], objekte, bruecken, furten, wege, themen: {}, sperren: { alle: [], hinten: [], vorn: [], geheim: [] }, tueren: [], steig: !!(fester && fester.steig), flach: [] }; L.rand = abstaende(fb, fh, land);
 
     // Tore: Wo Wege den Platz verlassen, stehen Dornen an seinem Rand entlang. Der Eingang bleibt danach zu
-    wege.forEach((linie, nr) => { const l = nr ? linie : linie.slice().reverse(), i = l.findIndex(q => platz(q[0], q[1]) < -0.7), tor = { x: l[i][0], y: l[i][1] }; if (nr) { const z = l[Math.min(l.length - 1, i + 3)]; L.tueren.push({ x: z[0], y: z[1], tor }); } else { const davor = l[Math.max(0, i - 5)]; L.start = { x: davor[0] + 0.6, y: davor[1] }; r.tor = tor; } });
-    { let vor = null; const dazu = (x, y) => { if (lesen(L, L.rand, x, y) < -0.45) return; const q = { x, y, r: 0.45, l: 0 }; L.sperren.alle.push(q); if (x < r.mx) L.sperren.hinten.push(q); };
+    wege.forEach((linie, nr) => { const l = nr ? linie : linie.slice().reverse(), i = l.findIndex(q => platz(q[0], q[1]) < -0.7), tor = { x: l[i][0], y: l[i][1] }; const z = l[Math.min(l.length - 1, i + 3)], davor = l[Math.max(0, i - 5)], tuer = { x: z[0], y: z[1], tor, davor: { x: davor[0] + (nr ? -0.6 : 0.6), y: davor[1] } }; if (nr) L.tueren.push(tuer); else { L.eingang = tuer; L.start = { x: tuer.davor.x, y: tuer.davor.y }; r.tor = tor; } });
+    { let vor = null; const dazu = (x, y) => { if (lesen(L, L.rand, x, y) < -0.45) return; const q = { x, y, r: 0.45, l: 0 }; L.sperren.alle.push(q); (x < r.mx ? L.sperren.hinten : L.sperren.vorn).push(q); if (fester && fester.geheim != null) { const t = L.tueren[fester.geheim].tor; if (Math.hypot(t.x - x, t.y - y) < 3.2) L.sperren.geheim.push(q); } };
       for (let w = 0; w <= 6.3; w += 0.01) { let t = 1.7; const c = Math.cos(w) * rx, s = Math.sin(w) * ry; while (t > 0.3 && platz(r.mx + c * t, r.my + s * t) < -0.7) t -= 0.01; const x = r.mx + c * t, y = r.my + s * t, d = vor ? Math.hypot(x - vor[0], y - vor[1]) : 9; if (d < 0.45) continue; if (vor && d > 0.6) for (let k = 0.45; k < d; k += 0.45) dazu(vor[0] + (x - vor[0]) * k / d, vor[1] + (y - vor[1]) * k / d); dazu(x, y); vor = [x, y]; } }
     // Hindernisse: genug Abstand, damit man überall durchkommt
     const w = {}, an = (art, dx, dy, weit = 1.8) => {
@@ -80,7 +90,9 @@
     if (k.art === 'mini') for (const [x, y] of [[-0.42, -0.36], [0.34, -0.42], [-0.3, 0.42], [0.42, 0.36]]) an('findling' + ganz(o, 0, 1), rx * x + zwischen(o, -0.8, 0.8), ry * y + zwischen(o, -0.3, 0.3), 1.6);
     if (k.art === 'boss') for (const [x, y] of [[-0.5, -0.42], [0.14, -0.5], [-0.2, 0.5], [0.46, 0.4]]) an('grenzstein', rx * x + zwischen(o, -0.5, 0.5), ry * y + zwischen(o, -0.2, 0.2), 1.6);
     if (k.art === 'start') fest([['zelt', -3.4, -2.6], ['lagerfeuer', -1.2, -0.4], ['stumpf', -2.9, 0.8]]); if (k.art === 'rast') { fest([['karren', -2.4, -2.9], ['haendler', -0.4, -2.7], ['brunnen', 3.6, -2.1]]); L.laden = [-2.4, 0, 2.4].map(x => ({ x: r.mx + x - 1.2, y: r.my + 0.2 })); L.brunnen = { x: r.mx + 3.6, y: r.my - 0.9 }; }
-    if (w.teich) tief.push({ teich: w.teich }); if (w.bach) { wasser.push({ linie: kurve(w.bach), halb: 0.95 }); bruecken.push({ x: w.bruecke[0], y: w.bruecke[1] }); furten.push(w.furt); }
+    if (fester) { r.thema = fester.name; fest(fester.dinge); L.flach = (fester.flach || []).map(([n, x, y]) => ({ n, x: r.mx + x, y: r.my + y })); }
+    if (fester && fester.bach) { const [x, y] = fester.bach, a = r.mx + x; w.bach = [[a + 0.8, -2], [a - 0.6, r.my - ry * 0.6], [a, r.my + y], [a + 0.7, r.my + ry * 0.7], [a - 0.5, HOCH + 2]]; w.bruecke = [a, r.my + y]; }
+    if (w.teich) tief.push({ teich: w.teich }); if (w.bach) { wasser.push({ linie: kurve(w.bach), halb: 0.95 }); bruecken.push({ x: w.bruecke[0], y: w.bruecke[1] }); if (w.furt) furten.push(w.furt); }
     const nass = new Uint8Array(fb * fh), zone = (x, y, R, f) => { for (let b = Math.max(0, Math.floor((y - R) * F)); b < Math.min(fh, (y + R) * F); b++) for (let a = Math.max(0, Math.floor((x - R) * F)); a < Math.min(fb, (x + R) * F); a++) f(b * fb + a, (a + 0.5) / F, (b + 0.5) / F); };
     for (const q of wasser) q.linie.forEach(([x, y], i) => { const h = q.halb + Math.sin(i * 0.35 + x) * 0.16; zone(x, y, h, (k, a, b) => { if (Math.hypot(a - x, b - y) < h) nass[k] = 1; }); });
     for (const { teich: [x, y, a, b] } of tief) zone(x, y, a + 0.6, (k, p, q) => { const w = Math.atan2(q - y, p - x), g = 1 + 0.09 * Math.sin(w * 2 + x) + 0.07 * Math.sin(w * 3 + y); if (Math.hypot((p - x) / a, (q - y) / b) < g) nass[k] = 1; });
@@ -101,8 +113,10 @@
     if (kampf && k.nr > 1) for (let n = ganz(o, 0, 3), v = 0; n > 0 && v < 40; v++) { const x = r.mx + zwischen(o, -0.7, 0.7) * rx, y = r.my + zwischen(o, -0.7, 0.7) * ry; if (frei(x, y, 1.1) && Math.hypot(x - L.start.x, y - L.start.y) > 5 && L.faesser.every(u => Math.hypot(u.x - x, u.y - y) > 3)) { L.faesser.push({ x, y }); n--; } }
     // auf: Hier erscheint die Belohnung. gross: Hier wartet ein großer Gegner
     const naechste = (zx, zy, d) => { let best = { x: r.mx, y: r.my }, m = 1e9; for (let a = -rx; a < rx; a += 0.5) for (let b = -ry; b < ry; b += 0.5) if (frei(r.mx + a, r.my + b, d)) { const q = Math.hypot(a - zx, b - zy); if (q < m) { m = q; best = { x: r.mx + a, y: r.my + b }; } } return best; };
-    L.auf = naechste(ruhig ? 1.6 : 0, ruhig ? 0.6 : 0, 0.9); L.gross = naechste(rx * 0.45, 0, 1.2); return L;
+    L.auf = naechste(ruhig ? 1.6 : 0, ruhig ? 0.6 : 0, 0.9); L.gross = naechste(rx * 0.45, 0, 1.2);
+    // Zwei Stellen links und rechts davon für die Funde, weit genug auseinander für ihre Schilder
+    L.funde = [-1, 1].map(s => naechste(L.auf.x - r.mx + s * 3.3, L.auf.y - r.my, 0.6)); return L;
   }
   function strecke([ax, ay], [bx, by], x, y) { const dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(x - ax - dx * t, y - ay - dy * t); }
-  G.Wald = { bauen, lesen, naehe, DINGE, THEMEN, LAENDER, F, BREIT, HOCH };
+  G.Wald = { bauen, lesen, naehe, DINGE, THEMEN, FEST, LAENDER, F, BREIT, HOCH };
 })(globalThis.Farnkrone = globalThis.Farnkrone || {});

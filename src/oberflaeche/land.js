@@ -8,7 +8,7 @@
 float vn(vec2 p){ivec2 i=ivec2(floor(p));vec2 f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+ivec2(1,0)),f.x),mix(h(i+ivec2(0,1)),h(i+ivec2(1,1)),f.x),f.y);}`;
   // Feld: r Abstand zum Waldsaum, g zum Ufer, b zum Rand der Erde, a: 1 seicht, -1 stehendes Wasser
   const KOPF = `#version 300 es
-precision highp float;precision highp int;uniform sampler2D f;uniform sampler2D t;uniform ivec2 k;uniform vec4 g;uniform vec2 karte;uniform float zeit;uniform int land;uniform vec4 mitte;in vec2 u;out vec4 o;
+precision highp float;precision highp int;uniform sampler2D f;uniform sampler2D t;uniform ivec2 k;uniform vec4 g;uniform vec2 karte;uniform float zeit;uniform int land;uniform vec4 mitte;uniform float abend;in vec2 u;out vec4 o;
 ${RAUSCHEN}
 vec4 feld(ivec2 p){return texture(f,(vec2(p)+.5)/28./karte);}`;
   const FB = KOPF + `
@@ -49,7 +49,7 @@ o=vec4(c,1.);}`;
 void main(){vec2 p=vec2(gl_FragCoord.x,g.w-gl_FragCoord.y)*2.+vec2(k);float r=texture(f,(p+vec2(0.,14.))/28./karte).r;
 vec3 c=land==0?mix(vec3(1.),vec3(.4,.5,.66),smoothstep(.5,6.5,-r)):land==1?mix(vec3(1.05,1.,.92),vec3(.84,.7,.62),smoothstep(1.,7.,-r)):mix(vec3(1.02,.87,.82),vec3(.56,.5,.76),smoothstep(0.,5.,-r));if(land==2){o=vec4(c*(.94+.12*vn(p/150.+zeit*.05))*.5,1.);return;}vec2 q=p/92.+vec2(zeit*.022,-zeit*.013);if(land==1)q*=.42;float s=vn(q)*.6+vn(q*2.7+3.)*.4;
 c*=mix(vec3(.84,.88,.97),vec3(1.1,1.07,.98),smoothstep(.4,.56,s));
-float a=vn(vec2((p.x+p.y*.62)/46.,zeit*.07))*vn(vec2((p.x+p.y*.62)/17.,zeit*.11+9.));if(land==0)c+=vec3(.36,.33,.17)*smoothstep(.3,.62,a)*(.55+.45*vn(p/120.));
+float a=vn(vec2((p.x+p.y*.62)/46.,zeit*.07))*vn(vec2((p.x+p.y*.62)/17.,zeit*.11+9.));if(land==0)c+=vec3(.36,.33,.17)*smoothstep(.3,.62,a)*(.55+.45*vn(p/120.))*(1.-abend);c*=mix(vec3(1.),vec3(.56,.5,.84),abend);
 o=vec4(c*.5,1.);}`;
 
   let boden = null, helligkeit = null, felder = null, fuer = null;
@@ -67,7 +67,7 @@ o=vec4(c*.5,1.);}`;
     for (let j = 0; j < h / L.F / 0.62; j++) for (let i = 0; i < b / L.F / 0.62; i++) {
       const x = (i + z(i, j, 11)) * 0.62, y = (j + z(i, j, 12)) * 0.62, r = lesen('rand', x, y); if (r < 0.12 || lesen('nass', x, y) > -0.45) continue; const e = erde(x, y), q = z(i, j, 13), bl = rausch(x / 3.4, y / 3, 5);
       if (e > -0.12) { continue; } if (!entfernt(x, y, 0.25)) continue;
-      if (bl > 0.62 && q < 0.42) steht(`blume${Math.floor(z(i, j, 14) * 4)}_${Math.floor(rausch(x / 7, y / 7, 6) * 4.99)}`, x, y); else if (q < (e > -0.5 ? 0.34 : 0.2)) steht(q < 0.02 ? 'klee' : 'halm' + Math.floor(z(i, j, 14) * 4), x, y); else if (r < 0.75 && q > 0.95) steht('farn' + Math.floor(z(i, j, 14) * 3), x, y);
+      if (bl > 0.62 && q < 0.42) steht(`blume${Math.floor(z(i, j, 14) * 4)}_${Math.floor(rausch(x / 7, y / 7, 6) * 4.99)}`, x, y); else if (q < (e > -0.5 ? 0.34 : 0.2)) steht(q < 0.02 ? 'klee' : 'halm' + Math.floor(z(i, j, 14) * 4), x, y); else if (r < 0.75 && q > 0.95 || L.steig && r < 1.5 && q > 0.72) steht('farn' + Math.floor(z(i, j, 14) * 3), x, y);
     }
     // Der Wald: nichts, was hoch ist, darf den Weg verdecken. Deshalb stehen südlich davon erst Büsche, dann Bäume
     const verdeckt = (x, y, halb, unten, oben, m) => { for (let a = -halb; a <= halb; a += halb / 2) for (let c = unten; c <= oben; c += 0.7) if (lesen('rand', x + a, y - c) > m) return true; return false; }, besetzt = [];
@@ -90,11 +90,14 @@ o=vec4(c*.5,1.);}`;
     // Tafeln an den Wegen hinaus. Erst wenn der Kampf vorbei ist, steht darauf, was der Weg verspricht
     p.tafeln = L.tueren.map(({ tor }) => { let y = tor.y; while (lesen('rand', tor.x, y) > 0.1 && y > tor.y - 4) y -= 0.1; p.steht = p.steht.filter(o => o.baum || Math.abs(o.x - tor.x) > 0.8 || Math.abs(o.y - y) > 0.6); return { x: tor.x, y }; }); p.tafeln.forEach((o, i) => steht('wegtafel', o.x, o.y, { tafel: i }));
     if (L.laden) p.flach.push({ n: 'teppich', x: L.laden[1].x, y: L.laden[1].y });
+    for (const o of L.flach) if (o.n === 'satteltasche') steht(o.n, o.x, o.y); else p.flach.push(o);
     for (const o of L.objekte) p.steht.push({ n: o.art === 'birke' ? 'birke' + (o.k & 1) : o.art, x: o.x, y: o.y, o, sicht: 1 }); for (const q of L.bruecken) { p.flach.push({ n: 'bruecke', x: q.x, y: q.y, zuletzt: 1 }); steht('gelaender', q.x, q.y + 1.5); }
     p.flach.sort((a, c) => (a.zuletzt || 0) - (c.zuletzt || 0)); p.steht.sort((a, c) => a.y - c.y); plaene.set(L, p); return p;
   }
+  // Der Weg zurück zeigt sich erst, wenn man in seine Nähe kommt
+  const zurueckNah = (S, L) => G.Geschichte.zurueck(S) && Math.hypot(S.held.x - L.eingang.tor.x, S.held.y - L.eingang.tor.y) < 4.5;
   // Steht jemand hinter dieser Krone? Dann wird sie durchsichtig
-  const dahinter = (S, x, y, halb, unten, oben) => { const l = S.gegner; const da = o => Math.abs(o.x - x) < halb && o.y < y - 0.1 && o.y > y - oben; if (da(S.held)) return true; for (const e of l) if (da(e)) return true; for (const s of S.schuesse) if (da(s)) return true; return false; };
+  const dahinter = (S, x, y, halb, unten, oben) => { const l = S.gegner; const da = o => Math.abs(o.x - x) < halb && o.y < y - 0.1 && o.y > y - oben; if (da(S.held) || S.q && da(S.q)) return true; for (const e of l) if (da(e)) return true; for (const s of S.schuesse) if (da(s)) return true; return false; };
 
   // Zinnen rund um die Brücke: an der Kante entlang, alle eine Kachel. Dazwischen Banner und Fackeln
   function zinnen(L, lesen, steht) {
@@ -107,15 +110,20 @@ o=vec4(c*.5,1.);}`;
     let n = 0; for (const [x, y] of da) { const nord = hang(x, y)[1] > 0.45, drin = Math.hypot((x - L.raum.mx) / (L.raum.rx + 1), (y - L.raum.my) / (L.raum.ry + 1)) < 1.05; steht('zinne', x, y + 0.12, { zinne: 1 }); if (!drin || !nord) continue; n++; if (n % 4 === 1) steht('banner', x, y - 0.12, { hoch: 0.35 }); else if (n % 4 === 3) steht('fackel', x, y + 0.02, { hoch: 0.45, feuer: 1.5 }); }
   }
 
+  // Am Lagerfeuer unter der Linde wird es Abend: 0 Tag, 1 blaue Stunde
+  const abendlicht = S => S.g && S.g.ort === G.Geschichte.LAGER ? Math.min(1, S.abend / 3) : 0;
+  // Was den Weg versperrt: im Kampf Dornen, an der Brücke Zinnen. Der versteckte Pfad und der Weg, den es noch nicht gibt, sind nur zugewachsen
+  const GRUEN = ['busch0', 'farn1', 'busch2', 'farn0', 'busch3', 'farn2'], sperre = (S, L, i) => L.land === 'burg' ? 'zinne' : S.zu === 'geheim' || S.g && S.stand === 'offen' ? GRUEN[i % 6] : 'dornen';
   const NR = { wald: 0, korn: 1, burg: 2 }, GRUND = { wald: ['wiese', 'dickicht', 'erde', 'bach', 'teich', 'hang'], korn: ['heide', 'korn', 'erde', 'bach', 'teich', 'hang'], burg: ['pflaster', 'wiese', 'erde', 'bach', 'teich', 'wand'] };
   G.Land = {
+    zurueckNah,
     einrichten(Z) { boden = Z.programm(Z.FV, FB); helligkeit = Z.programm(Z.FV, FL); fuer = null; },
     // stufe 0: Boden, 1: Licht
     untergrund(Z, S, L, zeit, stufe) {
       const gl = Z.gl(), P = stufe ? helligkeit : boden, u = n => gl.getUniformLocation(P, n), B = Z.B();
       if (fuer !== L) { if (felder) gl.deleteTexture(felder); fuer = L; felder = Z.textur(gl.LINEAR); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, L.fb, L.fh, 0, gl.RGBA, gl.FLOAT, plan(Z, L).feld); }
       gl.disable(gl.BLEND); gl.useProgram(P); for (const i of [1, 2, 3]) gl.disableVertexAttribArray(i); gl.enableVertexAttribArray(0); gl.bindBuffer(gl.ARRAY_BUFFER, Z.ecken()); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, felder); gl.uniform1i(u('f'), 1); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, Z.bogen()); gl.uniform1i(u('t'), 0); gl.uniform2i(u('k'), Z.kx, Z.ky); gl.uniform4f(u('g'), Z.W, Z.H, Z.W / 2, Z.H / 2); gl.uniform2f(u('karte'), L.breit, L.hoch); gl.uniform1f(u('zeit'), zeit % 600); gl.uniform1i(u('land'), NR[L.land]); gl.uniform4f(u('mitte'), L.raum.mx, L.raum.my, L.raum.rx, L.raum.ry);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, felder); gl.uniform1i(u('f'), 1); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, Z.bogen()); gl.uniform1i(u('t'), 0); gl.uniform2i(u('k'), Z.kx, Z.ky); gl.uniform4f(u('g'), Z.W, Z.H, Z.W / 2, Z.H / 2); gl.uniform2f(u('karte'), L.breit, L.hoch); gl.uniform1f(u('zeit'), zeit % 600); gl.uniform1f(u('abend'), abendlicht(S)); gl.uniform1i(u('land'), NR[L.land]); gl.uniform4f(u('mitte'), L.raum.mx, L.raum.my, L.raum.rx, L.raum.ry);
       if (!stufe) gl.uniform2iv(u('b[0]'), GRUND[L.land].flatMap(n => B['grund_' + n].slice(0, 2))); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     },
     boden(Z, S, L, w, zeit) {
@@ -127,18 +135,20 @@ o=vec4(c*.5,1.);}`;
       for (const o of da) if (o.o && !S.truemmer.includes(o.o.k)) { const q = o.o; oval(o.x + 0.16 + (q.laengs ? 0.15 : 0), o.y + 0.12, (q.laengs ? q.r : q.r + q.l) * 1.3 + 0.12, (q.laengs ? q.r + q.l : q.r) * 0.85 + 0.1, 0.3); } else if (o.baum) oval(o.x + 0.5, o.y - HOCH + 0.1, 1.5, 0.7, 0.28); else if (o.n[0] === 'b' && o.n[1] === 'u') oval(o.x + 0.1, o.y - HOCH + 0.05, 0.75, 0.32, 0.25);
       for (const o of da) {
         const q = o.o; if (q && S.truemmer.includes(q.k)) { for (const [i, x, y] of [[0, -0.4, 0], [1, 0.4, 0.15], [2, 0, 0.35], [0, 0.15, -0.25]]) setze('schutt' + i, o.x + x, o.y + y); continue; }
-        if (o.baum && o.n.startsWith('baum') || o.n.startsWith('birke')) {
-          const wiegt = Math.sin(zeit * 0.9 + o.x) * 0.03; let v = 1; if (!q && o.y - Z.held.y < 6) v = dahinter(S, o.x, o.y - HOCH, 1.6, 1.5, 4.4) ? 0.35 : 1; if (q) v = dahinter(S, o.x, o.y, 1.25, 1.5, 4.3) ? 0.3 : 1;
+        if (o.baum && o.n.startsWith('baum') || o.n.startsWith('birke') || o.n === 'rastlinde') {
+          const wiegt = Math.sin(zeit * 0.9 + o.x) * 0.03; let v = 1; if (!q && o.y - Z.held.y < 6) v = dahinter(S, o.x, o.y - HOCH, 1.6, 1.5, 4.4) ? 0.35 : 1; if (q) v = dahinter(S, o.x, o.y, ...o.n === 'rastlinde' ? [3.3, 1.5, 6] : [1.25, 1.5, 4.3]) ? 0.3 : 1;
           o.sicht = (o.sicht ?? 1) + (v - (o.sicht ?? 1)) * 0.12; aus.push({ y: o.y, z: () => { setze(o.n + '_stamm', o.x, o.y, { hoch: o.hoch || 0 }); setze(o.n + '_krone', o.x + wiegt, o.y, { hoch: o.hoch || 0, a: o.sicht }); } }); continue;
         }
         if (o.wiegt) { const v = Math.sin(zeit * 1.6 + o.x * 0.7 + o.y * 0.4) * 0.05; aus.push({ y: o.y, z: () => setze(o.n, o.x + v, o.y, { hoch: o.hoch }) }); continue; }
+        if (o.tafel != null && S.g) { if (S.wege[o.tafel] && !(S.zu === 'geheim' && o.tafel === G.Geschichte.ORTE[S.g.ort].geheim)) aus.push({ y: o.y, z: () => setze('wegweiser', o.x, o.y) }); continue; }
+        if (o.n === 'satteltasche') { aus.push({ y: o.y, z: () => setze(S.g && S.g.tasche ? 'satteltasche1' : o.n, o.x, o.y) }); continue; }
         if (o.feuer) { aus.push({ y: o.y, z: () => { setze(o.n, o.x, o.y, { hoch: o.hoch }); Z.flamme(o.x, o.y, o.hoch + 1.2, zeit, o.x * 7, 3.6); } }); continue; }
-        const verdeckt = q && q.hoch && Math.abs(Z.held.x - o.x) < q.r + 0.3 && Z.held.y < o.y && Z.held.y > o.y - 1.9 ? 0.6 : 1; aus.push({ y: o.y, z: () => { setze(o.n, o.x, o.y, { hoch: o.hoch || 0, a: verdeckt }); if (o.n === 'lagerfeuer') { Z.flamme(o.x, o.y, 0.12, zeit, 1, 5, 2); } if (o.tafel != null && S.stand === 'offen' && S.wege[o.tafel]) { const l = S.wege[o.tafel]; setze(Z.lohnBild(l.lohn), o.x, o.y + 0.01, { hoch: 0.52 }); if (l.haupt) setze('z_krone', o.x, o.y, { hoch: 2.1 + 0.05 * Math.sin(zeit * 4) }); } } });
+        const verdeckt = q && q.hoch && Math.abs(Z.held.x - o.x) < q.r + 0.3 && Z.held.y < o.y && Z.held.y > o.y - 1.9 ? 0.6 : 1; aus.push({ y: o.y, z: () => { setze(o.n, o.x, o.y, { hoch: o.hoch || 0, a: verdeckt }); if (o.n === 'lagerfeuer' && (!S.g || S.g.feuer)) { Z.flamme(o.x, o.y, 0.12, zeit, 1, 5, 2); } if (o.tafel != null && S.stand === 'offen' && S.wege[o.tafel]) { const l = S.wege[o.tafel]; setze(Z.lohnBild(l.lohn), o.x, o.y + 0.01, { hoch: 0.52 }); if (l.haupt) setze('z_krone', o.x, o.y, { hoch: 2.1 + 0.05 * Math.sin(zeit * 4) }); } } });
       }
-      if (S.zu) L.sperren[S.zu].forEach((q, i) => { if (drin(q.x, q.y, 2)) aus.push({ y: q.y, z: () => setze(L.land === 'burg' ? 'zinne' : 'dornen', q.x, q.y) }); });
+      if (S.zu) L.sperren[S.zu].forEach((q, i) => { if (drin(q.x, q.y, 2)) aus.push({ y: q.y, z: () => setze(sperre(S, L, i), q.x, q.y) }); });
       for (const u of S.urnen) if (drin(u.x, u.y, 1)) { oval(u.x + 0.06, u.y + 0.04, 0.4, 0.2, 0.3); aus.push({ y: u.y, z: () => setze('krug', u.x, u.y) }); }
       // Offene Wege leuchten in der Farbe dessen, was sie versprechen, und zeigen hinaus
-      if (S.stand === 'offen') L.tueren.forEach((q, i) => { const f = Z.F(Z.lohnFarbe(S.wege[i].lohn)), w = Math.atan2(q.y - q.tor.y, q.x - q.tor.x); for (let k = 0; k < 3; k++) { const v = (zeit * 0.9 + k / 3) % 1, a = Math.sin(v * 3.14) * 0.85, x = q.tor.x + Math.cos(w) * (v * 2.6 - 1), y = q.tor.y + Math.sin(w) * (v * 2.6 - 1); for (const s of [1, -1]) Z.balken(x + Math.cos(w) * 0.3, y + Math.sin(w) * 0.3, w + s * 2.4, 0.62, 0.14, f, a); } schein(q.tor.x + 0.4, q.tor.y, 2.6, f, 0.5); });
+      if (S.stand === 'offen') L.tueren.concat(S.g && zurueckNah(S, L) ? L.eingang : []).forEach((q, i) => { const weg = S.wege[i]; if (S.g && weg && (!weg.nach || S.zu === 'geheim' && i === G.Geschichte.ORTE[S.g.ort].geheim)) return; const f = Z.F(Z.lohnFarbe(weg && weg.lohn)), w = Math.atan2(q.y - q.tor.y, q.x - q.tor.x); for (let k = 0; k < 3; k++) { const v = (zeit * 0.9 + k / 3) % 1, a = Math.sin(v * 3.14) * 0.85, x = q.tor.x + Math.cos(w) * (v * 2.6 - 1), y = q.tor.y + Math.sin(w) * (v * 2.6 - 1); for (const s of [1, -1]) Z.balken(x + Math.cos(w) * 0.3, y + Math.sin(w) * 0.3, w + s * 2.4, 0.62, 0.14, f, a); } schein(q.tor.x + 0.4, q.tor.y, 2.6, f, 0.5); });
       return aus.sort((x, y) => x.y - y.y);
     },
     // Fallende Blätter, Blütenstaub, Spreu oder Funken, hängen nur von der Zeit ab

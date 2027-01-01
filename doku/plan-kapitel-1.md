@@ -1,6 +1,6 @@
 # Plan: Prolog und Kapitel 1
 
-Grundlage ist `geschichte.md`. Der Plan ist freigegeben, gebaut wird in vier Etappen (Abschnitt 7).
+Grundlage ist `geschichte.md`. Der Plan ist freigegeben, gebaut wird in vier Etappen (Abschnitt 7). **Etappe 1 ist gebaut.**
 
 Der Kampf bleibt, wie er ist: Schlagfolge, Dash, Ankündigungen, höchstens zwölf Gegner, Benommenheit, Deckung. Neu ist alles drumherum.
 
@@ -174,6 +174,15 @@ Vier Etappen. Jede ist auf dem Handy spielbar und beantwortet eine Frage. Die he
 | 2 | Hochsitz, Ohrenbach, Gesa, Köhlerlichtung mit Hasso, neue Gunst, Fragen | Macht die neue Gunst Spaß? |
 | 3 | Prolog mit Schulterau und dem Horchtag | Packt einen der Anfang? |
 | 4 | Brandschneise, Mooswolf, die Hand | Trägt das Kapitel als Ganzes? |
+
+**Etappe 1 ist gebaut.** So sieht sie aus: Nackensteig, ein gewürfelter Waldplatz, der rutschende Hang mit dem versteckten Pfad zur Kirschlichtung, noch ein Waldplatz, der Birkensteg, ein dritter Waldplatz, der Kamm, die Rastlinde. Abweichungen vom Plan:
+
+- **Birkensteg dazu:** ein ruhiger Ort ohne Kampf, an dem Quendel mitten auf der Brücke einschläft. Ohne ihn lägen zu viele Kämpfe hintereinander.
+- **Zwei Plätze mit rutschendem Holz** statt eines ganzen Nackensteigs: der Hang und der Kamm. Dazwischen liegt gewürfelter Wald.
+- **Einzelne Wilderer** schon auf den letzten beiden Plätzen, als Vorboten von Hasso.
+- **Verschnaufen:** Jeder gewonnene Kampf heilt 25 Leben, denn Brunnen gibt es auf dem Steig nicht.
+- **Die Herzkirsche** dieses Kapitels liegt schon hier, auf der Lichtung.
+- **Der Prolog fehlt noch.** Deshalb beginnt Jost mit Quendel am Nackensteig, und Dornfels spricht nur als Erinnerung.
 
 Quendel kommt zuerst, weil daran alles hängt. Wenn es nicht funktioniert, erfährt man es, bevor das Dorf gebaut ist.
 

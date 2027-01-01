@@ -6,9 +6,10 @@ import * as T from './tiere.js';
 import * as L from './landschaft.js';
 import { grund } from './grund.js';
 import { portraets } from './portraet.js';
+import { TEILE_GESCHICHTE } from './geschichte.js';
 const reihe = (n, f) => Array.from({ length: n }, (_, i) => f(i)), schlag = (art, n) => ({ [art]: reihe(n, hieb => ({ art, hieb })), [art + 'lauf']: reihe(n, hieb => ({ art, hieb, phase: hieb / 8 })) }), ein = (...l) => Object.fromEntries(l.map(n => [n, [{ [n]: true }]]));
 const TEILE = Object.assign({
-  knappe: a => figur(a, 'knappe', knappe, { steht: [{ atem: 0 }, { atem: 1 }, { atem: 0, blinzelt: true }], lauf: lauf(8), stoss: [{ stoss: true }], tot }, 128),
+  knappe: a => figur(a, 'knappe', knappe, { steht: [{ atem: 0 }, { atem: 1 }, { atem: 0, blinzelt: true }], lauf: lauf(8), stoss: [{ stoss: true }], kniet: [{ kniet: true }], sitzt: [{ sitzt: true }, { sitzt: true, singt: true }], tot }, 128),
   schlaege: a => { figur(a, 'knappe', knappe, Object.assign({}, schlag('hieb', 5), schlag('rueck', 5)), 128); },
   schlaege2: a => { figur(a, 'knappe', knappe, Object.assign({}, schlag('schluss', 5), { stich: reihe(3, hieb => ({ art: 'stich', hieb })), ruft: [{ art: 'ruft', hieb: 0, ruft: true }] }), 144); },
   wolf: a => figur(a, 'wolf', T.wolf, Object.assign({ lauf: lauf(6), sturm: [{ sturm: 0 }, { sturm: 1 }], tot }, ein('duckt', 'schlag', 'benommen')), 112),
@@ -21,5 +22,5 @@ const TEILE = Object.assign({
   zoellner: a => figur(a, 'zoellner', W.zoellner, Object.assign({ lauf: lauf(6), tot }, ein('holt', 'schlag', 'hoch', 'wurf', 'benommen', 'erwacht')), 256, { blick: BLICK_BREIT }),
   dornfels: a => figur(a, 'dornfels', W.dornfels, Object.assign({ lauf: lauf(6), tot }, ein('duckt', 'sturm', 'holt', 'schlag', 'erde', 'wurf', 'ruf', 'benommen', 'erwacht')), 224),
   grund: a => Object.assign(a, grund()), portraets
-}, L.TEILE);
+}, L.TEILE, TEILE_GESCHICHTE);
 window.namen = Object.keys(TEILE); window.erzeugen = teil => { const a = {}; TEILE[teil](a); return a; };
