@@ -1,5 +1,6 @@
 // Startet das gebaute Spiel in einem Handy-Browser und bedient es mit den Fingern.
 // BROWSER=webkit prüft in der Technik von Safari (läuft in GitHub Actions).
+// LANGSAM=400 hält jedes Bild so viele Millisekunden auf und stellt damit einen langsamen Rechner nach. Unter zehn Bildern je Sekunde läuft das Spiel absichtlich langsamer
 const fs = require('fs'), os = require('os'), path = require('path'), http = require('http'), playwright = require('playwright');
 const { bauen } = require('../werkzeuge/bauen.js');
 const ART = process.env.BROWSER || 'chromium', IPHONE = { width: 926, height: 428 };
@@ -10,8 +11,9 @@ const ausliefern = (ordner, port = 0) => new Promise(r => { const server = http.
 async function starten({ groesse = IPHONE, url, stand, gelernt = true } = {}) {
   const ziel = fs.mkdtempSync(path.join(os.tmpdir(), 'farnkrone-')); bauen(ziel, 'v-Test'); const server = url ? null : await ausliefern(path.join(ziel, 'seite'));
   const b = await playwright[ART].launch({ args: GRAFIK }), c = await b.newContext({ viewport: groesse, deviceScaleFactor: 1, hasTouch: true, isMobile: true, locale: 'de-DE' });
-  const p = await c.newPage(), fehler = []; p.setDefaultTimeout(20000); p.on('pageerror', e => fehler.push(e.message)); p.on('console', m => { if (m.type() === 'error') fehler.push(m.text()); });
+  const p = await c.newPage(), fehler = []; p.setDefaultTimeout(75000); p.on('pageerror', e => fehler.push(e.message)); p.on('console', m => { if (m.type() === 'error') fehler.push(m.text()); });
   if (!stand && gelernt) stand = JSON.stringify({ version: 3, zufall: 1003, gelernt: { laufen: true, sprint: true, lohn: true, wege: true, ruf: true, fund: true, kalb: true } });
+  if (process.env.LANGSAM) await p.addInitScript(ms => { const r = requestAnimationFrame; window.requestAnimationFrame = f => r(t => { f(t); const bis = performance.now() + ms; while (performance.now() < bis); }); }, +process.env.LANGSAM);
   if (stand) await p.addInitScript(t => { if (!localStorage.getItem('farnkrone.stand') && !sessionStorage.gesetzt) { sessionStorage.gesetzt = 1; localStorage.setItem('farnkrone.stand', t); } }, stand);
   const bereit = () => p.waitForFunction(() => globalThis.Farnkrone && Farnkrone.App && Farnkrone.App.A.bereit); await p.goto(url || `http://127.0.0.1:${server.port}/`); await bereit();
   // Mehrere Finger: in Chromium echte Berührungen, sonst Zeigerereignisse mit eigener Kennung je Finger

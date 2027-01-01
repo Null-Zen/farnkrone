@@ -1,7 +1,7 @@
 // Die Seite für den Home-Bildschirm: startet ohne Internet und holt neue Fassungen
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), os = require('os'), path = require('path');
 const { starten, ausliefern, ART } = require('./browser'); const { bauen } = require('../werkzeuge/bauen.js');
-test('Offline spielen, danach aktualisieren, Spielstand bleibt', { skip: ART !== 'chromium' && 'nur in Chromium', timeout: 60000 }, async () => {
+test('Offline spielen, danach aktualisieren, Spielstand bleibt', { skip: ART !== 'chromium' && 'nur in Chromium', timeout: 240000 }, async () => {
   const ordner = fs.mkdtempSync(path.join(os.tmpdir(), 'farnkrone-')); bauen(ordner, 'v1');
   let server, port = 0; const an = async () => { server = await ausliefern(path.join(ordner, 'seite'), port); port = server.port; }, aus = () => server.aus();
   await an(); const s = await starten({ url: `http://127.0.0.1:${port}/` }), { p, lesen, tippen, bereit, schritte } = s;

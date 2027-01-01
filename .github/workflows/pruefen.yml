@@ -22,20 +22,22 @@ jobs:
         with: { node-version: 22 }
       - run: npm run test:regeln
   oberflaeche:
-    name: Oberfläche (${{ matrix.browser }})
+    name: Oberfläche (${{ matrix.browser }}, ${{ matrix.teil }})
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
         browser: [chromium, webkit]
+        # Jeder lange Durchlauf hat seinen eigenen Rechner. Nebeneinander bremsen sie sich aus
+        teil: [partie, erzaehlung, steuerung]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 22 }
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.browser }}
-      - run: npm run test:oberflaeche
+      - run: node --test tests/${{ matrix.teil }}.test.js ${{ matrix.teil == 'steuerung' && 'tests/offline.test.js' || '' }}
         env: { BROWSER: "${{ matrix.browser }}" }
   release:
     name: Release

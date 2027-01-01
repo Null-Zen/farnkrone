@@ -1,11 +1,11 @@
 // Eine ganze Reise mit Ziehen und Tippen, vom Titel bis zum Sieg
 const test = require('node:test'), assert = require('node:assert/strict'), path = require('path'), { starten } = require('./browser'), Werkzeug = require('../werkzeuge/auswertung');
-test('Ganze Reise spielen: laufen, ausweichen, Gaben wählen, rufen, kaufen, neu laden, siegen, Bericht senden', { timeout: 420000 }, async () => {
+test('Ganze Reise spielen: laufen, ausweichen, Gaben wählen, rufen, kaufen, neu laden, siegen, Bericht senden', { timeout: 780000 }, async () => {
   const s = await starten(), { p, lesen, tippen, finger, druecken, beginnen } = s, spieler = path.join(__dirname, '../src/ki/spieler.js');
   try {
     await p.addScriptTag({ path: spieler }); await beginnen();
     const stark = () => lesen(() => { const A = Farnkrone.App.A, S = A.stand.lauf; S.held.voll = 100000; S.held.leben = 90000; S.muenzen += 200; /* Auf GitHub rechnet der Prozessor die Bilder, jedes vierte reicht hier */ const L = Farnkrone.Leinwand; if (!L.duenn) { L.duenn = true; const m = L.malen; let n = 0; L.malen = (...a) => { if (n++ % 4 === 0) m(...a); }; } }); await stark();
-    let wahlen = 0, neu = false, dash = 0, rufe = 0, gekauft = 0; const M = [230, 260], ende = Date.now() + 360000, inhalt = () => lesen(() => { const S = Farnkrone.App.A.stand.lauf; return { g: S.gaben, k: S.kunst, o: S.ort }; });
+    let wahlen = 0, neu = false, dash = 0, rufe = 0, gekauft = 0; const M = [230, 260], ende = Date.now() + 720000, inhalt = () => lesen(() => { const S = Farnkrone.App.A.stand.lauf; return { g: S.gaben, k: S.kunst, o: S.ort }; });
     while (Date.now() < ende) {
       const z = await lesen(() => { const G = Farnkrone, A = G.App.A, S = A.stand.lauf; if (A.ansicht !== 'spiel') return { a: A.ansicht }; if (S.phase !== 'lauf') return { a: 'warten' }; if (!Object.keys(S.gaben).some(id => G.Gunst.GABEN[id].platz === 'ruf') && S.ort.nr === 2) S.gaben.esse = { r: 1, s: 1 }; A.tempo = S.stand === 'kampf' ? 4 : 1.5; for (const e of S.gegner) e.leben = Math.min(e.leben, e.voll * 0.4); return { a: 'spiel', e: G.KI.spieler.bewegung(S, 0.6), nr: S.ort.nr, kampf: S.stand === 'kampf' }; });
       if (z.a === 'wahl') { if (finger.liegt(0)) await finger.hoch(0); await p.waitForTimeout(480); const l = await p.locator('.gabe').count(); await tippen(`[data-tat="karte:${wahlen % l}"]`); wahlen++; continue; }
