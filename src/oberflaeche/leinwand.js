@@ -8,7 +8,7 @@
   const kam = { x: 0, y: 0, da: false };
   const stapel = () => ({ d: new Float32Array(HOECHST * 4 * WERTE), n: 0 }), bild = stapel(), licht = stapel(); let ziel = bild;
 
-  // m: 0 Bild, 1 Umriss in Farbe, 2 Fläche, 3 Lichtschein, 4 Kreis, 5 Bogen, 6 Ring ohne Füllung, 7 Schwung des Schwerts (y: wie weit, z: halber Winkel, das Vorzeichen gibt die Richtung)
+  // m: 0 Bild, 1 Umriss in Farbe, 2 Fläche, 3 Lichtschein, 4 Kreis, 5 Bogen, 6 Ring ohne Füllung, 7 Schwung des Schwerts (y: wie weit, z: halber Winkel, das Vorzeichen gibt die Richtung), 8 Ring, der sich füllt (z: wie weit, von oben im Uhrzeigersinn)
   const VS = `#version 300 es
 in vec2 p;in vec2 u;in vec4 f;in vec4 m;uniform vec2 g;out vec2 vu;out vec4 vf;flat out vec4 vm;
 void main(){vu=u;vf=f;vm=m;gl_Position=vec4(p.x/g.x*2.-1.,1.-p.y/g.y*2.,0.,1.);}`;
@@ -19,7 +19,7 @@ if(m<2){vec4 c=texture(t,vu);if(c.a<.5)discard;o=vec4((m==0?c.rgb*vf.rgb:vf.rgb)
 if(m==2){o=vec4(vf.rgb*vf.a,vf.a);return;}
 float d=length(vu);if(d>1.)discard;
 if(m==3){float k=1.-d;o=vec4(vf.rgb*vf.a*k*k*(3.-2.*k),0.);return;}
-if(m==6){if(d<vm.y)discard;o=vec4(vf.rgb*vf.a,vf.a);return;}
+if(m==6||m==8){if(d<vm.y||m==8&&mod(atan(vu.x,-vu.y),6.28318)>vm.z*6.28318)discard;o=vec4(vf.rgb*vf.a,vf.a);return;}
 if(m==7){float H=abs(vm.z),a=mod(atan(vu.y,vu.x)-vm.w+3.14159,6.28318)-3.14159;a*=sign(vm.z);float kopf=-H+2.*H*min(1.,vm.y*1.9),ende=-H+2.*H*max(0.,vm.y*1.9-.9);if(a>kopf||a<ende)discard;
 float k=(a-ende)/max(.01,kopf-ende),i=1.-.44*sqrt(k)*(1.-.75*smoothstep(.6,1.,abs(a)/H));if(d<i)discard;vec3 c=d>1.-(1.-i)*.45?mix(vf.rgb,vec3(1.),.75):vf.rgb;float q=vf.a*(k>.55?1.:k>.25?.7:.4);o=vec4(c*q,q);return;}
 float w=1.;if(m>4){float a=atan(vu.y,vu.x)-vm.w;a=abs(mod(a+3.14159,6.28318)-3.14159);if(a>vm.z)discard;w=a/vm.z;}
@@ -156,8 +156,10 @@ int x=q.x&3,y=q.y&3,s=((x^y)&1)*8+(y&1)*4+(((x^y)>>1)&1)*2+((y>>1)&1);o=vec4(flo
     }
     // Ausholen: Golden zeigt sich, was der Wuchthieb gleich trifft. Angriffe der Gegner liegen darüber. Im Laufen bleibt davon ein Leuchten
     if (h2.kraft > 0) {
-      const k = h2.kraft, A = G.Schwert.werte(S, 'wucht'), f = F(k < 1 ? 'ffd060' : 'ffe48a'), p = k < 1 ? 0 : 0.5 + 0.5 * Math.sin(zeit * 12); schein(h.x, h.y - 0.4, 1 + k, GOLD, 0.16 * k + p * 0.1);
-      if (h2.geht || h2.sprint > 0) rund(h.x, h.y, 0.75, f, 0.75, 6, 0.86); else rund(h.x, h.y, A.reich, f, 0.34 + 0.16 * k + 0.16 * p, 5, k, A.halb, h2.w);
+      const k = h2.kraft, TE = G.Schwert.TECHNIK, A = G.Schwert.werte(S, 'wucht'), laeuft = h2.geht || h2.sprint > 0, fertig = laeuft || k >= 1, p = fertig ? 0.5 + 0.5 * Math.sin(zeit * 12) : 0, rest = Math.min(1, h2.traegt / TE.haelt);
+      const f = F(k < TE.mindest ? 'c5d0ea' : fertig ? 'ffe680' : 'f0b440'); schein(h.x, h.y - 0.4, 1 + k, GOLD, fertig ? 0.3 + p * 0.15 : 0.16 * k); if (!laeuft) rund(h.x, h.y, A.reich, f, 0.3 + 0.14 * k + 0.16 * p, 5, k, A.halb, h2.w);
+      // Der Ring: füllt sich im Stehen, silbern, solange es noch nicht reicht, dann golden. Im Laufen leert er sich, kurz vor Schluss blinkt er
+      rund(h.x, h.y, 1.02, F('1a1638'), 0.6, 6, 0.74); if (!(laeuft && h2.traegt < 0.45 && Math.sin(zeit * 40) < -0.2)) rund(h.x, h.y, 0.98, f, 1, 8, 0.8, rest);
     }
     for (const m of S.marken) {
       const e = S.gegner.find(q => q.nr === m.von), o = e ? ort(e) : m, v = Math.min(1, m.t / m.dauer), blinkt = m.dauer - m.t < 0.14 ? 1 : 0.8;
@@ -205,7 +207,7 @@ int x=q.x&3,y=q.y&3,s=((x^y)&1)*8+(y&1)*4+(((x^y)>>1)&1)*2+((y>>1)&1);o=vec4(flo
     }
     for (const q of S.glocken) { const v = q.t / q.dauer; rund(q.x, q.y, 2.1, F('d6a2ff'), 0.6, 6, 0.95); oval(q.x, q.y, 0.7, 0.36, 0.3 * (1 - v)); liste.push({ y: q.y, z: () => setze('glocke', q.x, q.y, { hoch: v * v * 6 }) }); }
     { const n = heldBild(S, w.ende, w.ruft > 0); figurschatten(h.x, h.y, 0.4); const flackert = h2.schon > 0 && h2.leben > 0 && w.ende == null && Math.floor(S.zeit / 4) % 2; for (const q of w.spuren) liste.push({ y: q.y - 0.05, z: () => setze(q.n, q.x, q.y, { m: 1, a: 0.6 * (1 - q.t / 0.28), f: F(q.f) }) }); liste.push({ y: h.y, held: 1, z: () => {
-      const k = h2.kraft || 0, hx = h.x + (k > 0 && !h2.geht && !(h2.sprint > 0) ? Math.sin(zeit * 55) * 0.025 * k : 0); if (k >= 1) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) setze(n, hx + a / K, h.y + b / K, { m: 1, f: F('ffe9a8') }); setze(n, hx, h.y); if (k > 0) setze(n, hx, h.y, { m: 1, a: 0.14 * k, f: F('ffe9a8') }); if (h2.laub > 0 && w.ende == null && !(h2.liegt > 0)) for (const [a, b, f] of [[-5, 31, 'e8b04a'], [2, 34, 'd98a4a'], [6, 29, 'b4e468']]) flaeche(Math.round(h.x * K) - kx + a, Math.round(h.y * K) - ky - b, 3, 2, F(f)); if (flackert) setze(n, h.x, h.y, { m: 1, a: 0.45, f: F('e85a50') }); if (w.glanz > 0) setze(n, h.x, h.y, { m: 1, a: w.glanz * 0.7, f: F(G.Wirkung.platzFarbe(S, 'ruf', 'ffd060')) }); } }); }
+      const k = h2.kraft || 0, hx = h.x + (k > 0 && !h2.geht && !(h2.sprint > 0) ? Math.sin(zeit * 55) * 0.025 * k : 0); if (k >= 1 || k > 0 && (h2.geht || h2.sprint > 0)) for (const [r, f] of [[2, 'ffb030'], [1, 'fff6d0']]) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) setze(n, hx + a * r / K, h.y + b * r / K, { m: 1, f: F(f) }); setze(n, hx, h.y); if (k > 0) setze(n, hx, h.y, { m: 1, a: 0.14 * k, f: F('ffe9a8') }); if (h2.laub > 0 && w.ende == null && !(h2.liegt > 0)) for (const [a, b, f] of [[-5, 31, 'e8b04a'], [2, 34, 'd98a4a'], [6, 29, 'b4e468']]) flaeche(Math.round(h.x * K) - kx + a, Math.round(h.y * K) - ky - b, 3, 2, F(f)); if (flackert) setze(n, h.x, h.y, { m: 1, a: 0.45, f: F('e85a50') }); if (w.glanz > 0) setze(n, h.x, h.y, { m: 1, a: w.glanz * 0.7, f: F(G.Wirkung.platzFarbe(S, 'ruf', 'ffd060')) }); } }); }
     liste.sort((a, b) => a.y - b.y); let q = 0; for (const o of liste) { while (q < steht.length && steht[q].y <= o.y) steht[q++].z(); o.z(); } while (q < steht.length) steht[q++].z();
 
     // ---------- Darüber: Schwünge, Geschosse, Funken, Zahlen ----------

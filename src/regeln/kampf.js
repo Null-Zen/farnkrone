@@ -145,10 +145,11 @@
       if (e.leben > 0 && !gross(e) && !(e.panzer > 0) && !ARTEN[e.art].steht) { prallen(S, e, TE.liegt, true); e.liegt = Math.cos(h.sprintw) < 0 ? -1 : 1; }
     }
   }
-  // Ausholen: Wer steht, sammelt Kraft. Im Laufen trägt er sie ein Stück mit sich, zu wenig davon verpufft
+  // Ausholen: Wer steht, sammelt Kraft. Im Laufen trägt er sie ein Stück mit sich, zu wenig davon verpufft. traegt: so viele Sekunden noch, das zeigt der Ring um Jost.
+  // Er läuft dort los, wo er beim Ausholen stand. Wer wieder stehen bleibt, füllt ihn schnell auf
   function ausholen(S, steht) {
-    const h = S.held; if (!steht) { h.still = 0; if (h.kraft > 0 && (h.kraft < TE.mindest || (h.traegt -= DT) <= 0)) h.kraft = 0; return; } if (h.hieb > 0 || h.cd > 0) return;
-    h.still = (h.still || 0) + DT; if (h.still < TE.still) return; const vor = h.kraft || 0; h.kraft = Math.min(1, vor + DT / Sw.waffe(S).holt); h.traegt = TE.haelt; if (!vor) melden(S, { a: 'holtaus', x: h.x, y: h.y }); if (vor < 1 && h.kraft >= 1) melden(S, { a: 'geladen', x: h.x, y: h.y });
+    const h = S.held; if (!steht) { h.still = 0; if (h.kraft > 0 && (h.kraft < TE.mindest || (h.traegt -= DT) <= 0)) { if (h.kraft >= TE.mindest) melden(S, { a: 'verpufft', x: h.x, y: h.y }); h.kraft = h.traegt = 0; } return; } if (h.hieb > 0 || h.cd > 0) return;
+    h.still = (h.still || 0) + DT; if (h.still < TE.still) return; const vor = h.kraft || 0; h.kraft = Math.min(1, vor + DT / Sw.waffe(S).holt); h.traegt = Math.min(TE.haelt * h.kraft, (vor ? h.traegt : 0) + 6 * DT); if (!vor) melden(S, { a: 'holtaus', x: h.x, y: h.y }); if (vor < 1 && h.kraft >= 1) melden(S, { a: 'geladen', x: h.x, y: h.y });
     const z = wach(S).sort((a, b) => R.abstand(a, h) - R.abstand(b, h))[0]; if (z && R.abstand(z, h) < 7) h.w += R.winkel(Math.atan2(z.y - h.y, z.x - h.x), h.w) * Math.min(1, 10 * DT);
   }
   const falke = (S, z, t, schaden, quelle) => { S.falken.push({ ziel: z.nr, x: z.x, y: z.y, t, dauer: t, schaden, quelle, mal: hat(S, 'aufwind') ? 2 : 1 }); };

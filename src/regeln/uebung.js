@@ -8,7 +8,7 @@
     waffe: { name: 'Waffe', werte: { schwert: ['Schwert', 'Schnell und beweglich: zwei Hiebe, dann der Abschluss.'], zwei: ['Zweihänder', 'Trifft härter und <b>einen halben Schritt</b> weiter. Dafür schlägt er langsam und bremst dich.'] } },
     dash: { name: 'Nach dem Dash', werte: { stich: ['Stich', 'Der nächste Schlag ist ein langer, schmaler Stich.'], rund: ['Rundumschlag', 'Der nächste Schlag trifft <b>alle rundum</b>.'], rempler: ['Rempler', 'Der Dash wirft Gegner um. Am Boden nehmen sie <b>doppelten</b> Schaden.'] } },
     stossen: { name: 'Stoßen', werte: { aus: ['Aus', 'Schwere Schläge schieben Gegner nur ein Stück.'], an: ['An', 'Schwere Schläge schleudern Gegner fort. Prallen sie gegen etwas oder jemanden, sind sie <b>benommen</b>.'] } },
-    ausholen: { name: 'Ausholen', werte: { aus: ['Aus', 'Jost schlägt auch im Stehen schnell zu.'], an: ['An', 'Stehst du, holt Jost aus. Der nächste Schlag ist ein <b>Wuchthieb</b>, auch wenn du wieder losläufst.'] } },
+    ausholen: { name: 'Ausholen', werte: { aus: ['Aus', 'Jost schlägt auch im Stehen schnell zu.'], an: ['An', 'Stehst du, lädt Jost einen <b>Wuchthieb</b>. Läufst du los, hält er, bis der goldene Ring leer ist.'] } },
     gegner: { name: 'Gegner', werte: { puppen: ['Puppen'], woelfe: ['Wölfe'], strolche: ['Strolche'], schilde: ['Schilde'], gemischt: ['Gemischt'] } }
   };
   const NORMAL = { waffe: 'zwei', dash: 'rund', stossen: 'an', ausholen: 'an', gegner: 'puppen' };

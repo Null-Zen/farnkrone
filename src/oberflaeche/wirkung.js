@@ -35,7 +35,7 @@
     findling: e => { stoss(1); halt(0.08); funken(e.x, e.y, 34, STEIN, 6, 1.2, 3); ring(e.x, e.y, 2.2, 'c5d0ea', 0.4); ton('findling'); }, lunte: () => ton('lunte'),
     explosion: e => { const f = e.von === 'fass'; funken(e.x, e.y, f ? 40 : 18, FEUER, f ? 7 : 5, 0.5, f ? 3 : 2); ring(e.x, e.y, e.r, 'ff8a3c', 0.35); ring(e.x, e.y, e.r * 0.6, 'ffe06a', 0.25); w.blitz = { x: e.x, y: e.y, f: 'ff8a3c', t: f ? 0.5 : 0.25 }; stoss(f ? 0.9 : 0.35); ton(f ? 'findling' : 'explosion'); },
     // Techniken vom Übungsplatz
-    holtaus: () => ton('spannt'), geladen: e => { w.glanz = 0.5; ring(e.x, e.y, 1.7, 'ffe9a8', 0.3); stoss(0.25); ton('geladen'); }, umgefallen: e => { staub(e.x, e.y, 14); stoss(0.6); ton('sinkt'); },
+    holtaus: () => ton('spannt'), geladen: e => { w.glanz = 0.5; ring(e.x, e.y, 2.4, 'ffe9a8', 0.4); ring(e.x, e.y, 1.5, 'ffffff', 0.25); funken(e.x, e.y, 22, GLUECK, 5, 0.6); stoss(0.3); ton('geladen'); }, verpufft: e => { funken(e.x, e.y, 8, ['9ba8d0', 'c5d0ea'], 1.6, 0.4); ton('verpufft'); }, umgefallen: e => { staub(e.x, e.y, 14); stoss(0.6); ton('sinkt'); },
     rempelt: e => { halt(0.035); stoss(0.35); staub(e.x, e.y, 9); funken(e.x, e.y, 8, ['f4f6ff', 'c5d0ea'], 5); ton('wucht'); },
     gedeckt: e => { funken(e.x - Math.cos(e.w) * 0.5, e.y - Math.sin(e.w) * 0.5, 5, ['c5d0ea', 'fff0a8'], 4); ton('gedeckt'); }, schildweg: e => { funken(e.x, e.y, 14, GOLD, 5); halt(0.05); ton('gebrochen'); }, spur: e => { funken(e.x, e.y, 10, GRUEN, 4); },
     treffer(e) {

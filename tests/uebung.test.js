@@ -46,6 +46,9 @@ test('Ausholen: Im Laufen trägt er den Wuchthieb ein Stück mit, zu wenig Kraft
   const halb = lade(TE.still + WAFFEN.zwei.holt * 0.6), f = gegner(halb.S, 'strolch', 4.6, 0); assert.equal(arten(laufen(halb.S, 50, { x: 1, y: 0 }))[0], 'wucht'); assert.ok(weg(f) < WAFFEN.zwei.schlaege.wucht.schaden * 0.8 && weg(f) > WAFFEN.zwei.schlaege.hieb.schaden);
   const kurz = lade(TE.still + WAFFEN.zwei.holt * (TE.mindest - 0.15)); laufen(kurz.S, 2, { x: 1, y: 0 }); assert.equal(kurz.h.kraft, 0);
   const lang = lade(voll); for (let i = 0; i < Math.ceil(TE.haelt * 60) + 2; i++) laufen(lang.S, 1, { x: Math.cos(i / 9), y: Math.sin(i / 9) }); assert.equal(lang.h.kraft, 0, 'hält nicht ewig');
+  // Der Ring zeigt die Zeit, die wirklich bleibt: voll anderthalb Sekunden, sonst entsprechend kürzer. Am Ende gibt es eine Meldung, Stehenbleiben füllt ihn wieder
+  const kreis = (p, n) => { const l = []; for (let i = 0; i < n; i++) l.push(...laufen(p.S, 1, { x: Math.cos(i / 9), y: Math.sin(i / 9) })); return l; }; for (const [s, anteil] of [[voll, 1], [TE.still + WAFFEN.zwei.holt * 0.6, 0.6]]) { const p = lade(s); assert.ok(Math.abs(p.h.traegt / TE.haelt - anteil) < 0.03, 'Ring so voll wie das Ausholen'); const n = Math.round(p.h.traegt * 60); assert.ok(!hat(kreis(p, n - 2), 'verpufft')); assert.ok(p.h.kraft > 0); assert.ok(hat(kreis(p, 4), 'verpufft')); assert.equal(p.h.kraft, 0); }
+  const w = lade(voll); kreis(w, 60); assert.ok(w.h.traegt < 0.6); laufen(w.S, 30); assert.ok(w.h.traegt > TE.haelt - 0.01); assert.ok(!hat(laufen(kurz.S, 1, { x: 1, y: 0 }), 'verpufft'));
 });
 test('Schalten wirkt sofort, andere Gegner räumen den Platz', () => {
   const { S, h } = platz({ ausholen: 'an' }); gegner(S, 'wolf', 4, 0); laufen(S, 30); assert.ok(h.kraft > 0); Uebung.stellen(S, Object.assign({}, AUS, { waffe: 'zwei' })); assert.equal(S.technik.waffe, 'zwei'); assert.equal(h.kraft, 0); assert.equal(S.gegner.length, 1);

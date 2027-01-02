@@ -28,7 +28,7 @@
       wucht: { takt: 0.9, holt: 0.1, dauer: 0.56, reich: 3.6, halb: 1.9, schaden: 130, stoss: 12, vor: 0.8 },
       rempler: { reich: 0.5, schaden: 14, stoss: 19 } } }
   };
-  // Ausholen: still: so lange steht er, bis es beginnt. mindest: ab diesem Anteil wird es ein Wuchthieb. haelt: so lange trägt er ihn im Laufen mit sich
+  // Ausholen: still: so lange steht er, bis es beginnt. mindest: ab diesem Anteil wird es ein Wuchthieb. haelt: so viele Sekunden trägt er ihn im Laufen mit sich, wenn er voll geladen ist, sonst entsprechend kürzer
   // schwach: Anteil von Schaden, den ein Wuchthieb ohne Ausholen hätte. benommen: nach einem Anprall, liegt: nach einem Rempler
   const TECHNIK = { still: 0.1, mindest: 0.4, haelt: 1.5, schwach: 0.25, benommen: 1.5, liegt: 1.1, SCHWER: ['schluss', 'stich', 'rund', 'wucht', 'rempler'], WEIT: ['schluss', 'rund', 'wucht', 'rempler'] };
   // Schmiedekunst: verändert, wie sich das Schwert führt. Jede gibt es einmal
