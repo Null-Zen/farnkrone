@@ -44,7 +44,7 @@
       const b = A.stand.bilanz, g = A.stand.geschichte, siege = `${b.siege} ${b.siege === 1 ? 'Sieg' : 'Siege'} auf der Reise, beste Zeit ${uhr(b.beste)}`, stand = g ? '' : !A.stand.reisen ? 'Bring das Kalb zum König. Halte nicht an. Frag nicht.' : b.siege ? siege : b.versuche ? `Weiteste Reise: Ort ${b.weit} von ${Lv.REISE.length}` : 'Trag die Krone aus Farn über die Grenzbrücke.';
       return `<div class="titel"><h1>Farnkrone</h1><p class="stand">${stand || (b.siege ? siege : '')}</p>${A.meldung ? `<p class="meldung">${A.meldung}</p>` : ''}${A.fassungNeu ? knopf('erneuern', 'Neue Fassung laden', 'hell') : ''}
         <div class="reihe">${knopf('geschichte', g ? `Weiterspielen <small>${Ge.name(g, g.g.ort).replace(/^(Der|Die|Das) /, '')}</small>` : 'Geschichte beginnen', 'hell gross')}${offen(A) ? knopf('weiter:reise', `Reise fortsetzen <small>Ort ${A.stand.lauf.ort.nr + 1}</small>`, 'gross') : knopf('neu', 'Auf Reise gehen', 'gross')}</div>
-        <div class="reihe klein">${offen(A) ? knopf('neu', 'Neue Reise') : ''}${knopf('uebung', 'Übungsplatz')}${knopf('regeln', 'Regeln')}${ton(A)}${G.Auswertung.alle().length || g ? knopf('bericht', 'Bericht senden') : ''}${A.stand.reisen || g || G.Auswertung.alle().length ? knopf('leeren', 'Zurücksetzen') : ''}</div><small>${G.FASSUNG || ''}</small></div>`;
+        <div class="reihe klein">${knopf('auswahl', 'Kapitel wählen')}${offen(A) ? knopf('neu', 'Neue Reise') : ''}${knopf('uebung', 'Übungsplatz')}${knopf('regeln', 'Regeln')}${ton(A)}${G.Auswertung.alle().length || g ? knopf('bericht', 'Bericht senden') : ''}${A.stand.reisen || g || G.Auswertung.alle().length ? knopf('leeren', 'Zurücksetzen') : ''}</div><small>${G.FASSUNG || ''}</small></div>`;
     },
     aufbruch() { return `<div class="wahl">${kopfzeile('Neu aufbrechen?')}<p class="text">Deine angefangene Reise endet damit.</p><div class="reihe">${knopf('beginn', 'Aufbrechen', 'hell')}${knopf('titel', 'Abbrechen')}</div></div>`; },
     wahl(A) {
@@ -53,6 +53,11 @@
       return `<div class="gunst" style="--f:#${p.farbe}"><div class="wer"><i class="schein"></i><img src="${G.Leinwand.ausschnitt('bild_' + p.bild)}" alt="" class="${p.bild}"></div>
         <div class="gaben"><header><h2>${p.name}</h2><em>${p.amt}</em></header><p class="spruch">${W.art === 'gunst' ? A.spruch || p.gruss[0] : p.spruch}</p>
         ${W.karten.map((k, i) => karte(S, k, i)).join('')}${p.regel ? `<p class="regel">${p.regel}</p>` : ''}</div></div>`;
+    },
+    // Nur für die Testphase: an jede Stelle springen
+    auswahl() {
+      return `<div class="wahl">${kopfzeile('Kapitel wählen', 'Für die Testphase. Ein Sprung ersetzt deinen angefangenen Stand.')}<div class="schalter spruenge">${G.Auswahl.ABSCHNITTE.map(a => `<div><h3>${a.name}</h3><span>${Object.entries(a.ziele).map(([id, [t]]) => `<button class="antwort" data-tat="springen:${id}">${t}</button>`).join('')}</span></div>`).join('')}</div>
+        <div class="reihe">${knopf('titel', 'Zum Titel')}</div></div>`;
     },
     // Der Übungsplatz: alle Schalter auf einen Blick. Dasselbe Fenster dient als Pause
     uebung(A) {
@@ -73,7 +78,7 @@
       return `<div class="wahl schluss">${kopfzeile(e.sieg ? 'Die Brücke ist frei' : 'Du bist gefallen', e.sieg ? `Ritter Dornfels senkt das Schwert. Die Farnkrone zieht über die Grenze. ${uhr(e.zeit)}` : `${S.zuletzt && TOD[S.zuletzt] ? `Bezwungen ${TOD[S.zuletzt]}. ` : ''}${ortName(S.ort.nr)}, Ort ${S.ort.nr + 1} von ${Lv.REISE.length}, ${uhr(e.zeit)}`)}<div class="weg">${weg(S.ort.nr, e.sieg)}</div>
         <div class="spalten"><div class="liste">${l.slice(0, 4).map(([id, v]) => { const p = Math.round(v / g * 100); return `<p>${bild('z_' + (art[id] || id), 'klein')}<span>${NAMEN[id] || GABEN[id].name}</span><b class="anteil"><i style="width:${p}%;background:#${G.Wirkung.farbeVon(id)}"></i></b><em>${p} %</em></p>`; }).join('')}</div>
         ${x ? `<div class="fragen">${frage(x, 'schwer', 'Wie war die Reise?')}${frage(x, 'karten', 'Und die Auswahl der Gaben?')}</div>` : ''}</div>
-        <div class="reihe">${knopf('beginn', 'Noch einmal', 'hell')}${x ? knopf('bericht', 'Bericht senden') : ''}${knopf('titel', 'Zum Titel')}</div></div>`;
+        <div class="reihe">${knopf(S.sprung ? 'springen:' + S.sprung : 'beginn', 'Noch einmal', 'hell')}${x ? knopf('bericht', 'Bericht senden') : ''}${knopf('titel', 'Zum Titel')}</div></div>`;
     },
     vorn() { return `<div class="wahl">${kopfzeile('Die Geschichte von vorn beginnen?')}<p class="text">Dein Stand in der Geschichte geht dabei verloren.</p><div class="reihe">${knopf('vornja', 'Von vorn', 'hell')}${knopf('zurueck', 'Abbrechen')}</div></div>`; },
     abend(A) {

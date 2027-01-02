@@ -85,6 +85,15 @@ test('Übungsplatz: öffnen, schalten, üben, Pause, zurück. Stände und Berich
     await tippen('[data-tat="weiter:reise"]'); await p.waitForFunction(() => Farnkrone.App.A.spielt === 'reise' && Farnkrone.App.A.stand.lauf.zeit > 5); assert.ok(await p.locator('#muenzen').isVisible()); assert.deepEqual(s.fehler, []);
   } finally { await s.ende(); }
 });
+test('Kapitel wählen: springt an die Stelle, ersetzt nur den Stand dieses Spiels, zählt nicht für Bestzeiten', async () => {
+  const s = await starten(), { p, lesen, tippen, schritte, beginnen } = s; try {
+    const A = f => lesen(`(() => { const A = Farnkrone.App.A, T = A.stand; return ${f}; })()`), springen = async id => { await tippen('[data-tat=auswahl]'); await p.getByText('Ein Sprung ersetzt').waitFor(); await tippen(`[data-tat="springen:${id}"]`); await p.waitForFunction(() => Farnkrone.App.A.ansicht === 'spiel'); }, heim = async () => { await tippen('#pause'); await tippen('[data-tat=titel]'); };
+    await beginnen(); await schritte(10); const reise = await A('T.lauf.saat'); await heim(); await springen('hochsitz'); assert.deepEqual(await A('[A.spielt, T.geschichte.g.ort, T.geschichte.sprung, T.lauf.saat]'), ['geschichte', 'hochsitz', 'hochsitz', reise]); await p.waitForFunction(() => Farnkrone.App.A.stand.geschichte.zeit > 20);
+    await heim(); await p.reload(); await s.bereit(); assert.equal(await A('T.geschichte.sprung'), 'hochsitz'); await springen('dornfels'); assert.deepEqual(await A('[A.spielt, T.lauf.ort.art, T.lauf.sprung, T.geschichte.g.ort]'), ['reise', 'boss', 'dornfels', 'hochsitz']); await p.waitForFunction(() => Farnkrone.App.A.stand.lauf.gegner.some(e => e.art === 'dornfels'));
+    // Gewonnen zählt nicht als Sieg der Reise, und „Noch einmal“ führt gleich wieder in den Kampf
+    await lesen(() => { const S = Farnkrone.App.A.stand.lauf; S.gegner = []; }); await p.getByText('Die Brücke ist frei').waitFor(); assert.deepEqual(await A('[T.bilanz.siege, T.bilanz.weit]'), [0, 1]); await p.waitForTimeout(500); await tippen('[data-tat="springen:dornfels"]'); await p.waitForFunction(() => { const A = Farnkrone.App.A; return A.ansicht === 'spiel' && A.stand.lauf.ort.art === 'boss' && A.stand.lauf.phase === 'lauf'; }); assert.deepEqual(s.fehler, []);
+  } finally { await s.ende(); }
+});
 test('Alle Fenster passen auf kleine und große Handys', async () => {
   const s = await starten(), { p, lesen } = s; try {
     for (const [width, height] of [[667, 375], [812, 375], [844, 390], [926, 428], [956, 440]]) {
@@ -95,6 +104,7 @@ test('Alle Fenster passen auf kleine und große Handys', async () => {
       // Die längsten Texte je Fürsprecher, mit Zeile zum Ersetzen
       await zeigen('wahl brand', lauf("wahl('brand', ['feuerspur', 2], ['funkenschlag', 1], ['funkenflug', 3])")); await zeigen('wahl wilda', lauf("wahl('wilda', ['faehrte', 2], ['falkenstoss', 0], ['schwarm', 1])")); await zeigen('wahl ava', lauf("wahl('ava', ['windsprung', 2], ['boee', 0], ['rueckenwind', 1])")); await zeigen('wahl odo', lauf("wahl('odo', ['droehnen', 1, 3], ['schutzengel', 2], ['gelaeut', 1, 3])")); await zeigen('wahl stein', lauf("S.wahl = { art: 'stein', karten: [{ id: 'lanzenstich' }, { id: 'zweitakt' }, { id: 'klingenwelle' }] }; G.Menue.zeigen('wahl', A)")); await zeigen('wahl brot', lauf("S.wahl = { art: 'brot', karten: [{ id: 'droehnen', r: 1, stufe: 3 }, { id: 'gelaeut', r: 1, stufe: 3 }, { id: 'glockenschlag', r: 1, stufe: 3 }] }; G.Menue.zeigen('wahl', A)"));
       await zeigen('pause', lauf("G.Menue.zeigen('pause', A)")); await zeigen('ende', lauf("S.phase = 'ende'; S.zuletzt = 'zoellnerrund'; S.ergebnis = { sieg: false, zeit: 200 }; S.bilanz.schaden = { schwert: 4000, glut: 900, falkenstoss: 800, muehlsturm: 600, anprall: 300, fass: 100 }; G.Auswertung.merken(G.Protokoll.ende(G.Protokoll.neu(S, 'x', 1, 'v'), S, null)); A.letzte = 'x'; G.Menue.zeigen('ende', A)")); await zeigen('bericht', lauf("A.paket = { neu: 12, link: 'https://github.com/', linkIds: [1, 2], ids: [1, 2, 3], text: '' }; A.kopiert = 'Kopieren geht hier nicht.'; G.Menue.zeigen('bericht', A)")); await zeigen('regeln', lauf("G.Menue.zeigen('regeln', A)"));
+      await zeigen('auswahl', lauf("G.Menue.zeigen('auswahl', A)"));
       // Der Übungsplatz, auch mit den längsten Beschreibungen
       for (const o of ['{}', "{ waffe: 'zwei', dash: 'rempler', gegner: 'gemischt' }"]) await zeigen('uebung ' + o, lauf(`A.stand.optionen.uebung = ${o}; G.Menue.zeigen('uebung', A)`));
       // Die Geschichte: Pause mit allen Funden, das Ende des Abschnitts, von vorn beginnen

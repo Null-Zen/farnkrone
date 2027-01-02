@@ -18,6 +18,7 @@
 //   ga    Gaben: [Ort, Sekunde, lehre | wechsel, gewählt, was Jost danach trägt, Bedenkzeit in s]      fr  gestellte Fragen je Person
 //   schl  Schlingen: [Jost trat hinein, Hasso trat hinein]      boss  Hassos Rest in Prozent, je verlorenem Kampf gegen ihn      tag  1 | 2, der Abschnitt
 //   ohne  so viele der ältesten Treffer fehlen, weil die Adresse sonst zu lang würde. Im kopierten Text stehen alle
+//   sprung  von dort aus der Auswahl für die Testphase gestartet, auch bei Reisen (art 2)
 //   aus   fertig | mitten, wo Ort, urteil { schwer, weg: ja | meist | nein }
 // Berichte mit art 1 stammen aus den Fassungen bis v0.1.7 und bleiben lesbar
 (function (G) {
@@ -42,7 +43,7 @@
   function ende(P, S, bilder) {
     platzEnde(P, S); const sieg = S.ergebnis && S.ergebnis.sieg, l = { art: ART, id: P.id, nr: P.nr, f: P.f, saat: P.saat, aus: S.ergebnis ? sieg ? 'sieg' : 'tot' : 'auf', t: Math.round(S.zeit / 60), rest: leben(S), voll: S.held.voll, besiegt: S.bilanz.besiegt, wo: S.ort.nr, muenzen: S.muenzen,
       hat: Object.entries(S.gaben).map(([id, g]) => id + ':' + g.r + (g.s > 1 ? '+' + (g.s - 1) : '')), kunst: S.kunst.slice(), scha: Object.fromEntries(Object.entries(S.bilanz.schaden).map(([q, x]) => [q, Math.round(x)])), schlag: P.schlag, prall: P.prall, rufe: P.rufe, dash: P.dash, kauf: P.kauf, geht: Math.round(P.lief / Math.max(1, P.schritte) * 100), g: P.g, k: P.k, w: P.w, h: P.h };
-    const b = S.gegner.find(e => G.KI.gegner.ARTEN[e.art].gross); if (b && !sieg) l.boss = Math.max(0, Math.round(b.leben / b.voll * 100)); if (P.ab) l.ab = Math.round(P.ab / 60); if (bilder) l.fps = bilder.map(Math.round); return l;
+    const b = S.gegner.find(e => G.KI.gegner.ARTEN[e.art].gross); if (b && !sieg) l.boss = Math.max(0, Math.round(b.leben / b.voll * 100)); if (S.sprung) l.sprung = S.sprung; if (P.ab) l.ab = Math.round(P.ab / 60); if (bilder) l.fps = bilder.map(Math.round); return l;
   }
   // ---------- Die Geschichte ----------
   const zehntel = x => Math.round(x * 10) / 10, dabei = S => S.funde.concat(Object.keys(S.gaben)).join('+');
@@ -64,7 +65,7 @@
   function standErzaehlt(P, S, bilder, fassung) {
     const g = S.g, l = { art: ERZAEHLT, id: P.id, nr: P.nr, f: P.f, saat: P.saat, aus: g.fertig ? 'fertig' : 'mitten', tag: g.tag, t: Math.round(S.zeit / 60), wo: g.ort, rest: leben(S), voll: S.held.voll, besiegt: S.bilanz.besiegt, tot: P.tot, hat: dabei(S), weg: [g.offen ? 1 : 0, g.kirsche ? 1 : 0], rueck: g.rueck, kniet: Math.round(P.kniet / 60),
       scha: Object.fromEntries(Object.entries(S.bilanz.schaden).map(([q, x]) => [q, Math.round(x)])), schlag: P.schlag, prall: P.prall, holz: P.holz, dash: P.dash, geht: Math.round(P.lief / Math.max(1, P.schritte) * 100), o: P.platz ? P.o.concat([aufenthalt(P, S)]) : P.o, k: P.k, h: P.h, fu: P.fu, ga: P.ga, fr: g.fragen, schl: P.schl, boss: P.boss };
-    if (fassung && fassung !== P.f) l.fz = fassung; if (P.ab) l.ab = Math.round(P.ab / 60); if (bilder) l.fps = bilder.map(Math.round); return JSON.parse(JSON.stringify(l));
+    if (fassung && fassung !== P.f) l.fz = fassung; if (S.sprung) l.sprung = S.sprung; if (P.ab) l.ab = Math.round(P.ab / 60); if (bilder) l.fps = bilder.map(Math.round); return JSON.parse(JSON.stringify(l));
   }
   // Kürzer für die Adresse: Die ältesten Treffer fallen weg, die Kämpfe selbst bleiben alle stehen. null, wenn es nichts mehr zu kürzen gibt
   const kuerzen = n => n.art === ERZAEHLT && n.h.length ? Object.assign({}, n, { h: n.h.slice(Math.ceil(n.h.length / 4)), ohne: (n.ohne || 0) + Math.ceil(n.h.length / 4) }) : null;
@@ -76,6 +77,7 @@
   const gut = n => !!n && !!n.id && Number.isFinite(n.t) && (n.art === ERZAEHLT ? ['fertig', 'mitten'].includes(n.aus) && !!G.Geschichte.ORTE[n.wo] && ['o', 'k', 'h', 'fu', 'schlag', 'weg'].every(f => Array.isArray(n[f])) : (n.art === 1 || n.art === ART) && ['sieg', 'tot', 'auf'].includes(n.aus));
   // Eine Zeile zum Lesen, ohne Zeichen, die in einer Adresse viel Platz brauchen
   const dauer = t => `${Math.floor(t / 60)}.${String(t % 60).padStart(2, '0')} min`;
-  const kurz = l => l.art === ERZAEHLT ? `Geschichte ${l.nr}, ${l.fz || l.f}, ${dauer(l.t)}, ${l.aus === 'fertig' ? l.tag > 1 ? 'am zweiten Abend' : 'am Feuer angekommen' : 'bis ' + G.Geschichte.name(null, l.wo)}, ${l.tot}x gefallen` : `Reise ${l.nr}, ${l.f}, ${dauer(l.t)}, ${{ sieg: 'gewonnen', tot: 'gefallen', auf: 'aufgegeben' }[l.aus]}${l.art === ART && l.aus !== 'sieg' ? ' an Ort ' + (l.wo + 1) : ''}, ${l.besiegt} besiegt`;
+  const ab = l => l.sprung && Object.hasOwn(G.Auswahl.ZIELE, l.sprung) ? ', gestartet bei ' + G.Auswahl.ZIELE[l.sprung][0] : '';
+  const kurz = l => l.art === ERZAEHLT ? `Geschichte ${l.nr}, ${l.fz || l.f}, ${dauer(l.t)}, ${l.aus === 'fertig' ? l.tag > 1 ? 'am zweiten Abend' : 'am Feuer angekommen' : 'bis ' + G.Geschichte.name(null, l.wo)}, ${l.tot}x gefallen${ab(l)}` : `Reise ${l.nr}, ${l.f}, ${dauer(l.t)}, ${{ sieg: 'gewonnen', tot: 'gefallen', auf: 'aufgegeben' }[l.aus]}${l.art === ART && l.aus !== 'sieg' ? ' an Ort ' + (l.wo + 1) : ''}, ${l.besiegt} besiegt${ab(l)}`;
   G.Protokoll = { ART, ERZAEHLT, neuErzaehlt, erzaehlt, gabe, kuerzen, standErzaehlt, leseErzaehlt, neu, schritt, karte, ende, lesen, gut, kurz, URTEILE: { schwer: { leicht: 'zu leicht', passt: 'passt', schwer: 'zu schwer' }, karten: { klar: 'zu klar', gut: 'spannend', wirr: 'unklar' }, weg: { ja: 'ja', meist: 'meistens', nein: 'oft nicht' } } };
 })(globalThis.Farnkrone = globalThis.Farnkrone || {});

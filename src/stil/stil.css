@@ -180,6 +180,7 @@ button:active, a:active { transform: translateY(2px); filter: brightness(1.25); 
 .schalter span { flex: none; display: flex; padding-left: 2px; }
 .schalter p { flex: 1; min-width: 0; font-size: 18px; line-height: 1.08; color: var(--text); }
 .schalter .antwort { min-width: 62px; }
+.spruenge { width: min(720px, 100%); } .spruenge span { flex: 1; flex-wrap: wrap; gap: 8px; } .spruenge .antwort { margin: 0; padding: 2px 12px 5px; color: var(--text); }
 .schalter b { font-weight: 400; color: var(--gold); }
 .text { width: min(560px, 84vw); line-height: 1.25; }
 .liste em { font-style: normal; width: 46px; text-align: right; color: var(--leise); }
@@ -195,6 +196,6 @@ button:active, a:active { transform: translateY(2px); filter: brightness(1.25); 
 .handy { width: 62px; height: 112px; border: 4px solid var(--leise); animation: kippen 2.4s steps(6) infinite; }
 @keyframes kippen { 0%, 25% { transform: none; } 65%, 100% { transform: rotate(-90deg); } }
 @media (max-height: 410px) { h1 { font-size: 66px; margin-bottom: 4px; } .meldung { padding: 3px 12px; } #fenster > .titel { gap: 7px; } #fenster > .titel .klein { margin-top: 12px; } .knopf { min-height: 44px; } .figur { height: 54px; width: 58px; } .wahl { gap: 8px; }
-  .schalter { gap: 6px; } .schalter p { font-size: 17px; line-height: 1.02; }
+  .spruenge span { gap: 6px; } .spruenge .antwort { padding: 2px 9px 5px; } .schalter { gap: 6px; } .schalter p { font-size: 17px; line-height: 1.02; }
   .wer img { max-height: 78vh; transform: translateX(-58%); }
   .gaben { gap: 6px; } .gabe { min-height: 66px; padding: 5px 10px 7px 10px; gap: 9px; } .gabe .zeichen { width: 36px; height: 36px; } .gabe strong { font-size: 21px; } .gabe .text { font-size: 17px; line-height: 1.02; } .gabe .rang { font-size: 15px; } .spruch { font-size: 17px; min-height: 0; line-height: 1.05; } .gaben header h2 { font-size: 27px; } .regel { display: none; } #ruf { width: 68px; height: 68px; } .platz { width: 32px; height: 32px; } #plaetze { gap: 4px; margin-top: 6px; } .platz .zeichen { width: 24px; height: 24px; } #ansage { font-size: 19px; } #rede.dornfels { font-size: 20px; } #rede.dornfels em { font-size: 16px; } #rede .kopf { width: 112px; height: 104px; background-size: 104px; } .schild.fund { width: 216px; gap: 8px; padding: 6px 8px 9px 7px; } .schild.fund .zeichen { width: 38px; height: 38px; background-size: 32px; } .schild.fund strong { font-size: 20px; } .schild.fund span { font-size: 17px; line-height: .98; } .sorten { font-size: 17px; } }

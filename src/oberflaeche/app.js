@@ -38,7 +38,7 @@
     const s = S(), nr = s.ort.nr, L = G.Level.von(s); G.Wirkung.zuruecksetzen(); G.Leinwand.neueSicht(); G.Menue.vergessen(); vor.clear(); rest = 0; A.ansage = '';
     if (s.uebung) { G.Menue.banner('Der Übungsplatz', 'Verlieren kannst du hier nicht'); return; } if (s.g) { const O = G.Geschichte.ORTE[s.g.ort], k = '@' + s.g.ort, erst = !!O.fest && !s.g.gesehen[k]; s.g.gesehen[k] = 1; G.Menue.banner(titel || G.Geschichte.name(s, s.g.ort), erst || s.ergebnis ? O.unter || '' : '', erst); return; }
     const neu = !nr || G.Level.landVon(nr) !== G.Level.landVon(nr - 1);
-    A.stand.bilanz.weit = Math.max(A.stand.bilanz.weit, nr + 1); const o = { rast: 'Der Rastplatz', mini: 'Das Zollhaus', boss: '', start: 'Dein Lager' }[s.ort.art]; G.Menue.banner(neu ? G.Level.LAENDER[s.ort.land].name : o || L.raum.thema || '', neu ? o ?? L.raum.thema ?? '' : '', neu);
+    if (!s.sprung) A.stand.bilanz.weit = Math.max(A.stand.bilanz.weit, nr + 1); const o = { rast: 'Der Rastplatz', mini: 'Das Zollhaus', boss: '', start: 'Dein Lager' }[s.ort.art]; G.Menue.banner(neu ? G.Level.LAENDER[s.ort.land].name : o || L.raum.thema || '', neu ? o ?? L.raum.thema ?? '' : '', neu);
   }
   const TATEN = {
     // Eine angefangene Reise geht nie ungefragt verloren
@@ -47,6 +47,13 @@
     morgen() { G.Geschichte.morgen(S()); angekommen('Der nächste Morgen'); speichern(); oeffnen(null); }, fertig() { if (!G.Kampf.waehlen(S(), -1)) return; speichern(); vor.clear(); oeffnen(passend()); },
     // Im Titel führt „weiter“ immer zur Reise, die Geschichte hat dort ihren eigenen Knopf
     weiter(was) { if (was === 'reise') A.spielt = 'reise'; G.Leinwand.neueSicht(); G.Menue.vergessen(); vor.clear(); oeffnen(passend()); }, pause() { if (A.ansicht !== 'spiel' || S().phase !== 'lauf') return; speichern(); oeffnen('pause'); },
+    // Die Auswahl für die Testphase: Der Sprung ersetzt den angefangenen Stand des Spiels, zu dem er gehört
+    auswahl() { oeffnen('auswahl'); },
+    springen(id) {
+      const r = G.Auswahl.reise(id), neu = () => G.Auswahl.springen(id, G.Stand.wuerfeln(A.stand), wuerfeln()); A.meldung = '';
+      if (r) { A.spielt = 'reise'; if (S() && S().phase !== 'ende') abschliessen(); A.stand.lauf = neu(); A.stand.reisen++; P = protokoll(); } else { festhalten(); A.spielt = 'geschichte'; A.stand.geschichten++; A.stand.geschichte = neu(); E = mitschrift(); }
+      angekommen(); speichern(); oeffnen(null);
+    },
     // Der Übungsplatz. uebung: das Fenster mit den Schaltern, ueben: los oder weiter, stellen: ein Schalter
     uebung() { oeffnen('uebung'); },
     ueben() { if (uebt()) { TATEN.weiter(); return; } A.spielt = 'uebung'; A.uebung = G.Uebung.neu(G.Uebung.einstellungen(A.stand.optionen.uebung), wuerfeln()); A.meldung = ''; geholt = false; angekommen(); speichern(); oeffnen(null); },
@@ -106,7 +113,7 @@
   function schritt() {
     const s = S(), ein = Object.assign(G.Finger.lesen(), { ruf: A.ruf, kaufen: A.kaufen, frage: A.frage, gaben: A.gaben }); A.ruf = A.kaufen = A.frage = A.gaben = false; merken(s); lernen(s, ein); const l = G.Kampf.schritt(s, ein); if (P && reise()) Pr.schritt(P, s, l); else if (E && s.g) Pr.erzaehlt(E, s, l); if (l.length) { G.Wirkung.aus(l, s); ansagen(l, s); }
     if (A.ansageT > 0) { A.ansageT -= DT; if (A.ansageT <= 0) A.ansage = ''; }
-    if (s.phase === 'abend') { festhalten(); speichern(); A.wahlT = A.tempo > 1 ? 0 : 1.6; } else if (s.phase === 'wahl') { speichern(); A.wahlT = A.tempo > 1 ? 0 : 0.3; } else if (s.phase === 'ende') { const b = A.stand.bilanz, e = s.ergebnis; abschliessen(); if (e.sieg) { b.siege++; b.beste = b.beste ? Math.min(b.beste, e.zeit) : e.zeit; } speichern(); }
+    if (s.phase === 'abend') { festhalten(); speichern(); A.wahlT = A.tempo > 1 ? 0 : 1.6; } else if (s.phase === 'wahl') { speichern(); A.wahlT = A.tempo > 1 ? 0 : 0.3; } else if (s.phase === 'ende') { const b = A.stand.bilanz, e = s.ergebnis; abschliessen(); if (e.sieg && !s.sprung) { b.siege++; b.beste = b.beste ? Math.min(b.beste, e.zeit) : e.zeit; } speichern(); }
     if (s.zeit - gespeichert > 300 || s.zeit < gespeichert) { gespeichert = s.zeit; speichern(); }
   }
   const zwischen = anteil => e => { const v = vor.get(e.nr || 0); return v ? { x: v[0] + (e.x - v[0]) * anteil, y: v[1] + (e.y - v[1]) * anteil } : e; };

@@ -92,7 +92,7 @@
     G.Quendel.setzen(S, L, von);
   }
   function wechseln(S) {
-    const g = S.g, hier = g.ort, O = ORTE[hier]; if (g.sinkt) { g.sinkt = false; betreten(S, LAGER, 'moos'); return; }
+    const g = S.g, hier = g.ort, O = ORTE[hier]; if (g.sinkt) { g.sinkt = false; if (G.Auswahl.gleichNeu(S)) { S.ergebnis = null; S.held.leben = S.held.voll; betreten(S, hier, null); return; } betreten(S, LAGER, 'moos'); return; }
     if (S.ziel >= 0) { betreten(S, S.wege[S.ziel].nach, hier); return; }
     const z = zurueck(S) || hier; betreten(S, z, z === g.verloren || z === hier ? null : hier);
   }
