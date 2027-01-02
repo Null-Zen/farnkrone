@@ -64,6 +64,8 @@ int x=q.x&3,y=q.y&3,s=((x^y)&1)*8+(y&1)*4+(((x^y)>>1)&1)*2+((y>>1)&1);o=vec4(flo
   const WEISS = [1, 1, 1];
   // Zeichnet ein Bild mit dem Fußpunkt auf (x, y) in Kacheln. teil: sichtbarer Anteil von oben
   function setze(n, x, y, { f = WEISS, a = 1, m = 0, hoch = 0, teil = 1, gross = 1 } = {}) { const s = B[n]; if (!s) return; const h = Math.round(s[3] * teil), px = Math.round(x * K) - kx - s[4] * gross, py = Math.round(y * K) - ky - s[5] * gross - Math.round(hoch * K) + (s[3] - h); if (px > W || py > H || px + s[2] * gross < 0 || py + h * gross < 0) return; const u0 = s[0] / BB, u1 = (s[0] + s[2]) / BB, v0 = s[1] / BH, v1 = (s[1] + h) / BH, w = s[2] * gross, t = h * gross; viereck([px, py, px + w, py, px, py + t, px + w, py + t], [u0, v0, u1, v0, u0, v1, u1, v1], f, a, m); }
+  // Wer umgeworfen ist: dasselbe Bild um eine Vierteldrehung gekippt. seite: 1 = Kopf nach rechts, -1 = nach links, 2 = auf dem Rücken
+  function liegend(n, x, y, seite, { f = WEISS, a = 1, m = 0, hoch = 0 } = {}) { const s = B[n], quer = seite < 2, b = quer ? s[3] : s[2], h = quer ? s[2] : s[3], px = Math.round(x * K - b / 2) - kx, py = Math.round((y - hoch) * K - h * 0.8) - ky, u0 = s[0] / BB, u1 = (s[0] + s[2]) / BB, v0 = s[1] / BH, v1 = (s[1] + s[3]) / BH; viereck([px, py, px + b, py, px, py + h, px + b, py + h], quer ? seite > 0 ? [u0, v1, u0, v0, u1, v1, u1, v0] : [u1, v0, u1, v1, u0, v0, u0, v1] : [u0, v1, u1, v1, u0, v0, u1, v0], f, a, m); }
   const E = [-1, -1, 1, -1, -1, 1, 1, 1];
   function rund(x, y, r, f, a, m, p = 0, q = 0, w = 0) { const px = x * K - kx, py = y * K - ky, d = r * K; if (px + d < 0 || py + d < 0 || px - d > W || py - d > H) return; viereck([px - d, py - d, px + d, py - d, px - d, py + d, px + d, py + d], E, f, a, m, p, q, w); }
   function balken(x, y, w, l, b, f, a) { const px = x * K - kx, py = y * K - ky, cx = Math.cos(w), sy = Math.sin(w), lx = cx * l * K, ly = sy * l * K, bx = -sy * b * K / 2, by = cx * b * K / 2; viereck([px + bx, py + by, px + lx + bx, py + ly + by, px - bx, py - by, px + lx - bx, py + ly - by], E, f, a, 2); }
@@ -85,15 +87,17 @@ int x=q.x&3,y=q.y&3,s=((x^y)&1)*8+(y&1)*4+(((x^y)>>1)&1)*2+((y>>1)&1);o=vec4(flo
   // ---------- Figuren ----------
   const richtung = w => ((Math.round(w / (Math.PI / 4)) % 8) + 8) % 8;
   function heldBild(S, ende, ruft) {
-    const h = S.held, r = richtung(h.w); if (ende != null && !(S.ergebnis && S.ergebnis.sieg)) return `knappe_tot${Math.min(2, Math.floor(ende * 7))}_0`; if (h.liegt > 0) return `knappe_tot${h.liegt > 0.35 ? 2 : 0}_0`; if (h.sitzt) return `knappe_sitzt${S.rede && S.rede.zeilen[S.rede.i][0] === 'lied' ? 1 : 0}_2`; if (h.kniet) return `knappe_kniet0_${r}`; if (ruft) return `knappe_ruft0_${r}`; if (h.sprint > 0) return `knappe_stoss0_${richtung(h.sprintw)}`;
-    if (h.hieb > 0) { const d = G.Schwert.SCHLAG[h.schlag].dauer, n = h.schlag === 'stich' ? 3 : 5, i = Math.max(0, Math.min(n - 1, Math.floor((d - h.hieb) / d * n))); return `knappe_${h.schlag}${h.geht && n === 5 ? 'lauf' : ''}${i}_${richtung(h.hiebw)}`; }
-    if (h.geht) return `knappe_lauf${Math.floor(S.zeit / 4) % 8}_${r}`; return `knappe_steht${S.zeit % 210 < 9 ? 2 : Math.floor(S.zeit / 34) % 2}_${r}`;
+    const h = S.held, r = richtung(h.w), T = S.technik, wer = T && T.waffe === 'zwei' ? 'zwei' : 'knappe'; if (ende != null && !(S.ergebnis && S.ergebnis.sieg)) return `knappe_tot${Math.min(2, Math.floor(ende * 7))}_0`; if (h.liegt > 0) return `${wer}_tot${h.liegt > 0.35 ? 2 : 0}_0`; if (h.sitzt) return `knappe_sitzt${S.rede && S.rede.zeilen[S.rede.i][0] === 'lied' ? 1 : 0}_2`; if (h.kniet) return `knappe_kniet0_${r}`; if (ruft) return `knappe_ruft0_${r}`; if (h.sprint > 0) return `${wer}_${wer === 'zwei' && T.dash === 'rempler' ? 'ramme' : 'stoss'}0_${richtung(h.sprintw)}`;
+    if (h.hieb > 0) { const d = G.Schwert.waffe(S).schlaege[h.schlag].dauer; if (h.schlag === 'rund') return `${wer}_rund0_${(richtung(h.hiebw) + 16 - Math.floor((d - h.hieb) / d * 10)) % 8}`;   // dreht sich einmal um sich selbst
+      const haltung = h.schlag === 'wucht' ? 'hieb' : h.schlag, n = haltung === 'stich' ? 3 : 5, i = Math.max(0, Math.min(n - 1, Math.floor((d - h.hieb) / d * n))); return `${wer}_${haltung}${h.geht && n === 5 ? 'lauf' : ''}${i}_${richtung(h.hiebw)}`; }
+    if (h.kraft > 0 && !h.geht) return wer === 'zwei' ? `zwei_holt${h.kraft < 1 ? 0 : 1}_${r}` : `knappe_hieb0_${r}`;
+    if (h.geht) return `${wer}_lauf${Math.floor(S.zeit / 4) % 8}_${r}`; return `${wer}_steht${S.zeit % 210 < 9 ? 2 : Math.floor(S.zeit / 34) % 2}_${r}`;
   }
   const bilder = {}, zahl = n => { if (bilder[n] != null) return bilder[n]; let k = 0; while (B[n + k + '_2']) k++; return (bilder[n] = k); }, kopfhoehe = e => { const s = B[e.art + '_lauf0_2']; return s[5] / K + 0.14; };
   const HASSO = { netz: 'holt', ruf: 'holt', rempelt: 'schlag', schlag: 'steht', erwacht: 'steht' };   // so steht Hasso bei Angriffen ohne eigenes Bild
   // Die Haltung heißt wie der Zustand. Wer keine eigene hat, läuft
   function gegnerBild(S, e) {
-    const A = G.KI.gegner.ARTEN[e.art], r = richtung(e.w), t = S.zeit + e.nr * 7, zu = e.art === 'hasso' && HASSO[e.zu] || e.zu === 'kommt' ? 'sturm' : e.offen > 0 && e.zu === 'lauf' ? 'offen' : e.zu, z = zahl(`${e.art}_${zu}`);
+    if (e.liegt && e.zu === 'benommen') return e.art === 'wolf' ? `wolf_lauf0_${e.liegt > 0 ? 0 : 4}` : `${e.art}_benommen0_2`; const A = G.KI.gegner.ARTEN[e.art], r = richtung(e.w), t = S.zeit + e.nr * 7, zu = e.art === 'hasso' && HASSO[e.zu] || e.zu === 'kommt' ? 'sturm' : e.offen > 0 && e.zu === 'lauf' ? 'offen' : e.zu, z = zahl(`${e.art}_${zu}`);
     if (z && zu !== 'lauf') return `${e.art}_${zu}${Math.floor(t / 4) % z}_${r}`; const n = zahl(e.art + '_lauf'); return `${e.art}_lauf${e.geht || A.steht ? Math.floor(t / (A.steht ? 56 : A.gross ? 44 : 32) * n) % n : 0}_${r}`;
   }
   // Quendel: Wie es steht, sagt, was es gerade tut. Im Kampf duckt es sich oder horcht dorthin, wo die nächste Welle herauskommt
@@ -150,6 +154,11 @@ int x=q.x&3,y=q.y&3,s=((x^y)&1)*8+(y&1)*4+(((x^y)>>1)&1)*2+((y>>1)&1);o=vec4(flo
       const a = Math.min(1, f.t * 2.5), n = Math.round(f.r * 5), boese = !!f.held; scheibe(f.x, f.y, f.r, f.r * 0.8, F(boese ? '5a1a1a' : '6a2c14'), 0.7 * a); if (boese) rund(f.x, f.y, f.r, ROT, 0.8 * a, 6, 0.93); schein(f.x, f.y, f.r * 1.7, GLUT, 0.6 * a);
       for (let i = 0; i < n; i++) { const q = i * 2.4 + f.x * 3, d = Math.sqrt((i + 0.5) / n) * f.r * 0.85, x = f.x + Math.cos(q) * d, y = f.y + Math.sin(q) * d * 0.85; if (a > (i % 4) * 0.2) liste.push({ y, z: () => flamme(x, y, 0, zeit, i + f.y, 0) }); }
     }
+    // Ausholen: Golden zeigt sich, was der Wuchthieb gleich trifft. Angriffe der Gegner liegen darüber. Im Laufen bleibt davon ein Leuchten
+    if (h2.kraft > 0) {
+      const k = h2.kraft, A = G.Schwert.werte(S, 'wucht'), f = F(k < 1 ? 'ffd060' : 'ffe48a'), p = k < 1 ? 0 : 0.5 + 0.5 * Math.sin(zeit * 12); schein(h.x, h.y - 0.4, 1 + k, GOLD, 0.16 * k + p * 0.1);
+      if (h2.geht || h2.sprint > 0) rund(h.x, h.y, 0.75, f, 0.75, 6, 0.86); else rund(h.x, h.y, A.reich, f, 0.34 + 0.16 * k + 0.16 * p, 5, k, A.halb, h2.w);
+    }
     for (const m of S.marken) {
       const e = S.gegner.find(q => q.nr === m.von), o = e ? ort(e) : m, v = Math.min(1, m.t / m.dauer), blinkt = m.dauer - m.t < 0.14 ? 1 : 0.8;
       if (m.art === 'kreis') { rund(m.x, m.y, m.r, ROT, blinkt, 4, v, 0.95); schein(m.x, m.y, m.r * 1.3, ROT, 0.4); }
@@ -183,18 +192,20 @@ int x=q.x&3,y=q.y&3,s=((x^y)&1)*8+(y&1)*4+(((x^y)>>1)&1)*2+((y>>1)&1);o=vec4(flo
         const v = 1 - e.t / 0.75; rund(o.x, o.y, 0.75, F('f4f6ff'), 0.5, 6, 0.86); rund(o.x, o.y, 0.75 * v, F('f4f6ff'), 0.25, 4, 1, 1); if (v < 0.45) continue; const q = (v - 0.45) / 0.55;
         if (A.steht) liste.push({ y: o.y, z: () => setze(n, o.x, o.y, { teil: Math.max(0.05, q) }) }); else liste.push({ y: o.y, z: () => setze(n, o.x - Math.cos(e.w) * (1 - q) * 2.4, o.y - Math.sin(e.w) * (1 - q) * 1.6, { hoch: Math.sin((0.35 + q * 0.65) * 3.14) * 2.1 }) }); continue;
       }
-      figurschatten(o.x, o.y, e.r); const zittert = ['holt', 'duckt', 'hoch', 'erde'].includes(e.zu) || e.taumelt > 0 ? Math.sin(zeit * 60) * 0.03 : 0, x = o.x + zittert; if (e.glut > 0) schein(o.x, o.y - 0.5, 1.5, GLUT, 0.5); if (e.klang > 0) { const v = 1 - e.klang; rund(o.x, o.y, 0.5 + (1 - v) * 0.6, F('d6a2ff'), 0.5 + 0.5 * v, 6, 0.86); }
+      figurschatten(o.x, o.y, e.r); const zittert = ['holt', 'duckt', 'hoch', 'erde'].includes(e.zu) || e.taumelt > 0 ? Math.sin(zeit * 60) * 0.03 : 0, x = o.x + zittert, flug = S.technik && e.wind ? Math.min(0.5, Math.hypot(e.sx, e.sy) * 0.03) : 0; if (e.glut > 0) schein(o.x, o.y - 0.5, 1.5, GLUT, 0.5); if (e.klang > 0) { const v = 1 - e.klang; rund(o.x, o.y, 0.5 + (1 - v) * 0.6, F('d6a2ff'), 0.5 + 0.5 * v, 6, 0.86); }
+      const lag = e.liegt && e.zu === 'benommen' ? e.art === 'wolf' ? 2 : e.liegt : 0, figur = m => lag ? liegend(n, x, o.y, lag, m) : setze(n, x, o.y, m);
       liste.push({ y: o.y, z: () => {
         if (e.haupt) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) setze(n, x + a / K, o.y + b / K, { m: 1, f: e.panzer > 0 ? GOLD : F('b8862c') });
-        setze(n, x, o.y); if (e.blitz > 0) setze(n, x, o.y, { m: 1, a: A.gross ? 0.3 : 0.75 }); else if (e.zu === 'benommen') setze(n, x, o.y, { m: 1, a: 0.2, f: GOLD });
+        figur({ hoch: flug }); if (e.blitz > 0) figur({ m: 1, a: A.gross ? 0.3 : 0.75, hoch: flug }); else if (e.zu === 'benommen') figur({ m: 1, a: 0.2, f: GOLD, hoch: flug });
         if (e.glut > 0) for (let k = 0; k < (A.gross ? 5 : 2); k++) flamme(o.x + Math.sin(k * 2.6 + e.nr) * e.r * 0.9, o.y, 0.25 + (k * 0.37 % 1) * kopfhoehe(e) * 0.5, zeit, k + e.nr, 0);
-        const kopf = kopfhoehe(e); if (e.zu === 'benommen') for (let k = 0; k < 3; k++) { const q = zeit * 5 + k * 2.09; flaeche(Math.round((o.x + Math.cos(q) * 0.45) * K) - kx - 1, Math.round((o.y - kopf + Math.sin(q) * 0.16) * K) - ky, 3, 3, GOLD); }
+        const kopf = lag ? 1 : kopfhoehe(e); if (e.zu === 'benommen') for (let k = 0; k < 3; k++) { const q = zeit * 5 + k * 2.09; flaeche(Math.round((o.x + Math.cos(q) * 0.45) * K) - kx - 1, Math.round((o.y - kopf + Math.sin(q) * 0.16) * K) - ky, 3, 3, GOLD); }
         if (e.spur > 0) kopfzeichen('z_faehrte', o.x, o.y - kopf - 0.15, zeit);
         if (!A.gross && (e.leben < e.voll || e.panzer > 0 || e.haupt)) { const b = e.haupt ? 26 : 18, px = Math.round(o.x * K) - kx - b / 2, py = Math.round((o.y - kopf) * K) - ky; flaeche(px, py, b, 4, F('0d0b1e')); flaeche(px + 1, py + 1, Math.ceil((b - 2) * Math.max(0, e.leben) / e.voll), 2, F('e85a50')); if (e.panzer > 0) { flaeche(px, py - 3, b, 4, F('0d0b1e')); flaeche(px + 1, py - 2, Math.ceil((b - 2) * e.panzer / e.pvoll), 2, GOLD); } }
       } });
     }
     for (const q of S.glocken) { const v = q.t / q.dauer; rund(q.x, q.y, 2.1, F('d6a2ff'), 0.6, 6, 0.95); oval(q.x, q.y, 0.7, 0.36, 0.3 * (1 - v)); liste.push({ y: q.y, z: () => setze('glocke', q.x, q.y, { hoch: v * v * 6 }) }); }
-    { const n = heldBild(S, w.ende, w.ruft > 0); figurschatten(h.x, h.y, 0.4); const flackert = h2.schon > 0 && h2.leben > 0 && w.ende == null && Math.floor(S.zeit / 4) % 2; for (const q of w.spuren) liste.push({ y: q.y - 0.05, z: () => setze(q.n, q.x, q.y, { m: 1, a: 0.6 * (1 - q.t / 0.28), f: F(q.f) }) }); liste.push({ y: h.y, held: 1, z: () => { setze(n, h.x, h.y); if (h2.laub > 0 && w.ende == null && !(h2.liegt > 0)) for (const [a, b, f] of [[-5, 31, 'e8b04a'], [2, 34, 'd98a4a'], [6, 29, 'b4e468']]) flaeche(Math.round(h.x * K) - kx + a, Math.round(h.y * K) - ky - b, 3, 2, F(f)); if (flackert) setze(n, h.x, h.y, { m: 1, a: 0.45, f: F('e85a50') }); if (w.glanz > 0) setze(n, h.x, h.y, { m: 1, a: w.glanz * 0.7, f: F(G.Wirkung.platzFarbe(S, 'ruf', 'ffd060')) }); } }); }
+    { const n = heldBild(S, w.ende, w.ruft > 0); figurschatten(h.x, h.y, 0.4); const flackert = h2.schon > 0 && h2.leben > 0 && w.ende == null && Math.floor(S.zeit / 4) % 2; for (const q of w.spuren) liste.push({ y: q.y - 0.05, z: () => setze(q.n, q.x, q.y, { m: 1, a: 0.6 * (1 - q.t / 0.28), f: F(q.f) }) }); liste.push({ y: h.y, held: 1, z: () => {
+      const k = h2.kraft || 0, hx = h.x + (k > 0 && !h2.geht && !(h2.sprint > 0) ? Math.sin(zeit * 55) * 0.025 * k : 0); if (k >= 1) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) setze(n, hx + a / K, h.y + b / K, { m: 1, f: F('ffe9a8') }); setze(n, hx, h.y); if (k > 0) setze(n, hx, h.y, { m: 1, a: 0.14 * k, f: F('ffe9a8') }); if (h2.laub > 0 && w.ende == null && !(h2.liegt > 0)) for (const [a, b, f] of [[-5, 31, 'e8b04a'], [2, 34, 'd98a4a'], [6, 29, 'b4e468']]) flaeche(Math.round(h.x * K) - kx + a, Math.round(h.y * K) - ky - b, 3, 2, F(f)); if (flackert) setze(n, h.x, h.y, { m: 1, a: 0.45, f: F('e85a50') }); if (w.glanz > 0) setze(n, h.x, h.y, { m: 1, a: w.glanz * 0.7, f: F(G.Wirkung.platzFarbe(S, 'ruf', 'ffd060')) }); } }); }
     liste.sort((a, b) => a.y - b.y); let q = 0; for (const o of liste) { while (q < steht.length && steht[q].y <= o.y) steht[q++].z(); o.z(); } while (q < steht.length) steht[q++].z();
 
     // ---------- Darüber: Schwünge, Geschosse, Funken, Zahlen ----------

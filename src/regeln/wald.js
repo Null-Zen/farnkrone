@@ -44,6 +44,8 @@
     quelle: { name: 'Die Moosquelle', saat: 25, rx: 7.2, ry: 4.8, steig: true, brunnen: [1.4, -1.3], dinge: [['brunnen', 1.4, -1.3], ['findling1', -3.9, -2], ['riesenpilz', 4.3, 1.5], ['stein0', -2.6, 2.6]] },
     koehler2: { name: 'Hassos Versteck', saat: 26, rx: 12.2, ry: 7.2, dinge: [['meiler', -5.2, 2.6], ['meiler', 5.8, -3], ['netz', -4.6, -4.2], ['netz', 5, 4.1], ['stumpf', 8.4, 1.4]] }
   };
+  // Der Übungsplatz gehört zu keinem der beiden Spiele. Rundum steht genug, wogegen Gegner prallen können
+  FEST.uebung = { name: 'Der Übungsplatz', saat: 31, rx: 11.4, ry: 6.7, dinge: [['heuballen', -4.6, -3.1], ['heuballen', 5.4, 3], ['menhir0', 1.2, -3.6], ['findling1', 7.4, -2.2], ['stumpf', -6.4, 2.6], ['zaun0', -1.6, 4.1], ['zaun0', 4.2, -4.6], ['garbe', -7.6, -1.5], ['birke', -2.2, -4.7], ['birke', 8.6, 1.6], ['stein0', 1.4, 3.9]] };
   // Umrisse der Plätze: ein bis drei Rundungen, die ineinanderlaufen. [x, y, Breite, Höhe] als Anteil von rx und ry
   const UMRISSE = [[[0, 0, 1, 1]], [[-0.36, -0.12, 0.68, 0.84], [0.36, 0.12, 0.68, 0.84]], [[-0.36, 0.14, 0.68, 0.82], [0.36, -0.14, 0.68, 0.82]], [[-0.42, 0, 0.6, 0.92], [0.12, -0.16, 0.62, 0.8], [0.46, 0.14, 0.56, 0.8]]];
 

@@ -44,7 +44,7 @@
       const b = A.stand.bilanz, g = A.stand.geschichte, siege = `${b.siege} ${b.siege === 1 ? 'Sieg' : 'Siege'} auf der Reise, beste Zeit ${uhr(b.beste)}`, stand = g ? '' : !A.stand.reisen ? 'Bring das Kalb zum König. Halte nicht an. Frag nicht.' : b.siege ? siege : b.versuche ? `Weiteste Reise: Ort ${b.weit} von ${Lv.REISE.length}` : 'Trag die Krone aus Farn über die Grenzbrücke.';
       return `<div class="titel"><h1>Farnkrone</h1><p class="stand">${stand || (b.siege ? siege : '')}</p>${A.meldung ? `<p class="meldung">${A.meldung}</p>` : ''}${A.fassungNeu ? knopf('erneuern', 'Neue Fassung laden', 'hell') : ''}
         <div class="reihe">${knopf('geschichte', g ? `Weiterspielen <small>${Ge.name(g, g.g.ort).replace(/^(Der|Die|Das) /, '')}</small>` : 'Geschichte beginnen', 'hell gross')}${offen(A) ? knopf('weiter:reise', `Reise fortsetzen <small>Ort ${A.stand.lauf.ort.nr + 1}</small>`, 'gross') : knopf('neu', 'Auf Reise gehen', 'gross')}</div>
-        <div class="reihe klein">${offen(A) ? knopf('neu', 'Neue Reise') : ''}${knopf('regeln', 'Regeln')}${ton(A)}${G.Auswertung.alle().length || g ? knopf('bericht', 'Bericht senden') : ''}${A.stand.reisen || g || G.Auswertung.alle().length ? knopf('leeren', 'Zurücksetzen') : ''}</div><small>${G.FASSUNG || ''}</small></div>`;
+        <div class="reihe klein">${offen(A) ? knopf('neu', 'Neue Reise') : ''}${knopf('uebung', 'Übungsplatz')}${knopf('regeln', 'Regeln')}${ton(A)}${G.Auswertung.alle().length || g ? knopf('bericht', 'Bericht senden') : ''}${A.stand.reisen || g || G.Auswertung.alle().length ? knopf('leeren', 'Zurücksetzen') : ''}</div><small>${G.FASSUNG || ''}</small></div>`;
     },
     aufbruch() { return `<div class="wahl">${kopfzeile('Neu aufbrechen?')}<p class="text">Deine angefangene Reise endet damit.</p><div class="reihe">${knopf('beginn', 'Aufbrechen', 'hell')}${knopf('titel', 'Abbrechen')}</div></div>`; },
     wahl(A) {
@@ -54,8 +54,14 @@
         <div class="gaben"><header><h2>${p.name}</h2><em>${p.amt}</em></header><p class="spruch">${W.art === 'gunst' ? A.spruch || p.gruss[0] : p.spruch}</p>
         ${W.karten.map((k, i) => karte(S, k, i)).join('')}${p.regel ? `<p class="regel">${p.regel}</p>` : ''}</div></div>`;
     },
+    // Der Übungsplatz: alle Schalter auf einen Blick. Dasselbe Fenster dient als Pause
+    uebung(A) {
+      const e = G.Uebung.einstellungen(A.stand.optionen.uebung), da = A.spielt === 'uebung';
+      return `<div class="wahl">${kopfzeile('Der Übungsplatz')}<div class="schalter">${Object.entries(G.Uebung.WAHL).map(([k, w]) => `<div><h3>${w.name}</h3><span>${Object.entries(w.werte).map(([v, [t]]) => `<button class="antwort${e[k] === v ? ' an' : ''}" data-tat="stellen:${k}:${v}">${t}</button>`).join('')}</span>${w.werte[e[k]][1] ? `<p>${w.werte[e[k]][1]}</p>` : ''}</div>`).join('')}</div>
+        <div class="reihe">${knopf('ueben', da ? 'Weiter üben' : 'Üben', 'hell')}${ton(A)}${knopf('titel', 'Zum Titel')}</div></div>`;
+    },
     pause(A) {
-      if (A.spielt === 'geschichte') return pauseGeschichte(A); const S = A.stand.lauf, neben = Object.keys(S.gaben).filter(id => GABEN[id].platz === 'neben');
+      if (A.spielt === 'uebung') return FENSTER.uebung(A); if (A.spielt === 'geschichte') return pauseGeschichte(A); const S = A.stand.lauf, neben = Object.keys(S.gaben).filter(id => GABEN[id].platz === 'neben');
       const platz = p => { const id = Gu.imPlatz(S, p); return id ? `<h3>${Gu.PLATZ[p]}</h3>` + besessen(S, id) : `<h3>${Gu.PLATZ[p]}</h3><div class="ding leer">${bild('z_' + p, 'klein')}<div><p>${{ hieb: 'Noch keine Gabe', schluss: 'Noch keine Gabe', dash: 'Noch keine Gabe', ruf: 'Noch keine Gabe. Ein Ruf lädt sich auf, wenn du kämpfst.' }[p]}</p></div></div>`; };
       return `<div class="wahl">${kopfzeile('Pause', `${ortName(S.ort.nr)}, Ort ${S.ort.nr + 1} von ${Lv.REISE.length}, ${uhr(S.zeit / 60)}`)}<div class="sorten"><section>${platz('hieb')}${platz('schluss')}</section><section>${platz('dash')}${platz('ruf')}</section><section><h3>Nebenher</h3>${neben.map(id => besessen(S, id)).join('') + S.kunst.map(k => zeile(k, Sw.KUNST[k].name, Sw.KUNST[k].text, '', '--a:#c5d0ea;--b:#c5d0ea')).join('') || '<div class="ding leer"><p>Noch nichts</p></div>'}</section></div>
         <div class="reihe">${knopf('weiter', 'Weiterspielen', 'hell')}${knopf('regeln', 'Regeln')}${ton(A)}${knopf('titel', 'Zum Titel')}</div></div>`;
@@ -172,8 +178,9 @@
     werte(S, ansage) {
       const h = S.held; setzen('leben', Math.ceil(h.leben / h.voll * 200), v => { $('.leben i').style.width = v / 2 + '%'; $('.leben').classList.toggle('knapp', v <= 60); }); setzen('zahl', Math.ceil(h.leben) + ' / ' + h.voll, v => { $('.leben b').textContent = v; }); setzen('voll', h.voll, v => { $('.leben').style.width = Math.min(270, innerWidth * 0.33, 130 + v * 0.55) + 'px'; });
       const vorrat = G.Kampf.vorrat(S); setzen('dashs', h.dashs + '/' + vorrat, () => { $('#dashs').innerHTML = Array.from({ length: vorrat }, (_, i) => `<i class="${i < h.dashs ? 'an' : ''}"><b></b></i>`).join(''); delete zuletzt.lade; }); if (h.dashs < vorrat) setzen('lade', Math.round(h.lade / G.Schwert.HELD.dashTakt * 10), v => { const b = $('#dashs').children[h.dashs]; if (b) b.firstChild.style.width = v * 10 + '%'; });
-      setzen('spielt', S.g ? 'geschichte' : 'reise', v => { $('#hud').className = v; }); reden(S);
+      setzen('spielt', S.g ? 'geschichte' : S.uebung ? 'uebung' : 'reise', v => { $('#hud').className = v; }); reden(S);
       if (S.g) { setzen('funde', S.funde.join() + Object.keys(S.gaben), () => { $('#plaetze').innerHTML = Object.keys(S.gaben).map(id => `<div class="platz" style="${stil(id)}">${bild('z_' + id)}</div>`).join('') + S.funde.map(id => `<div class="platz" style="${FUNDFARBE}">${bild('fund_' + id)}</div>`).join(''); }); setzen('tun', Ge.fragbar(S) ? 'frage' : Ge.wechselbar(S) && !S.rede ? 'gaben' : '', v => { $('#frage').hidden = v !== 'frage'; $('#gaben').hidden = v !== 'gaben'; }); leiste(S); setzen('ansage', ansage || '', ansagen); schilderZeigen(S); return; }
+      if (S.uebung) { setzen('funde', '', () => { $('#plaetze').innerHTML = ''; }); setzen('ansage', ansage || '', ansagen); schilderZeigen(S); return; }
       setzen('muenzen', S.muenzen, v => { $('#muenzen').innerHTML = `${bild('z_muenze', 'winzig')}${v}`; });
       const da = PLAETZE.map(p => Gu.imPlatz(S, p)); setzen('plaetze', da.join() + JSON.stringify(S.gaben), () => { $('#plaetze').innerHTML = da.map((id, i) => id ? `<div class="platz" style="${stil(id)}">${bild('z_' + id)}${S.gaben[id].s > 1 ? `<b>${S.gaben[id].s}</b>` : ''}</div>` : `<div class="platz leer">${bild('z_' + PLAETZE[i])}</div>`).join(''); });
       setzen('reise', S.ort.nr, v => { $('#reise').innerHTML = weg(v); });

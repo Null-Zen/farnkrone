@@ -10,6 +10,7 @@
     zuendler: { name: 'Zündler', leben: 54, tempo: 2.3, r: 0.36, schaden: 14, muenze: 0.35 },
     schildner: { name: 'Schildknecht', leben: 92, tempo: 2.2, r: 0.42, schaden: 17, muenze: 0.45 },
     scheuche: { name: 'Vogelscheuche', leben: 105, tempo: 0, r: 0.4, schaden: 11, muenze: 0.45, steht: true },
+    puppe: { name: 'Strohpuppe', leben: 130, tempo: 0, r: 0.38, schaden: 0, muenze: 0 },   // nur auf dem Übungsplatz: hält still, lässt sich aber umwerfen
     zoellner: { name: 'Der Zöllner', titel: 'Hier kommt keiner umsonst durch', leben: 2000, tempo: 2.1, r: 0.75, schaden: 15, gross: true },
     dornfels: { name: 'Ritter Dornfels', titel: 'Hüter der Grenzbrücke', leben: 5600, tempo: 2.9, r: 0.55, schaden: 14, gross: true },
     hasso: { name: 'Hasso Schlinge', titel: 'Fängt alles, was Geld bringt', leben: 2000, tempo: 2.8, r: 0.5, schaden: 11, gross: true }
@@ -78,6 +79,7 @@
       if (e.zu === 'holt') { if (e.t <= 0) { const n = e.haupt ? 12 : 8, a = zwischen(S, 0, 6.28); for (let i = 0; i < n; i++) K.schuss(S, e.x, e.y, a + i / n * 6.283, 5.2, e.schaden, 'kraehe', e.nr); weg(S, e); fertig(S, e, 1.9, 2.6); } return; }
       e.w = zum(e, h); if (e.cd <= 0 && imBild(S, e)) { setzen(e, 'holt', 0.8); marke(S, e, { art: 'kreis', r: 1, dauer: 0.8 }); }
     },
+    puppe(S, L, e) { e.w = Math.PI / 2; },
     // Langsam und wuchtig: Rundschlag mit dem Schlagbaum, lange Schläge nach vorn, Münzsäcke von oben
     zoellner(S, L, e, h, d, K) {
       if (e.zu === 'erwacht') { if (e.t <= 0) fertig(S, e, 0.4, 0.5); return; }

@@ -74,7 +74,7 @@ u { display: flex; gap: 3px; text-decoration: none; }
 .schild.fund b { font-weight: 400; color: #a8420f; }
 .schild.fund u { position: absolute; left: var(--z, 50%); bottom: -9px; width: 12px; height: 12px; margin-left: -6px; background: #ecd9a2; box-shadow: 3px 3px 0 #7a4a26; transform: rotate(45deg); }
 .schild.fund.nah { box-shadow: inset 0 0 0 2px #fff9e4, inset 0 -5px 0 #ffd060, 0 0 0 3px #ffd060, 0 5px 0 3px var(--nacht), 0 0 26px 4px #ffd060; }
-.geschichte #muenzen, .geschichte #reise { display: none; }
+.geschichte #muenzen, .geschichte #reise, .uebung #muenzen, .uebung #reise { display: none; }
 #rede { text-wrap: balance; position: absolute; left: 0; top: 0; max-width: min(330px, 46vw); padding: 7px 13px 9px; background: #fbf0cc; color: #33191f; font-size: 21px; line-height: 1.08; text-align: center; box-shadow: 0 3px 0 var(--nacht), 0 0 0 2px var(--nacht); visibility: hidden; }
 #rede.da { visibility: visible; }
 #rede.jost::after { content: ''; position: absolute; left: 50%; bottom: -8px; width: 10px; height: 10px; margin-left: -5px; background: #fbf0cc; box-shadow: 2px 2px 0 var(--nacht); transform: rotate(45deg); }
@@ -173,6 +173,13 @@ button:active, a:active { transform: translateY(2px); filter: brightness(1.25); 
 .frage > div { display: flex; margin-top: 4px; }
 .antwort { min-height: 44px; min-width: 84px; padding: 2px 10px 5px; border: 2px solid var(--kante); margin-left: -2px; background: var(--tief); color: var(--leise); }
 .antwort.an { background: #632440; border-color: #e8a83c; color: var(--text); position: relative; }
+/* Übungsplatz: je Zeile Name, Schalter und was die Wahl bedeutet */
+.schalter { display: flex; flex-direction: column; gap: 9px; width: min(840px, 100%); text-align: left; }
+.schalter > div { display: flex; align-items: center; gap: 14px; }
+.schalter h3 { flex: none; width: 112px; margin: 0; color: var(--leise); font-size: 19px; line-height: 1; text-align: right; }
+.schalter span { flex: none; display: flex; padding-left: 2px; }
+.schalter p { flex: 1; min-width: 0; font-size: 18px; line-height: 1.08; color: var(--text); }
+.schalter b { font-weight: 400; color: var(--gold); }
 .text { width: min(560px, 84vw); line-height: 1.25; }
 .liste em { font-style: normal; width: 46px; text-align: right; color: var(--leise); }
 .anteil { width: 150px; height: 10px; background: var(--nacht); position: relative; }
@@ -187,5 +194,6 @@ button:active, a:active { transform: translateY(2px); filter: brightness(1.25); 
 .handy { width: 62px; height: 112px; border: 4px solid var(--leise); animation: kippen 2.4s steps(6) infinite; }
 @keyframes kippen { 0%, 25% { transform: none; } 65%, 100% { transform: rotate(-90deg); } }
 @media (max-height: 410px) { h1 { font-size: 66px; margin-bottom: 4px; } .meldung { padding: 3px 12px; } #fenster > .titel { gap: 7px; } #fenster > .titel .klein { margin-top: 12px; } .knopf { min-height: 44px; } .figur { height: 54px; width: 58px; } .wahl { gap: 8px; }
+  .schalter { gap: 6px; } .schalter p { font-size: 17px; line-height: 1.02; }
   .wer img { max-height: 78vh; transform: translateX(-58%); }
   .gaben { gap: 6px; } .gabe { min-height: 66px; padding: 5px 10px 7px 10px; gap: 9px; } .gabe .zeichen { width: 36px; height: 36px; } .gabe strong { font-size: 21px; } .gabe .text { font-size: 17px; line-height: 1.02; } .gabe .rang { font-size: 15px; } .spruch { font-size: 17px; min-height: 0; line-height: 1.05; } .gaben header h2 { font-size: 27px; } .regel { display: none; } #ruf { width: 68px; height: 68px; } .platz { width: 32px; height: 32px; } #plaetze { gap: 4px; margin-top: 6px; } .platz .zeichen { width: 24px; height: 24px; } #ansage { font-size: 19px; } #rede.dornfels { font-size: 20px; } #rede.dornfels em { font-size: 16px; } #rede .kopf { width: 112px; height: 104px; background-size: 104px; } .schild.fund { width: 216px; gap: 8px; padding: 6px 8px 9px 7px; } .schild.fund .zeichen { width: 38px; height: 38px; background-size: 32px; } .schild.fund strong { font-size: 20px; } .schild.fund span { font-size: 17px; line-height: .98; } .sorten { font-size: 17px; } }

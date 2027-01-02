@@ -8,7 +8,7 @@ Auf dem iPhone in Safari öffnen, dann Teilen und „Zum Home-Bildschirm“. Dan
 
 ## Stand
 
-Prototyp. Im Titel liegen zwei Spiele nebeneinander:
+Prototyp. Im Titel liegen zwei Spiele nebeneinander, dazu ein Übungsplatz:
 
 **Die Geschichte** ist der Anfang des eigentlichen Abenteuers. Spielbar sind die ersten beiden Abschnitte, vom Nackensteig über die Rastlinde bis zum Kampf gegen Hasso Schlinge.
 
@@ -27,6 +27,8 @@ Der Plan für das ganze erste Kapitel steht in `doku/plan-kapitel-1.md`. Er verr
 - vier Fürsprecher mit 24 Gaben, dazu sechs Bündnisse und fünf Schwertkünste
 - sechs Gegnerarten und ihre Hauptleute, der Zöllner auf halbem Weg und Ritter Dornfels am Ende
 - Tutorial und Regelübersicht im Spiel
+
+**Der Übungsplatz** ist zum Ausprobieren: Schwert oder Zweihänder, Rundumschlag oder Rempler nach dem Dash, Stoßen und Ausholen, alles einzeln schaltbar. Verlieren kann man dort nicht, und an den beiden Spielen ändert er nichts.
 
 ## Bericht senden
 

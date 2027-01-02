@@ -39,6 +39,7 @@
     treffer: [0.05, () => { klang(230 + Math.random() * 60, 0.07, 0.08, 'square', 110); zischen(0.05, 0.08, 3200, 1500); }],
     gedeckt: [0.08, () => { glas(1100 + Math.random() * 200, 0.04); klang(330, 0.05, 0.05, 'square', 220); }],
     tod: [0.05, () => { for (let i = 0; i < 4; i++) klang(700 + Math.random() * 900, 0.04, 0.05, 'triangle', 400, i * 0.035); zischen(0.15, 0.06, 1800, 500); }],
+    spannt: [0.3, () => { klang(70, 0.9, 0.09, 'sawtooth', 190); zischen(0.9, 0.05, 300, 1900); }], geladen: [0.3, () => { glas(1046, 0.08); glas(1568, 0.06, 0.05); klang(85, 0.3, 0.18, 'sine', 48); }],
     schwer: [0.1, () => { zischen(0.2, 0.12, 700, 2200); klang(120, 0.15, 0.1, 'sine', 60); }],
     sprint: [0.1, () => zischen(0.2, 0.12, 900, 3800)],
     verletzt: [0.12, () => { klang(190, 0.18, 0.16, 'square', 80); zischen(0.08, 0.1, 1200, 400); }],
