@@ -6,13 +6,13 @@
   // Jede Zeile des Fensters: Name und was zur Wahl steht, je [Aufschrift, was es bedeutet]
   const WAHL = {
     waffe: { name: 'Waffe', werte: { schwert: ['Schwert', 'Schnell und beweglich: zwei Hiebe, dann der Abschluss.'], zwei: ['Zweihänder', 'Trifft härter und <b>einen halben Schritt</b> weiter. Dafür schlägt er langsam und bremst dich.'] } },
-    dash: { name: 'Nach dem Dash', werte: { stich: ['Stich', 'Der nächste Schlag ist ein langer, schmaler Stich.'], rund: ['Rundumschlag', 'Der nächste Schlag trifft <b>alle rundum</b>.'], rempler: ['Rempler', 'Der Dash wirft Gegner um. Am Boden nehmen sie <b>doppelten</b> Schaden.'] } },
+    dash: { name: 'Nach dem Dash', werte: { stich: ['Stich', 'Der nächste Schlag trifft <b>hart</b>, aber schmal. Wölfe weichen aus, wenn sie ihn <b>kommen sehen</b>.'], rund: ['Rundumschlag', 'Der nächste Schlag trifft <b>alle rundum</b>, dafür jeden schwächer als ein Stich.'], rempler: ['Rempler', 'Der Dash wirft Gegner um. Am Boden nehmen sie <b>doppelten</b> Schaden.'] } },
     stossen: { name: 'Stoßen', werte: { aus: ['Aus', 'Schwere Schläge schieben Gegner nur ein Stück.'], an: ['An', 'Schwere Schläge schleudern Gegner fort. Prallen sie gegen etwas oder jemanden, sind sie <b>benommen</b>.'] } },
     ausholen: { name: 'Ausholen', werte: { aus: ['Aus', 'Jost schlägt auch im Stehen schnell zu.'], an: ['An', 'Stehst du, lädt Jost einen <b>Wuchthieb</b>. Läufst du los, hält er, bis der goldene Ring leer ist.'] } },
-    gegner: { name: 'Gegner', werte: { puppen: ['Puppen'], woelfe: ['Wölfe'], strolche: ['Strolche'], schilde: ['Schilde'], gemischt: ['Gemischt'] } }
+    gegner: { name: 'Gegner', werte: { puppen: ['Puppen'], woelfe: ['Wölfe'], strolche: ['Strolche'], schilde: ['Schilde'], starke: ['Hauptleute'], gemischt: ['Gemischt'] } }
   };
   const NORMAL = { waffe: 'zwei', dash: 'rund', stossen: 'an', ausholen: 'an', gegner: 'puppen' };
-  const TRUPPS = { woelfe: ['wwwww'], strolche: ['sssss'], schilde: ['dddd'], gemischt: ['wwssb', 'sswwz', 'wwsdb', 'ssdwb'] };
+  const TRUPPS = { woelfe: ['wwwww'], strolche: ['sssss'], schilde: ['dddd'], gemischt: ['wwssb', 'sswwz', 'wwsdb', 'ssdwb'], starke: ['SD', 'DB', 'SB', 'DS'] };   // groß geschrieben: Hauptleute
   // Wo die Puppen stehen: zwei dicht beieinander, zwei vor etwas Festem, eine frei
   const PUPPEN = [[1.6, -1], [2.7, -0.7], [1.2, -2.6], [4.6, 1.9], [-2.6, 1.2]];
   // Was gemerkt ist, kann fehlen oder aus einer anderen Fassung stammen

@@ -29,12 +29,18 @@
   // Nur wenige greifen zugleich an, später mehr. Große fragen nicht
   const HOLT = ['holt', 'duckt', 'sturm'], darf = S => S.gegner.filter(g => HOLT.includes(g.zu) && !ARTEN[g.art].gross && !ARTEN[g.art].steht).length < (S.ort.nr < 3 ? 2 : S.ort.nr < 7 ? 3 : 4);
   const fertig = (S, e, von, bis) => { setzen(e, 'lauf', 0); e.cd = zwischen(S, von, bis); };
+  // Zielt gerade ein schmaler Stoß auf ihn? Gibt die Seite zurück, zu der es näher ins Freie geht (1 oder -1), sonst 0
+  const FLINK = { pause: 2.5, blick: Math.PI / 2, dreht: 3, tempo: 15.5, dauer: 0.13 };   // pause: Sekunden, bis ein Wolf wieder ausweichen kann. blick: so weit links und rechts seiner Nase sieht er den Stoß kommen. dreht: so viel dreht er sich höchstens je Sekunde, deshalb lohnt es sich, an ihm vorbeizustürmen
+  function gestochen(S, e, h) { if (!(h.hieb > 0) || h.traf || Math.abs(R.winkel(zum(e, h), e.w)) > FLINK.blick) return 0; const A = G.Schwert.werte(S, h.schlag); if (!A.breit) return 0; const dx = e.x - h.x, dy = e.y - h.y, v = dx * Math.cos(h.hiebw) + dy * Math.sin(h.hiebw), q = dy * Math.cos(h.hiebw) - dx * Math.sin(h.hiebw); return v > -0.4 && v < A.reich + A.vor + e.r && Math.abs(q) < A.breit + e.r ? q > 0.05 ? 1 : q < -0.05 ? -1 : e.nr % 2 ? 1 : -1 : 0; }
   // Rast geradeaus, bis die Zeit um ist oder etwas im Weg steht. Gibt zurück, woran er geprallt ist, sonst -1
   function rasen(S, L, e, h, tempo, K, was) { const b = R.schieben(S, L, e, Math.cos(e.w) * tempo * DT, Math.sin(e.w) * tempo * DT, e.r); e.geht = true; if (!e.traf && R.abstand(e, h) < e.r + 0.5) { e.traf = 1; K.heldTreffen(S, L, e.schaden, 'nah', e, was); } return b; }
 
   const TUN = {
     // Umkreist dich im Rudel und springt dann. Nach dem Sprung steht er kurz still
+    // Flink: Einem Stich springt er zur Seite aus, danach eine Weile nicht mehr. Wer sich gerade duckt, springt oder ausruht, kann das nicht. Bisher nur auf dem Übungsplatz
     wolf(S, L, e, h, d, K) {
+      if (e.zu === 'weicht') { R.schieben(S, L, e, Math.cos(e.w) * FLINK.tempo * DT, Math.sin(e.w) * FLINK.tempo * DT, e.r); e.geht = true; if (e.t <= 0) setzen(e, 'lauf', 0); return; }
+      if (S.technik && e.zu === 'lauf' && !(e.flink > S.zeit)) { const s = gestochen(S, e, h); if (s) { e.flink = S.zeit + FLINK.pause / DT; e.w = h.hiebw + s * Math.PI / 2; setzen(e, 'weicht', FLINK.dauer); K.melden(S, { a: 'weicht', x: e.x, y: e.y }); return; } }
       if (e.zu === 'duckt') { const m = eigene(S, e); if (e.t > 0.2) { e.w = zum(e, h); if (m) m.w = e.w; } if (e.t <= 0) { weg(S, e); setzen(e, 'sturm', 0.27); e.traf = 0; K.melden(S, { a: 'sprung', x: e.x, y: e.y }); } return; }
       if (e.zu === 'sturm') { const b = rasen(S, L, e, h, 15.5, K, 'wolf'); if (b >= 0) K.prallen(S, e, 0.9); else if (e.t <= 0) setzen(e, 'schlag', 0.55); return; }
       if (e.zu === 'schlag') { if (e.t <= 0) fertig(S, e, 1.1, 2.2); return; }
@@ -144,13 +150,14 @@
   const breit = (S, e, h, t) => { e.w = zum(e, h); setzen(e, 'holt', t); marke(S, e, { art: 'bogen', r: 3, w: e.w, halb: 1.6, dauer: t }); };
   G.KI = G.KI || {};
   G.KI.gegner = {
-    ARTEN, weg,
+    ARTEN, FLINK, weg,
     denken(S, L, e, K) {
       e.geht = false; e.t -= DT; e.cd -= DT; if (e.offen > 0) e.offen -= DT;
       if (e.zu === 'kommt') { if (e.t <= 0) { setzen(e, 'lauf', 0); e.cd = zwischen(S, 0.3, 1.1); K.melden(S, { a: 'landet', x: e.x, y: e.y }); } return; }
       if (e.zu === 'benommen') { if (e.t <= 0) fertig(S, e, 0.4, 0.8); return; }
       if (e.taumelt > 0) { e.taumelt -= DT; return; }
-      TUN[e.art](S, L, e, S.held, R.abstand(e, S.held), K);
+      const w = e.w; TUN[e.art](S, L, e, S.held, R.abstand(e, S.held), K);
+      if (S.technik && e.art === 'wolf' && e.zu === 'lauf') e.w = w + Math.max(-FLINK.dreht * DT, Math.min(FLINK.dreht * DT, R.winkel(e.w, w)));
     }
   };
 })(globalThis.Farnkrone = globalThis.Farnkrone || {});

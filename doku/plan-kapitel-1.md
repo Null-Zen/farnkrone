@@ -48,6 +48,28 @@ Alle sechzehn sind schon gebaut. Nur **Falkenauge** würde ich ändern: Heute is
 
 Der **Ruf** heißt künftig **Beistand**. In der Geschichte gibt es nur einen Ruf, und der darf nicht erklingen.
 
+### Techniken
+
+Gaben verändern, was Josts Schläge bewirken. Techniken verändern, **wie er kämpft.** Er lernt sie an festen Stellen der Geschichte und behält sie. Sie füllen die Kapitel, in denen es keine neue Gabe gibt.
+
+| Was | Wann | Was es tut |
+|---|---|---|
+| **Stich** | von Anfang an | Der Schlag nach dem Dash. Trifft hart, aber nur, wer genau davor steht |
+| **Ausholen** | Prolog, beim Üben mit Dornfels | Wer steht, lädt einen Wuchthieb. Kann Jost danach immer |
+| **Rundumschlag** | später | Ersetzt den Stich. Trifft alle rundum, jeden schwächer |
+| **Zweihänder** | Mitte der Geschichte | Zweite Waffe: reicht weiter, trifft härter, schlägt langsamer |
+| **Rempler** | später | Ersetzt den Stich. Der Dash wirft Gegner um |
+
+- **Nach dem Dash trägt man eines von dreien:** Stich, Rundumschlag oder Rempler. Gewechselt wird wie bei den Gaben an der Rastlinde und an Brunnen.
+- **Jedes braucht sein Feld, sonst nimmt niemand mehr den Stich.** Der Stich ist gegen einzelne starke Gegner da, der Rundumschlag gegen mehrere schwache.
+- **Keine Sonderregeln an Waffen und Schlägen,** das gäbe nur Flickwerk. Unterschiede entstehen aus Schaden und Reichweite und daraus, wie sich die Gegner verhalten. Wölfe springen einem Stich aus, den sie kommen sehen, also von vorn. Von der Seite und von hinten sitzt er. Weil sie sich nur langsam umdrehen, stürmt man am besten mitten durch sie hindurch. Auch wer sich gerade zum Sprung duckt oder eben erst ausgewichen ist, wird getroffen.
+- **Stoßen ist keine eigene Technik.** Das ist Avas Besonderheit.
+- **Mehr kommt nicht dazu,** sonst verbringt man zu viel Zeit in Fenstern.
+
+Vorschläge, wo es passt, noch nicht entschieden: Den Rundumschlag lernt Jost in Kapitel 3 von Kuni beim Schauturnier. Den Zweihänder bekommt er am Ende desselben Kapitels zum Ritterschlag, als Lohn für das Falsche. Den Rempler lernt er in Kapitel 6.
+
+Ausprobieren lässt sich alles auf dem Übungsplatz im Titel. Der Testspieler ist dort mit dem Rundumschlag gegen Wölfe etwa ein Viertel schneller fertig, mit dem Stich gegen Hauptleute etwa ein Drittel. Er stürmt dabei nicht gezielt durch die Wölfe, und sie weichen knapp der Hälfte seiner Stiche aus. Bei allen anderen Gruppen ist mal der eine, mal der andere etwas besser.
+
 ### Glücksfunde
 
 **Menschen bleiben, Glück vergeht.** Gaben kommen von Menschen und gehören Jost für immer. Glück kommt vom Land und hält nur eine Weile.
@@ -106,7 +128,7 @@ Vier feste Gaben reichen also fast so weit wie das ganze heutige System. Die Geg
 | Brunnen zum Heilen | Herzkirsche: eine je Kapitel, abseits des Wegs, für immer | Beute und Ausrüstung |
 | Spielt offline, speichert von selbst | Die acht Gaben nebenher werden Glücksfunde | Dauerhafte Charakterstufe |
 
-**Die fünf Schwertkünste ruhen,** bis eine zweite Waffe kommt. Dann wird entschieden, ob sie in den Waffen aufgehen.
+**Die fünf Schwertkünste ruhen,** bis der Zweihänder kommt. Dann wird entschieden, ob sie in den Waffen aufgehen.
 
 **Beute, Ausrüstung und dauerhafte Charakterstufe** aus der alten Planung sind gestrichen. Gaben, Freundschaften, Glücksfunde und Herzkirschen übernehmen das. Noch ein System darüber würde nur Zahlen stapeln.
 

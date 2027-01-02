@@ -24,7 +24,7 @@
     fund: e => { for (let i = 1; i < 6; i++) funken(e.x0 + (e.x - e.x0) * i / 6, e.y0 + (e.y - e.y0) * i / 6, 2, ERDE, 1.6, 0.1); funken(e.x, e.y, 10, GLUECK, 2.5, 0.2); ton('fund'); }, nimmt: e => { w.blitz = { x: e.x, y: e.y, f: 'ffe9a8', t: 0.5 }; ring(e.x, e.y, 2, 'ffe9a8', 0.4); funken(e.x, e.y, 30, GLUECK, 5, 0.6, 3); ton('truhe'); }, versinkt: e => { staub(e.x, e.y, 10); ton('scharrt'); },
     atem: () => { w.atem = 3; stoss(0.25); ton('atem'); }, holz: e => { funken(e.x, e.y, 24, BIRKE, 5, 0.6, 3); stoss(0.4); ton('holz'); }, sinkt: () => { w.ende = 0; w.lupe = 0.5; ton('sinkt'); },
     // ---------- Kampf ----------
-    kommt: () => ton('kommt'), landet: e => { staub(e.x, e.y, 6); ring(e.x, e.y, 0.8, 'c5d0ea', 0.2); }, sprung: () => ton('sprung'), sturm: e => ton(e.gross ? 'sturm' : 'sprung'), wurf: () => ton('wurf'), grollen: () => ton('grollen'), schuss: e => ton(e.art === 'kraehe' ? 'kraehe' : e.art === 'klinge' ? 'schwert' : 'pfeil'),
+    kommt: () => ton('kommt'), landet: e => { staub(e.x, e.y, 6); ring(e.x, e.y, 0.8, 'c5d0ea', 0.2); }, sprung: () => ton('sprung'), weicht: e => { staub(e.x, e.y, 9); ton('sprung'); }, sturm: e => ton(e.gross ? 'sturm' : 'sprung'), wurf: () => ton('wurf'), grollen: () => ton('grollen'), schuss: e => ton(e.art === 'kraehe' ? 'kraehe' : e.art === 'klinge' ? 'schwert' : 'pfeil'),
     wucht: e => { staub(e.x, e.y, 8); ring(e.x, e.y, e.r, 'f58a5c', 0.25); stoss(0.22); ton('wucht'); },
     hieb: e => { w.hiebe.push({ x: e.x, y: e.y, w: e.w, r: e.r, halb: 1.6, f: 'ff5a5a', t: 0, dauer: 0.24 }); stoss(0.3); ton('schwer'); },
     rundschlag: e => { w.hiebe.push({ x: e.x, y: e.y, w: 0, r: e.r, halb: 3.14, f: 'ff5a5a', t: 0, dauer: 0.34 }); staub(e.x, e.y, 14); stoss(0.55); ton('schwer'); },
@@ -38,8 +38,8 @@
     holtaus: () => ton('spannt'), geladen: e => { w.glanz = 0.5; ring(e.x, e.y, 2.4, 'ffe9a8', 0.4); ring(e.x, e.y, 1.5, 'ffffff', 0.25); funken(e.x, e.y, 22, GLUECK, 5, 0.6); stoss(0.3); ton('geladen'); }, verpufft: e => { funken(e.x, e.y, 8, ['9ba8d0', 'c5d0ea'], 1.6, 0.4); ton('verpufft'); }, umgefallen: e => { staub(e.x, e.y, 14); stoss(0.6); ton('sinkt'); },
     rempelt: e => { halt(0.035); stoss(0.35); staub(e.x, e.y, 9); funken(e.x, e.y, 8, ['f4f6ff', 'c5d0ea'], 5); ton('wucht'); },
     gedeckt: e => { funken(e.x - Math.cos(e.w) * 0.5, e.y - Math.sin(e.w) * 0.5, 5, ['c5d0ea', 'fff0a8'], 4); ton('gedeckt'); }, schildweg: e => { funken(e.x, e.y, 14, GOLD, 5); halt(0.05); ton('gebrochen'); }, spur: e => { funken(e.x, e.y, 10, GRUEN, 4); },
-    treffer(e) {
-      const schwer = ['schluss', 'rund', 'wucht'].includes(e.schlag), f = e.krit ? 'ffd060' : farbeVon(e.quelle); zahl(e.x, e.y, e.wert, f, e.krit ? 2 : 1); if (e.still) return;
+    treffer(e, S) {
+      const schwer = ['schluss', 'rund', 'wucht'].includes(e.schlag) || !!S.technik && e.schlag === 'stich', f = e.krit ? 'ffd060' : farbeVon(e.quelle); zahl(e.x, e.y, e.wert, f, e.krit ? 2 : 1); if (e.still) return;
       funken(e.x, e.y, e.krit ? 12 : e.schlag === 'wucht' ? 16 : schwer ? 9 : 4, e.panzer ? GOLD : [f, 'ffd060'], schwer ? 4.5 : 3); if (e.krit) { halt(0.04); stoss(0.3); ton('krit'); } else ton(schwer ? 'wucht' : 'treffer');
     },
     gebrochen: e => { funken(e.x, e.y, 26, GOLD, 6, 0.8, 3); ring(e.x, e.y, 1.6, 'ffd060', 0.35); halt(0.09); stoss(0.6); ton('gebrochen'); }, bricht: e => { funken(e.x, e.y, 6, 'f4f6ff', 4); }, prall: e => { stoss(0.5); funken(e.x, e.y, 12, ERDE, 4); ton('wucht'); }, anprall: e => { stoss(0.3); funken(e.x, e.y, 9, WIND, 4); ton('wucht'); },

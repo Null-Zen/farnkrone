@@ -97,7 +97,7 @@ int x=q.x&3,y=q.y&3,s=((x^y)&1)*8+(y&1)*4+(((x^y)>>1)&1)*2+((y>>1)&1);o=vec4(flo
   const HASSO = { netz: 'holt', ruf: 'holt', rempelt: 'schlag', schlag: 'steht', erwacht: 'steht' };   // so steht Hasso bei Angriffen ohne eigenes Bild
   // Die Haltung heißt wie der Zustand. Wer keine eigene hat, läuft
   function gegnerBild(S, e) {
-    if (e.liegt && e.zu === 'benommen') return e.art === 'wolf' ? `wolf_lauf0_${e.liegt > 0 ? 0 : 4}` : `${e.art}_benommen0_2`; const A = G.KI.gegner.ARTEN[e.art], r = richtung(e.w), t = S.zeit + e.nr * 7, zu = e.art === 'hasso' && HASSO[e.zu] || e.zu === 'kommt' ? 'sturm' : e.offen > 0 && e.zu === 'lauf' ? 'offen' : e.zu, z = zahl(`${e.art}_${zu}`);
+    if (e.liegt && e.zu === 'benommen') return e.art === 'wolf' ? `wolf_lauf0_${e.liegt > 0 ? 0 : 4}` : `${e.art}_benommen0_2`; const A = G.KI.gegner.ARTEN[e.art], r = richtung(e.w), t = S.zeit + e.nr * 7, zu = e.art === 'hasso' && HASSO[e.zu] || e.zu === 'kommt' || e.zu === 'weicht' ? 'sturm' : e.offen > 0 && e.zu === 'lauf' ? 'offen' : e.zu, z = zahl(`${e.art}_${zu}`);
     if (z && zu !== 'lauf') return `${e.art}_${zu}${Math.floor(t / 4) % z}_${r}`; const n = zahl(e.art + '_lauf'); return `${e.art}_lauf${e.geht || A.steht ? Math.floor(t / (A.steht ? 56 : A.gross ? 44 : 32) * n) % n : 0}_${r}`;
   }
   // Quendel: Wie es steht, sagt, was es gerade tut. Im Kampf duckt es sich oder horcht dorthin, wo die nächste Welle herauskommt
