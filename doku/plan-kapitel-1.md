@@ -56,9 +56,9 @@ Gaben verändern, was Josts Schläge bewirken. Techniken verändern, **wie er k�
 |---|---|---|
 | **Stich** | von Anfang an | Der Schlag nach dem Dash. Trifft hart, aber nur, wer genau davor steht |
 | **Ausholen** | Prolog, beim Üben mit Dornfels | Wer steht, lädt einen Wuchthieb. Kann Jost danach immer |
-| **Rundumschlag** | später | Ersetzt den Stich. Trifft alle rundum, jeden schwächer |
-| **Zweihänder** | Mitte der Geschichte | Zweite Waffe: reicht weiter, trifft härter, schlägt langsamer |
-| **Rempler** | später | Ersetzt den Stich. Der Dash wirft Gegner um |
+| **Rundumschlag** | Kapitel 3, von Kuni beim Schauturnier | Ersetzt den Stich. Trifft alle rundum, jeden schwächer |
+| **Zweihänder** | Ende von Kapitel 3, zum Ritterschlag | Zweite Waffe: reicht weiter, trifft härter, schlägt langsamer |
+| **Rempler** | Kapitel 6 | Ersetzt den Stich. Der Dash wirft Gegner um |
 
 - **Nach dem Dash trägt man eines von dreien:** Stich, Rundumschlag oder Rempler. Gewechselt wird wie bei den Gaben an der Rastlinde und an Brunnen.
 - **Jedes braucht sein Feld, sonst nimmt niemand mehr den Stich.** Der Stich ist gegen einzelne starke Gegner da, der Rundumschlag gegen mehrere schwache.
@@ -66,7 +66,7 @@ Gaben verändern, was Josts Schläge bewirken. Techniken verändern, **wie er k�
 - **Stoßen ist keine eigene Technik.** Das ist Avas Besonderheit.
 - **Mehr kommt nicht dazu,** sonst verbringt man zu viel Zeit in Fenstern.
 
-Vorschläge, wo es passt, noch nicht entschieden: Den Rundumschlag lernt Jost in Kapitel 3 von Kuni beim Schauturnier. Den Zweihänder bekommt er am Ende desselben Kapitels zum Ritterschlag, als Lohn für das Falsche. Den Rempler lernt er in Kapitel 6.
+Die Zeitpunkte sind vorerst freigegeben und können sich beim Bauen noch verschieben. Der Zweihänder ist Josts Lohn für das Falsche. Mantel und Rüstung lässt er am Tor liegen, die Waffe behält er. Von wem er in Kapitel 6 den Rempler lernt, ist offen.
 
 Ausprobieren lässt sich alles auf dem Übungsplatz im Titel. Der Testspieler ist dort mit dem Rundumschlag gegen Wölfe etwa ein Viertel schneller fertig, mit dem Stich gegen Hauptleute etwa ein Drittel. Er stürmt dabei nicht gezielt durch die Wölfe, und sie weichen knapp der Hälfte seiner Stiche aus. Bei allen anderen Gruppen ist mal der eine, mal der andere etwas besser.
 

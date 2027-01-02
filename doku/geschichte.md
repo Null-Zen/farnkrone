@@ -391,7 +391,7 @@ Kaum Kämpfe, dafür die lebendigste Umgebung des Spiels.
 **Orte**
 
 - **Die Königsbrücke.** Türme, Banner, Fackeln, unten blaues Wasser. Heute ein Empfang mit Blüten.
-- **Der Stirnmarkt.** Der große Platz: Gaukler, Glücksbringer aus Horn, Kinder auf Schultern. *Gegner:* **Kuni** im Schauturnier, mit Holzschwertern. Sie gewinnt oder verliert, aber sie lacht nicht. Auf Josts Blick hin sagt sie: „Man kümmert sich darum.“
+- **Der Stirnmarkt.** Der große Platz: Gaukler, Glücksbringer aus Horn, Kinder auf Schultern. *Gegner:* **Kuni** im Schauturnier, mit Holzschwertern. Sie gewinnt oder verliert, aber sie lacht nicht. Auf Josts Blick hin sagt sie: „Man kümmert sich darum.“ Den Rundumschlag zeigt sie ihm trotzdem.
 - **Liedgasse und Atemgasse.** Krumme Gassen voller Wäsche, die sich zweimal in der Minute bläht.
 - **Der Abendturm.** Bruder Odo läutet barfuß, um die Glocken zu spüren. Er summt eine Zeile zu viel: „Wer auf deinem Rücken schweigt …“ Dann: „Weiter geht es nicht. Also, weiter durfte es nicht gehen.“
 - **Die Hörnerburg.** Ein Festsaal, durch dessen Wand eine bewachsene Felsnadel bricht.
@@ -419,13 +419,13 @@ Der Spieler hat nur ein Wort zur Auswahl: *Ja.*
 
 „Ohne anzuhalten“, sagt die Kanzlerin laut für alle, „und ohne zu fragen.“ Beides stimmt nicht. Jost hat angehalten, und wer gefragt hat, tauscht jetzt einen Blick mit dem König. Niemand berichtigt es.
 
-Jubel. Ein neuer Mantel, glänzende Rüstung. Über Nacht ist das Glück zurück, die Felder leuchten, alle umarmen sich. Nur die Vögel sind still. Dornfels sieht Josts Gesicht und hört auf zu klatschen.
+Jubel. Ein neuer Mantel, glänzende Rüstung, ein Zweihänder. Über Nacht ist das Glück zurück, die Felder leuchten, alle umarmen sich. Nur die Vögel sind still. Dornfels sieht Josts Gesicht und hört auf zu klatschen.
 
 **Schlussbild:** Jost legt sich mitten auf dem Stirnmarkt in voller Rüstung hin und presst das Ohr aufs Pflaster. Man lacht über ihn. Dann hört er es: ein Herz, tiefer und größer als jedes andere, direkt unter der Stadt.
 
 In der Nacht steht er noch einmal vor der Tür der Hellen Kammer. Durchs Holz riecht es nach Thymian. „Ich komm wieder“, sagt er. „Ich muss erst alle runterholen.“
 
-Am Tor lässt er Mantel und Rüstung liegen. Kuni hat Dienst. Er fragt sie: „Wie viele Hirsche gibt es?“ „Sechs. Weiß doch jeder.“ „Und Till?“ Sie schweigt. Dann dreht sie sich zur Mauer. „Ich hab niemanden gesehen.“
+Am Tor lässt er Mantel und Rüstung liegen. Den Zweihänder behält er. Kuni hat Dienst. Er fragt sie: „Wie viele Hirsche gibt es?“ „Sechs. Weiß doch jeder.“ „Und Till?“ Sie schweigt. Dann dreht sie sich zur Mauer. „Ich hab niemanden gesehen.“
 
 **Erstes Zwischenspiel (der Spieler ist Quendel).** Zwei Minuten in der Hellen Kammer. Man kann sich kaum rühren. Die Augen fallen zu, es klingelt. Der König beginnt eine Geschichte von einem Hirsch, der nicht schlafen konnte. Quendel entdeckt, dass die Glöckchen rund sind. Wie Knöpfe. Am Morgen fehlt eines.
 
