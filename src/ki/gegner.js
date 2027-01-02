@@ -10,7 +10,8 @@
     zuendler: { name: 'Zündler', leben: 54, tempo: 2.3, r: 0.36, schaden: 14, muenze: 0.35 },
     schildner: { name: 'Schildknecht', leben: 92, tempo: 2.2, r: 0.42, schaden: 17, muenze: 0.45 },
     scheuche: { name: 'Vogelscheuche', leben: 105, tempo: 0, r: 0.4, schaden: 11, muenze: 0.45, steht: true },
-    puppe: { name: 'Strohpuppe', leben: 130, tempo: 0, r: 0.38, schaden: 0, muenze: 0 },   // nur auf dem Übungsplatz: hält still, lässt sich aber umwerfen
+    puppe: { name: 'Strohpuppe', leben: 130, tempo: 0, r: 0.38, schaden: 0, muenze: 0 },   // auf dem Übungsplatz und auf der Farnlichtung: hält still, lässt sich aber umwerfen
+    ritter: { name: 'Ritter Dornfels', leben: 800, tempo: 2.3, r: 0.4, schaden: 0, muenze: 0, stur: true },   // Dornfels übt im Prolog mit Jost. Er lässt sich nicht unterbrechen, schlägt mit dem Stock und tut keinem weh
     zoellner: { name: 'Der Zöllner', titel: 'Hier kommt keiner umsonst durch', leben: 2000, tempo: 2.1, r: 0.75, schaden: 15, gross: true },
     dornfels: { name: 'Ritter Dornfels', titel: 'Hüter der Grenzbrücke', leben: 5600, tempo: 2.9, r: 0.55, schaden: 14, gross: true },
     hasso: { name: 'Hasso Schlinge', titel: 'Fängt alles, was Geld bringt', leben: 2000, tempo: 2.8, r: 0.5, schaden: 11, gross: true }
@@ -37,12 +38,12 @@
 
   const TUN = {
     // Umkreist dich im Rudel und springt dann. Nach dem Sprung steht er kurz still
-    // Flink: Einem Stich springt er zur Seite aus, danach eine Weile nicht mehr. Wer sich gerade duckt, springt oder ausruht, kann das nicht. Bisher nur auf dem Übungsplatz
+    // Flink: Einem Stich springt er zur Seite aus, danach eine Weile nicht mehr. Wer sich gerade duckt, springt oder ausruht, kann das nicht. In der Reise gilt das nicht (S.technik)
     wolf(S, L, e, h, d, K) {
       if (e.zu === 'weicht') { R.schieben(S, L, e, Math.cos(e.w) * FLINK.tempo * DT, Math.sin(e.w) * FLINK.tempo * DT, e.r); e.geht = true; if (e.t <= 0) setzen(e, 'lauf', 0); return; }
       if (S.technik && e.zu === 'lauf' && !(e.flink > S.zeit)) { const s = gestochen(S, e, h); if (s) { e.flink = S.zeit + FLINK.pause / DT; e.w = h.hiebw + s * Math.PI / 2; setzen(e, 'weicht', FLINK.dauer); K.melden(S, { a: 'weicht', x: e.x, y: e.y }); return; } }
       if (e.zu === 'duckt') { const m = eigene(S, e); if (e.t > 0.2) { e.w = zum(e, h); if (m) m.w = e.w; } if (e.t <= 0) { weg(S, e); setzen(e, 'sturm', 0.27); e.traf = 0; K.melden(S, { a: 'sprung', x: e.x, y: e.y }); } return; }
-      if (e.zu === 'sturm') { const b = rasen(S, L, e, h, 15.5, K, 'wolf'); if (b >= 0) K.prallen(S, e, 0.9); else if (e.t <= 0) setzen(e, 'schlag', 0.55); return; }
+      if (e.zu === 'sturm') { const b = rasen(S, L, e, h, 15.5, K, 'wolf'); if (b >= 0 && e.zu === 'sturm') K.prallen(S, e, 0.9); else if (e.t <= 0) setzen(e, 'schlag', 0.55); return; }
       if (e.zu === 'schlag') { if (e.t <= 0) fertig(S, e, 1.1, 2.2); return; }
       const w = zum(e, h); if (e.cd <= 0 && d > 1.6 && d < 4.4 && darf(S) && R.sieht(S, L, e, h) && passt(S, L, e, w)) { e.w = w; setzen(e, 'duckt', 0.55); marke(S, e, { art: 'linie', w, l: 4.4, breit: 0.85, dauer: 0.55, flaeche: true }); return; }
       if (d < 1.8) { weichen(S, L, e, h, e.tempo * 0.8); return; }
@@ -75,7 +76,7 @@
     // Der Schild hält Hiebe von vorn ab. Er rennt damit an und ist benommen, wenn er gegen etwas prallt
     schildner(S, L, e, h, d, K) {
       if (e.zu === 'duckt') { const m = eigene(S, e); if (e.t > 0.25) { drehen(e, zum(e, h), 9); if (m) m.w = e.w; } if (e.t <= 0) { weg(S, e); setzen(e, 'sturm', 0.42); e.traf = 0; K.melden(S, { a: 'sturm', x: e.x, y: e.y }); } return; }
-      if (e.zu === 'sturm') { const b = rasen(S, L, e, h, 11, K, 'schildner'); if (b >= 0) K.prallen(S, e, 1.7); else if (e.t <= 0) { setzen(e, 'schlag', 0.8); e.offen = Math.max(e.offen, 0.8); } return; }
+      if (e.zu === 'sturm') { const b = rasen(S, L, e, h, 11, K, 'schildner'); if (b >= 0 && e.zu === 'sturm') K.prallen(S, e, 1.7); else if (e.t <= 0) { setzen(e, 'schlag', 0.8); e.offen = Math.max(e.offen, 0.8); } return; }
       if (e.zu === 'schlag') { if (e.t <= 0) fertig(S, e, 1, 1.8); return; }
       if (e.cd <= 0 && d < 4.6 && darf(S) && R.sieht(S, L, e, h) && Math.abs(R.winkel(zum(e, h), e.w)) < 0.6) { setzen(e, 'duckt', 0.7); marke(S, e, { art: 'linie', w: e.w, l: 4.9, breit: 1.1, dauer: 0.7, flaeche: true }); return; }
       if (d > 1.7) { const w = e.w; gehen(S, L, e, h); e.w = w; } drehen(e, zum(e, h), 3.4);   // dreht sich langsam: von hinten ist er offen
@@ -86,6 +87,14 @@
       e.w = zum(e, h); if (e.cd <= 0 && imBild(S, e)) { setzen(e, 'holt', 0.8); marke(S, e, { art: 'kreis', r: 1, dauer: 0.8 }); }
     },
     puppe(S, L, e) { e.w = Math.PI / 2; },
+    // Holt weit aus und schubst nur. So lernt man, was Rot bedeutet. Bis der Schild einmal gehalten hat, bleibt er außer Reichweite des Wuchthiebs,
+    // wartet, bis Jost stehen bleibt, und schlägt mit dem langen Ende zu. Rennt Jost nur herum, schlägt er irgendwann trotzdem
+    ritter(S, L, e, h, d, K) {
+      const lang = e.hielt ? 2.5 : 3.5; if (e.zu === 'holt') { if (e.t <= 0) { if (imBogen(e, h, lang + 0.1, 1.25) && h.sicher <= 0) { if (!K.schild(S, L, 1, e)) e.hielt = 1; else { e.traf = 1; K.stossen(S, L, e, 3, 8); K.melden(S, { a: 'klaps', x: h.x, y: h.y }); } } K.melden(S, { a: 'hieb', x: e.x, y: e.y, w: e.w, r: lang }); weg(S, e); setzen(e, 'schlag', 0.8); } return; }
+      if (e.zu === 'schlag') { if (e.t <= 0) { fertig(S, e, 0.6, 1.1); e.geduld = 0; } return; }
+      const bereit = e.hielt ? d < 2 : d < 3.4 && (h.kraft > 0.15 || (e.geduld = (e.geduld || 0) + DT) > 5); if (bereit && e.cd <= 0) { e.w = zum(e, h); setzen(e, 'holt', 0.9); marke(S, e, { art: 'bogen', r: lang, w: e.w, halb: 1.2, dauer: 0.9 }); return; }
+      if (d > (e.hielt ? 1.5 : 3.25)) gehen(S, L, e, h); else if (!e.hielt && d < 3) weichen(S, L, e, h, e.tempo); else drehen(e, zum(e, h), 7);
+    },
     // Langsam und wuchtig: Rundschlag mit dem Schlagbaum, lange Schläge nach vorn, Münzsäcke von oben
     zoellner(S, L, e, h, d, K) {
       if (e.zu === 'erwacht') { if (e.t <= 0) fertig(S, e, 0.4, 0.5); return; }

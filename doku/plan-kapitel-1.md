@@ -55,9 +55,9 @@ Gaben verändern, was Josts Schläge bewirken. Techniken verändern, **wie er k�
 | Was | Wann | Was es tut |
 |---|---|---|
 | **Stich** | von Anfang an | Der Schlag nach dem Dash. Trifft hart, aber nur, wer genau davor steht |
-| **Ausholen** | Prolog, beim Üben mit Dornfels | Wer steht, lädt einen Wuchthieb. Kann Jost danach immer |
+| **Ausholen** | Prolog, beim Üben mit Dornfels | Wer steht, lädt einen Wuchthieb. Kann Jost danach immer. Mit Schwert und Schild deckt er sich dabei nach vorn: Ist der Ring golden, hält der Schild einen Treffer ab |
 | **Rundumschlag** | Kapitel 3, von Kuni beim Schauturnier | Ersetzt den Stich. Trifft alle rundum, jeden schwächer |
-| **Zweihänder** | Ende von Kapitel 3, zum Ritterschlag | Zweite Waffe: reicht weiter, trifft härter, schlägt langsamer |
+| **Zweihänder** | Ende von Kapitel 3, zum Ritterschlag | Zweite Waffe: reicht weiter, trifft härter, schlägt langsamer und schützt nicht |
 | **Rempler** | Kapitel 6 | Ersetzt den Stich. Der Dash wirft Gegner um |
 
 - **Nach dem Dash trägt man eines von dreien:** Stich, Rundumschlag oder Rempler. Gewechselt wird wie bei den Gaben an der Rastlinde und an Brunnen.
@@ -204,7 +204,14 @@ Vier Etappen. Jede ist auf dem Handy spielbar und beantwortet eine Frage. Die he
 - **Einzelne Wilderer** schon auf den letzten beiden Plätzen, als Vorboten von Hasso.
 - **Verschnaufen:** Jeder gewonnene Kampf heilt 25 Leben, denn Brunnen gibt es auf dem Steig nicht.
 - **Die Herzkirsche** dieses Kapitels liegt schon hier, auf der Lichtung.
-- **Der Prolog fehlt noch.** Deshalb beginnt Jost mit Quendel am Nackensteig, und Dornfels spricht nur als Erinnerung.
+
+**Etappe 3, der Prolog, ist gebaut.** Abweichungen vom Plan:
+
+- **Kürzer:** Der Testspieler ist nach dreieinhalb Minuten durch, Menschen brauchen länger. Geplant waren 25 Minuten. Tee und Kuchen fehlen, die Gans und die zwei Herzen sind geblieben.
+- **Dornfels zeigt den ganzen Kampf:** zuschlagen, Dash und Stich, Ausholen, Schild. Jeder Schritt geht erst weiter, wenn Jost ihn einmal getan hat. Am Ende übt Dornfels selbst mit ihm und gibt auf, bevor es ernst wird.
+- **Niemand muss reden:** Marit, der Nachbar, das Kind und der Spielmann sprechen Jost im Vorbeigehen an. Nur Marit verpasst man nicht.
+- **Verliert Jost am Abend,** beginnt der Kampf dort sofort neu. Die Rastlinde kennt er noch nicht.
+- **Der Auftrag** fällt an der Birkenwurzel. Am Nackensteig erinnert sich Jost nur noch an einen Satz daraus.
 
 **Etappe 2 ist gebaut.** Am nächsten Morgen hat Quendel die Glücksfunde gefressen, und von der Linde führen drei Wege weg. Oben liegen ein gewürfelter Waldplatz und Wildas Hochsitz, unten noch ein Waldplatz, der Ohrenbach und Gesas Haus. Erst danach öffnet sich der mittlere Weg zur Köhlerlichtung und zu Hasso. Abweichungen vom Plan:
 

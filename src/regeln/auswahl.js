@@ -6,7 +6,11 @@
   // Die Geschichte der Reihe nach: was nach jedem Ort gesagt ist und was sich geändert hat. Wer springt, hat alles davor erlebt und nichts verpasst
   // fund: Dort hat Quendel etwas freigescharrt. tun: was sonst bleibt
   const FOLGE = [
-    { ort: 'fuss', gesehen: ['auftrag', 'kommst', 'knopf', 'halt'], tun: S => { S.g.knoepfe--; } },
+    { ort: 'farn', gesehen: ['morgens', 'stroh', 'hindurch', 'steh', 'gretes', 'schild', 'haelt', 'kratzer', 'los'], tun: S => { S.technik.ausholen = true; } },
+    { ort: 'schulterau', gesehen: ['horchtag', 'mutter', 'gans', 'feder', 'gefangen', 'hinlegen', 'herz', 'herz2', 'gehoert'] },
+    { ort: 'abend', gesehen: ['saite', 'bebt', 'birke', 'woelfe', 'vorbei'] },
+    { ort: 'wurzel', gesehen: ['bein', 'kalb', 'blass', 'auftrag', 'schal'] },
+    { ort: 'fuss', gesehen: ['erinnert', 'kommst', 'knopf', 'halt'], tun: S => { S.g.knoepfe--; } },
     { ort: 'wald1', fund: true, gesehen: ['was', 'name'] },
     { ort: 'hang', fund: true, gesehen: ['spur', 'pfad'], tun: S => { S.g.offen = true; } },
     { ort: 'lichtung', gesehen: ['kirschen', 'busch', 'kirsche'], tun: S => { S.g.kirsche = true; S.held.voll += Ge().WERTE.kirsche; } },
@@ -26,6 +30,7 @@
   ];
   // Kennung: [Aufschrift, Ort, mehr]. gaben: So viele hat man auf der Reise bis dorthin etwa bekommen
   const ABSCHNITTE = [
+    { name: 'Prolog', ziele: { farn: ['Farnlichtung', 'farn'], schulterau: ['Schulterau', 'schulterau'], abend: ['Der Abend', 'abend'], wurzel: ['Birkenwurzel', 'wurzel'] } },
     { name: 'Erster Tag', ziele: { nackensteig: ['Nackensteig', 'fuss'], hang: ['Rutschhang', 'hang'], steg: ['Birkensteg', 'steg'], kamm: ['Kamm', 'kamm'], linde: ['Rastlinde', 'linde'] } },
     { name: 'Zweiter Tag', ziele: { morgen: ['Der Morgen', 'linde', { tag: 2 }], hochsitz: ['Hochsitz', 'hochsitz'], ohrenbach: ['Ohrenbach', 'ohrenbach'], koehler: ['Köhler', 'koehler1'] } },
     { name: 'Bosskämpfe', ziele: { hasso: ['Hasso Schlinge', 'koehler2', { boss: true }], zoellner: ['Der Zöllner', 5, { boss: true, gaben: 4 }], dornfels: ['Ritter Dornfels', 11, { boss: true, gaben: 7 }] } }

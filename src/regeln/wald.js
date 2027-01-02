@@ -10,6 +10,7 @@
     heuballen: { r: 0.72, hoch: true }, garbe: { r: 0.34 }, zaun0: { r: 0.16, l: 1.35 }, zaun1: { r: 0.16, l: 1.2, laengs: true }, karren: { r: 0.62, l: 0.7, hoch: true },
     grenzstein: { r: 0.55, hoch: true, bruch: true }, lagerfeuer: { r: 0.5 }, zelt: { r: 1.05, hoch: true }, brunnen: { r: 0.72 }, haendler: { r: 0.4 },
     hochsitz: { r: 0.7, hoch: true }, gesahaus: { r: 1.05, l: 0.85, hoch: true }, gesastuhl: { r: 0.42, still: true }, ohr: { r: 1.9, l: 1.5, still: true }, meiler: { r: 1.02, hoch: true }, netz: { r: 0.2, l: 0.6 },
+    haus0: { r: 1.05, l: 0.75, hoch: true }, haus1: { r: 1.05, l: 0.5, hoch: true }, festbaum: { r: 0.3 }, tafel: { r: 0.36, l: 0.8 }, altbirke: { r: 0.42, hoch: true, still: true }, birkenstamm: { r: 0.5, l: 2.3, still: true }, grete: { r: 0.45, l: 0.6, still: true },
     rastlinde: { r: 1.55, hoch: true }, eimer: { r: 0.3 }, bank: { r: 0.3, l: 0.6 }, kirschbusch: { r: 0.62 }
   };
   // Was auf einem Kampfplatz steht. p: Platz, an(art, x, y) stellt etwas relativ zur Mitte auf und gibt zurück, ob dort Platz war
@@ -31,6 +32,7 @@
   const LAENDER = { wald: ['riese', 'steinring', 'windbruch', 'ruine', 'birken', 'pilze', 'tuempel', 'furt'], korn: ['heu', 'zaun', 'ernte', 'steinring', 'tuempel', 'heu', 'ernte'] };
   // Die festen Orte der Geschichte sehen immer gleich aus. dinge: [Art, x, y] von der Mitte aus. flach: liegt nur da, steht nicht im Weg
   const FEST = {
+    farn: { name: 'Die Farnlichtung', saat: 41, rx: 9.4, ry: 5.3, steig: true, farn: true, dinge: [['lagerfeuer', -4.9, -1.5], ['bank', -6.4, 0.9], ['grete', 5, -1.9], ['stumpf', 6.4, 2.3], ['stein0', -2.6, 3.4], ['birke', 2.2, -4], ['riesenpilz', -2.4, -3.6]] },
     fuss: { name: 'Der Nackensteig', saat: 11, rx: 10.8, ry: 4.9, steig: true, dinge: [['stamm0', -0.6, -3.1], ['stumpf', 5.2, 2.5], ['stein0', -5.6, 2.9], ['birke', 7.2, -2.6], ['birke', -6.6, -2.6], ['riesenpilz', 2.6, 3.1]] },
     hang: { name: 'Der rutschende Hang', saat: 12, rx: 11.8, ry: 6.9, steig: true, geheim: 1, dinge: [['findling0', 3.4, -2.7], ['findling1', -3.9, 2.5], ['stumpf', -6.2, -3], ['stumpf', 6.6, 2.9], ['birke', -1.2, -4.9]] },
     lichtung: { name: 'Die Kirschlichtung', saat: 13, rx: 7.6, ry: 5, steig: true, dinge: [['kirschbusch', 2.6, -0.9], ['stein0', -2.2, 2.6], ['birke', 4.9, 2.4], ['riesenpilz', -3.8, -2.6]] },
@@ -44,6 +46,9 @@
     quelle: { name: 'Die Moosquelle', saat: 25, rx: 7.2, ry: 4.8, steig: true, brunnen: [1.4, -1.3], dinge: [['brunnen', 1.4, -1.3], ['findling1', -3.9, -2], ['riesenpilz', 4.3, 1.5], ['stein0', -2.6, 2.6]] },
     koehler2: { name: 'Hassos Versteck', saat: 26, rx: 12.2, ry: 7.2, dinge: [['meiler', -5.2, 2.6], ['meiler', 5.8, -3], ['netz', -4.6, -4.2], ['netz', 5, 4.1], ['stumpf', 8.4, 1.4]] }
   };
+  // Schulterau gibt es dreimal: am Tag, am Abend und in der Nacht. Alles steht am selben Platz
+  const DORF = { saat: 42, rx: 12.8, ry: 7.2, dinge: [['haus0', -7.6, -4.3], ['haus1', -2.6, -5.1], ['haus0', 2.6, -5.2], ['brunnen', -1.4, -2.2], ['festbaum', 1.6, -0.5], ['tafel', -4.2, 2.6], ['altbirke', 9, -2.6], ['birkenstamm', 6, -2.6], ['stein0', 4.6, 4.6], ['birke', -9.4, 2.8]] };
+  for (const [id, name] of [['schulterau', 'Schulterau'], ['abend', 'Der Abend in Schulterau'], ['wurzel', 'Die Birkenwurzel']]) FEST[id] = Object.assign({ name }, DORF);
   // Der Übungsplatz gehört zu keinem der beiden Spiele. Rundum steht genug, wogegen Gegner prallen können
   FEST.uebung = { name: 'Der Übungsplatz', saat: 31, rx: 11.4, ry: 6.7, dinge: [['heuballen', -4.6, -3.1], ['heuballen', 5.4, 3], ['menhir0', 1.2, -3.6], ['findling1', 7.4, -2.2], ['stumpf', -6.4, 2.6], ['zaun0', -1.6, 4.1], ['zaun0', 4.2, -4.6], ['garbe', -7.6, -1.5], ['birke', -2.2, -4.7], ['birke', 8.6, 1.6], ['stein0', 1.4, 3.9]] };
   // Umrisse der Plätze: ein bis drei Rundungen, die ineinanderlaufen. [x, y, Breite, Höhe] als Anteil von rx und ry
@@ -78,7 +83,7 @@
     wege.forEach((linie, nr) => linie.forEach(([x, y], i) => { const halb = nr ? 1.75 : 2, w = halb + Math.sin(i * 0.23 + r.wellig[0]) * 0.25 + Math.sin(i * 0.61 + r.wellig[1]) * 0.15, R = halb + 2.2; for (let b = Math.max(0, Math.floor((y - R) * F)); b < Math.min(fh, (y + R) * F); b++) for (let a = Math.max(0, Math.floor((x - R) * F)); a < Math.min(fb, (x + R) * F); a++) { const q = b * fb + a, d = Math.hypot((a + 0.5) / F - x, (b + 0.5) / F - y); if (w - d > wert[q]) wert[q] = w - d; if (d + 0.3 < spur[q] && !(fester && nr && nr - 1 === fester.geheim)) spur[q] = d + 0.3; } }));
     for (let b = 0; b < fh; b++) for (let a = 0; a < fb; a++) { const v = platz((a + 0.5) / F, (b + 0.5) / F), q = b * fb + a, d = Math.max(0, 1.6 - Math.abs(v - wert[q])) / 1.6; wert[q] = Math.max(v, wert[q]) + d * d * 0.4; }
     const land = new Uint8Array(fb * fh); for (let q = 0; q < land.length; q++) land[q] = wert[q] > 0 ? 1 : 0;
-    const L = { saat, nr: k.nr, art: k.art, land: k.land, breit, hoch, fb, fh, F, raum: r, raeume: [r], objekte, bruecken, furten, wege, themen: {}, sperren: { alle: [], hinten: [], vorn: [], geheim: [] }, tueren: [], steig: !!(fester && fester.steig), flach: [] }; L.rand = abstaende(fb, fh, land);
+    const L = { saat, nr: k.nr, art: k.art, land: k.land, breit, hoch, fb, fh, F, raum: r, raeume: [r], objekte, bruecken, furten, wege, themen: {}, sperren: { alle: [], hinten: [], vorn: [], geheim: [] }, tueren: [], steig: !!(fester && fester.steig), farn: !!(fester && fester.farn), flach: [] }; L.rand = abstaende(fb, fh, land);
 
     // Tore: Wo Wege den Platz verlassen, stehen Dornen an seinem Rand entlang. Der Eingang bleibt danach zu
     const aussen = []; wege.forEach((linie, nr) => { const l = nr ? linie : linie.slice().reverse(), i = l.findIndex(q => platz(q[0], q[1]) < -0.7), tor = { x: l[i][0], y: l[i][1] }; const z = l[Math.min(l.length - 1, i + 3)], davor = l[Math.max(0, i - 5)], tuer = { x: z[0], y: z[1], tor, davor: { x: davor[0] + (nr ? -0.6 : 0.6), y: davor[1] } }; aussen.push({ nr: nr - 1, l, ab: Math.min(l.length - 1, i + 3) }); if (nr) L.tueren.push(tuer); else { L.eingang = tuer; L.start = { x: tuer.davor.x, y: tuer.davor.y }; r.tor = tor; } });

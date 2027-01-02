@@ -1,13 +1,13 @@
 // Quendel, das Hirschkalb. S.q = { x, y, w, tut, t, dann, ziel, geht, klemmt, springt }
 // Kein Gegner trifft es, es versperrt niemandem den Weg, und es bleibt nie hängen: Klemmt es, springt es einfach darüber.
-// tut: bockt | folgt | vor (läuft voraus) | versteckt | sucht | scharrt | frisst | droht | schnuppert | genießt | schlaeft | bett | huepft | schaut | nickt (läuft auf die Brücke) | döst | stöbert (am Eimer, bei Gesa) | lauscht (am Ohrenbach)
+// tut: fort (im Prolog, bevor Jost es findet) | bockt | folgt | vor (läuft voraus) | versteckt | sucht | scharrt | frisst | droht | schnuppert | genießt | schlaeft | bett | huepft | schaut | nickt (läuft auf die Brücke) | döst | stöbert (am Eimer, bei Gesa) | lauscht (am Ohrenbach)
 (function (G) {
   'use strict';
   const { zahl, waehle } = G.Zufall, R = G.Raum, DT = 1 / 60, TEMPO = 4.7, EILIG = 6.4;
   const tun = (q, was, t) => { q.tut = was; q.t = t; q.dann = null; }, zum = (a, b) => Math.atan2(b.y - a.y, b.x - a.x);
   function setzen(S, L, von) {
     const h = S.held, r = L.raum, hinten = h.w === 0 ? -1 : 1, q = S.q = { x: h.x + hinten * 0.9, y: h.y + 0.35, w: h.w, tut: 'folgt', t: 0, dann: null, ziel: null, geht: false, klemmt: 0, springt: 0, ruht: 0 };
-    if (S.g.ort === 'fuss' && von === null) { q.tut = 'bockt'; q.x = r.mx - 5.2; q.y = r.my + 0.9; q.w = 0; }
+    if (G.Prolog.ORTE.includes(S.g.ort) && !S.g.gesehen.kalb) { q.tut = 'fort'; return; } if (S.g.ort === 'fuss' && (von === null || von === 'wurzel')) { q.tut = 'bockt'; q.x = r.mx - 5.2; q.y = r.my + 0.9; q.w = 0; }
     if (von === 'moos') { q.x = h.x - 1.1; q.y = h.y + 0.5; q.w = 0; q.tut = 'schaut'; q.t = 2.6; }
     if (S.stand === 'kampf') { q.tut = 'versteckt'; q.ziel = versteck(S, L); }
   }
@@ -20,6 +20,7 @@
     q.klemmt = Math.hypot(q.x - x, q.y - y) < v * 0.3 ? q.klemmt + DT : Math.max(0, q.klemmt - DT * 2); if (q.klemmt > 0.45) { q.klemmt = 0; q.springt = 0.5; }
   }
   const TUN = {
+    fort() {},
     bockt(S, L, q, h) { q.w += R.winkel(zum(q, h), q.w) * 0.1; },
     // Läuft hinter dem Knappen her und macht seinen Gang nach. Steht er still, kommt es näher
     folgt(S, L, q, h) {
@@ -49,7 +50,7 @@
   G.Quendel = {
     TUN, tun, setzen,
     schritt(S, L, K) {
-      const q = S.q, h = S.held; q.geht = false; if (h.geht || h.sprint > 0) h.kniet = false; if (S.stand === 'kampf' && q.tut !== 'versteckt') { tun(q, 'versteckt', 0); q.ziel = versteck(S, L); } if (S.stand === 'offen' && ['versteckt', 'sucht'].includes(q.tut)) tun(q, 'folgt', 0);
+      const q = S.q, h = S.held; q.geht = false; if (h.geht || h.sprint > 0) h.kniet = false; if (q.tut === 'fort') { q.x = h.x; q.y = h.y; return; } if (S.stand === 'kampf' && q.tut !== 'versteckt') { tun(q, 'versteckt', 0); q.ziel = versteck(S, L); } if (S.stand === 'offen' && ['versteckt', 'sucht'].includes(q.tut)) tun(q, 'folgt', 0);
       if (q.t > 0) { q.t -= DT; if (q.t <= 0) { q.t = 0; tun(q, q.dann || 'folgt', 0); } } q.angst = false; TUN[q.tut](S, L, q, h, K);
     },
     // Kleine Eigenheiten, damit auf keinem Weg lange nichts geschieht

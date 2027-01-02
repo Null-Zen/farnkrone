@@ -5,7 +5,7 @@
   const { waehle } = G.Zufall, DT = G.Kampf.DT, W = G.Kampf.WERK, FEST = G.Wald.FEST.uebung;
   // Jede Zeile des Fensters: Name und was zur Wahl steht, je [Aufschrift, was es bedeutet]
   const WAHL = {
-    waffe: { name: 'Waffe', werte: { schwert: ['Schwert', 'Schnell und beweglich: zwei Hiebe, dann der Abschluss.'], zwei: ['Zweihänder', 'Trifft härter und <b>einen halben Schritt</b> weiter. Dafür schlägt er langsam und bremst dich.'] } },
+    waffe: { name: 'Waffe', werte: { schwert: ['Schwert', 'Schnell und beweglich. Beim Ausholen fängt der <b>Schild</b> einen Treffer von vorn ab, sobald der Ring golden ist.'], zwei: ['Zweihänder', 'Trifft härter und <b>einen halben Schritt</b> weiter. Dafür schlägt er langsam, bremst dich und schützt nicht.'] } },
     dash: { name: 'Nach dem Dash', werte: { stich: ['Stich', 'Der nächste Schlag trifft <b>hart</b>, aber schmal. Wölfe weichen aus, wenn sie ihn <b>kommen sehen</b>.'], rund: ['Rundumschlag', 'Der nächste Schlag trifft <b>alle rundum</b>, dafür jeden schwächer als ein Stich.'], rempler: ['Rempler', 'Der Dash wirft Gegner um. Am Boden nehmen sie <b>doppelten</b> Schaden.'] } },
     stossen: { name: 'Stoßen', werte: { aus: ['Aus', 'Schwere Schläge schieben Gegner nur ein Stück.'], an: ['An', 'Schwere Schläge schleudern Gegner fort. Prallen sie gegen etwas oder jemanden, sind sie <b>benommen</b>.'] } },
     ausholen: { name: 'Ausholen', werte: { aus: ['Aus', 'Jost schlägt auch im Stehen schnell zu.'], an: ['An', 'Stehst du, lädt Jost einen <b>Wuchthieb</b>. Läufst du los, hält er, bis der goldene Ring leer ist.'] } },

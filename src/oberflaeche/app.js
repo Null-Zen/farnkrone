@@ -56,7 +56,7 @@
     },
     // Der Übungsplatz. uebung: das Fenster mit den Schaltern, ueben: los oder weiter, stellen: ein Schalter
     uebung() { oeffnen('uebung'); },
-    ueben() { if (uebt()) { TATEN.weiter(); return; } A.spielt = 'uebung'; A.uebung = G.Uebung.neu(G.Uebung.einstellungen(A.stand.optionen.uebung), wuerfeln()); A.meldung = ''; geholt = false; angekommen(); speichern(); oeffnen(null); },
+    ueben() { if (uebt()) { TATEN.weiter(); return; } A.spielt = 'uebung'; A.uebung = G.Uebung.neu(G.Uebung.einstellungen(A.stand.optionen.uebung), wuerfeln()); A.meldung = ''; geholt = gehalten = false; angekommen(); speichern(); oeffnen(null); },
     stellen(was, wert) { const e = A.stand.optionen.uebung = G.Uebung.einstellungen(Object.assign({}, A.stand.optionen.uebung, { [was]: wert })); if (uebt()) G.Uebung.stellen(A.uebung, e); speichern(); oeffnen(A.ansicht); },
     titel() { if (uebt()) { A.uebung = null; A.spielt = 'geschichte'; } if (A.stand.lauf && A.stand.lauf.phase === 'ende') A.stand.lauf = null; if (!S()) A.spielt = A.stand.geschichte || !A.stand.lauf ? 'geschichte' : 'reise'; speichern(); G.Wirkung.zuruecksetzen(); G.Leinwand.neueSicht(); schaukasten = null; oeffnen('titel'); }, regeln() { vorher = A.ansicht; oeffnen('regeln'); }, zurueck() { oeffnen(vorher); },
     urteil(frage, antwort) { if (A.ansicht === 'bericht') { Aw.urteilen(E.id, frage, antwort); packen(); return; } Aw.urteilen(A.letzte, frage, antwort); oeffnen('ende'); },
@@ -87,6 +87,8 @@
   function lernen(s, ein) {
     const g = A.stand.gelernt, h = s.held; if (s.rede && !(ein.x || ein.y)) return;
     if (!g.laufen) { if (ein.x || ein.y) { if (!gelaufen) gelaufen = s.zeit; if (s.zeit - gelaufen > 50) { g.laufen = true; A.ansage = ''; gelaufen = 0; } } else if (!gelaufen) sagen('Leg einen Finger auf und zieh, um zu laufen.', 1); return; }
+    // Im Prolog sagt Dornfels, was zu tun ist. Unten steht es noch einmal in einem Satz
+    if (s.g && G.Prolog.ORTE.includes(s.g.ort)) { if (h.sprint > 0) g.sprint = true; const t = G.Prolog.hinweis(s); if (t && A.ansageT <= 0.5) sagen(t, 1); return; }
     if (s.g && !s.g.gesehen.knopf) { if (s.g.gesehen.kommst && !s.rede) sagen('Lauf zurück zu dem Kalb.', 1); return; }
     if (!g.sprint) { if (h.sprint > 0) { g.sprint = true; sagen('Gut. Dein Schwert schlägt von selbst zu.', 3); } else sagen('Tipp dabei mit einem zweiten Finger: Dash.', 1); return; }
     if (s.g) { lernenGeschichte(s, g, h); return; } if (s.uebung) { if (!geholt && !(h.kraft > 0) && s.technik.ausholen && s.gegner.length && A.ansageT <= 0.5) sagen('Bleib stehen: Dann holt Jost aus.', 1); return; }
@@ -95,7 +97,7 @@
     if (!g.ruf && h.ruf >= 100 && s.stand === 'kampf' && A.ansageT <= 0.5) sagen('Dein Ruf ist bereit. Tipp unten rechts auf den Knopf.', 1);
   }
   // Auf dem Übungsplatz: Ausholen sieht man nicht, bevor man es einmal getan hat
-  let geholt = false;
+  let geholt = false, gehalten = false;
   const BLEIB = 'Bleib stehen, dann kommt Quendel zu dir.';
   function lernenGeschichte(s, g, h) {
     const k = s.g; if (h.kniet) { g.kalb = true; if (A.ansage === BLEIB) A.ansageT = 0.01; } if (A.ansageT > 0.5) return; if (h.fest > 0 && !g.schlinge) { if (h.sprint > 0) g.schlinge = true; else sagen('Du hängst in einer Schlinge. Ein Dash reißt dich los.', 1); return; } if (s.rede) return;
@@ -108,7 +110,7 @@
   }
   function ansagen(l, s) {
     const g = A.stand.gelernt, N = G.KI.gegner.ARTEN;
-    for (const e of l) { if (e.a === 'geschafft' && s.uebung) sagen(`Geschafft in ${e.zeit.toFixed(1).replace('.', ',')} Sekunden, ${e.treffer ? e.treffer === 1 ? 'ein Treffer ging durch' : e.treffer + ' Treffer gingen durch' : 'ohne einen Kratzer'}.`, 2.4); if (e.a === 'geladen' && !geholt) { geholt = true; sagen('Aufgeladen! Läufst du los, hält es, bis der Ring leer ist.', 3.2); } if (e.a === 'umgefallen') sagen('Aufstehen, Staub abklopfen, noch einmal.', 2.2); if (e.a === 'boss') G.Menue.banner(N[e.art].name, N[e.art].titel, true); if (e.a === 'findling' && s.ort.art === 'boss') sagen('Benommen! Jetzt zuschlagen', 2); if (e.a === 'weiter') g.wege = true; if (e.a === 'ruf') g.ruf = true; if (e.a === 'nimmt') g.fund = true; if (e.a === 'schlinge' && e.wer === 'hasso') sagen('Hasso hängt fest! Jetzt zuschlagen', 2); if (e.a === 'frage') g.frage = true; if (e.a === 'wahl') { g.lohn = true; begegnen(s); } }
+    for (const e of l) { if (e.a === 'geschafft' && s.uebung) sagen(`Geschafft in ${e.zeit.toFixed(1).replace('.', ',')} Sekunden, ${e.treffer ? e.treffer === 1 ? 'ein Treffer ging durch' : e.treffer + ' Treffer gingen durch' : 'ohne einen Kratzer'}.`, 2.4); if (e.a === 'geladen' && !geholt) { geholt = true; sagen('Aufgeladen! Läufst du los, hält es, bis der Ring leer ist.', 3.2); } if (e.a === 'geblockt' && !gehalten) { gehalten = true; sagen('Der Schild hat gehalten! Jetzt füllt sich der Ring neu.', 2.6); } if (e.a === 'umgefallen') sagen('Aufstehen, Staub abklopfen, noch einmal.', 2.2); if (e.a === 'boss') G.Menue.banner(N[e.art].name, N[e.art].titel, true); if (e.a === 'findling' && s.ort.art === 'boss') sagen('Benommen! Jetzt zuschlagen', 2); if (e.a === 'weiter') g.wege = true; if (e.a === 'ruf') g.ruf = true; if (e.a === 'nimmt') g.fund = true; if (e.a === 'schlinge' && e.wer === 'hasso') sagen('Hasso hängt fest! Jetzt zuschlagen', 2); if (e.a === 'frage') g.frage = true; if (e.a === 'wahl') { g.lohn = true; begegnen(s); } }
   }
   function schritt() {
     const s = S(), ein = Object.assign(G.Finger.lesen(), { ruf: A.ruf, kaufen: A.kaufen, frage: A.frage, gaben: A.gaben }); A.ruf = A.kaufen = A.frage = A.gaben = false; merken(s); lernen(s, ein); const l = G.Kampf.schritt(s, ein); if (P && reise()) Pr.schritt(P, s, l); else if (E && s.g) Pr.erzaehlt(E, s, l); if (l.length) { G.Wirkung.aus(l, s); ansagen(l, s); }

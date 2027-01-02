@@ -88,7 +88,7 @@ test('Übt man lange und wild, bleibt alles heil: nichts im Gebüsch, keine krum
   for (const waffe of ['schwert', 'zwei']) for (const dash of ['stich', 'rund', 'rempler']) for (const gegner of ['puppen', 'schilde', 'starke', 'gemischt']) spiel({ waffe, dash, stossen: 'an', ausholen: 'an', gegner }, 11);
   const e = Uebung.einstellungen({ gegner: 'gemischt' }); assert.equal(spiel(e, 3), spiel(e, 3));
 });
-test('Geschichte und Reise kennen keine Technik', () => {
-  for (const S of [Kampf.neu(3), G.Geschichte.neu(3)]) { assert.ok(!('technik' in S) && !S.uebung); for (const a of Object.keys(Schwert.SCHLAG)) assert.deepEqual(Schwert.werte(S, a), Schwert.SCHLAG[a]); laufen(S, 120, { x: 1, y: 0, sprint: true }); for (const k of ['kraft', 'still', 'traegt', 'wucht', 'gerempelt']) assert.ok(!S.held[k], k); }
-  const alles = JSON.stringify(Object.values(G.Geschichte.ORTE)); assert.ok(!alles.includes('uebung')); assert.ok(Raum);
+test('Die Reise kennt keine Technik, und der Übungsplatz verändert die Geschichte nicht', () => {
+  const S = Kampf.neu(3); assert.ok(!('technik' in S) && !S.uebung); for (const a of Object.keys(Schwert.SCHLAG)) assert.deepEqual(Schwert.werte(S, a), Schwert.SCHLAG[a]); laufen(S, 120, { x: 1, y: 0, sprint: true }); for (const k of ['kraft', 'still', 'traegt', 'wucht', 'gerempelt']) assert.ok(!S.held[k], k);
+  const T = G.Geschichte.neu(3); assert.ok(!T.uebung); assert.deepEqual(T.technik, { waffe: 'schwert', dash: 'stich', stossen: false, ausholen: false }); const alles = JSON.stringify(Object.values(G.Geschichte.ORTE)); assert.ok(!alles.includes('uebung')); assert.ok(Raum);
 });

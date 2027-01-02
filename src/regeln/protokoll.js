@@ -4,7 +4,7 @@
 //   k     je Wahl: [Sekunde, gunst | stein | brot, wer oder '', [angeboten als Kennung:Rang, bei Stufen mit + dahinter], gewählt, Bedenkzeit in s]
 //   w     je Weg: [Ort, [Belohnungen zur Wahl, ! davor = Hauptmann], genommen]
 //   h     Treffer: [Sekunde, wovon, wie viel, Leben danach, Dashs auf Vorrat]
-//   schlag [Hiebe, Abschlüsse, Stiche, getroffene Gegner, Schläge ins Leere]   prall  wie oft Gegner benommen wurden
+//   schlag [Hiebe, Abschlüsse, Stiche, getroffene Gegner, Schläge ins Leere, Wuchthiebe]   prall  wie oft Gegner benommen wurden
 //   rufe, kauf [Waren]            geht  Prozent der Zeit in Bewegung
 //   Am Ende: aus (sieg, tot, auf = aufgegeben), t, rest (Leben), voll, besiegt, wo (Nummer des Ortes), boss (Rest in Prozent), hat (Gaben), kunst, scha (Schaden je Quelle), muenzen, fps
 //   urteil  { schwer: leicht | passt | schwer, karten: klar | gut | wirr }, freiwillig danach angetippt
@@ -16,6 +16,7 @@
 //   schlag, prall, dash, geht, scha, fps  wie oben, im Schaden auch stamm und feuerstein      holz  so viele Gegner trafen die Stämme
 //   kniet Sekunden bei Quendel, tot verlorene Kämpfe, weg [versteckter Pfad gefunden, Kirsche gegessen], rueck Besuche an der Linde
 //   ga    Gaben: [Ort, Sekunde, lehre | wechsel, gewählt, was Jost danach trägt, Bedenkzeit in s]      fr  gestellte Fragen je Person
+//   deck  der Schild: [abgefangene Treffer, davon von Großen, die halb durchgingen]
 //   schl  Schlingen: [Jost trat hinein, Hasso trat hinein]      boss  Hassos Rest in Prozent, je verlorenem Kampf gegen ihn      tag  1 | 2, der Abschnitt
 //   ohne  so viele der ältesten Treffer fehlen, weil die Adresse sonst zu lang würde. Im kopierten Text stehen alle
 //   sprung  von dort aus der Auswahl für die Testphase gestartet, auch bei Reisen (art 2)
@@ -47,15 +48,15 @@
   }
   // ---------- Die Geschichte ----------
   const zehntel = x => Math.round(x * 10) / 10, dabei = S => S.funde.concat(Object.keys(S.gaben)).join('+');
-  const neuErzaehlt = (S, id, nr, fassung) => ({ art: ERZAEHLT, id, nr, f: fassung, saat: S.saat, ab: S.zeit, o: [], k: [], h: [], fu: [], ga: [], boss: [], schl: [0, 0], schlag: [0, 0, 0, 0, 0], prall: 0, holz: 0, dash: 0, lief: 0, kniet: 0, schritte: 0, tot: 0, platz: null, kampf: null, seit: 0 });
+  const neuErzaehlt = (S, id, nr, fassung) => ({ art: ERZAEHLT, id, nr, f: fassung, saat: S.saat, ab: S.zeit, o: [], k: [], h: [], fu: [], ga: [], boss: [], schl: [0, 0], deck: [0, 0], schlag: [0, 0, 0, 0, 0, 0], prall: 0, holz: 0, dash: 0, lief: 0, kniet: 0, schritte: 0, tot: 0, platz: null, kampf: null, seit: 0 });
   const aufenthalt = (P, S) => [P.platz.id, P.platz.ab, zehntel(sek(S) - P.platz.ab), Math.round(P.platz.steht / 60), P.platz.k];
   function erzaehlt(P, S, ereignisse) {
     P.schritte++; const h = S.held, id = S.g.ort; if (h.geht) P.lief++; if (h.kniet) P.kniet++;
     if (!P.platz || P.platz.id !== id) { if (P.platz) dazu(P, 'o', aufenthalt(P, S)); P.platz = { id, ab: sek(S), steht: 0, k: 0 }; } if (!h.geht && h.sprint <= 0) P.platz.steht++;
-    if (S.stand === 'kampf' && !P.kampf) { P.platz.k = 1; P.kampf = { id, ab: sek(S), leben: leben(S), dash: P.dash, besiegt: S.bilanz.besiegt, weh: 0, treffer: 0, dabei: dabei(S) }; }
+    if (S.stand === 'kampf' && !P.kampf && S.warten <= 3) { P.platz.k = 1; P.kampf = { id, ab: sek(S), leben: leben(S), dash: P.dash, besiegt: S.bilanz.besiegt, weh: 0, treffer: 0, dabei: dabei(S) }; }
     let geheilt = 0; for (const e of ereignisse) {
       if (e.a === 'verletzt') { const k = P.kampf; if (k) { k.weh += e.wert; k.treffer++; } dazu(P, 'h', [k ? P.k.length : -1, k ? zehntel(sek(S) - k.ab) : 0, e.was, e.wert, leben(S), h.dashs]); } else if (e.a === 'sprint') P.dash++; else if (e.a === 'prall') P.prall++; else if (e.a === 'schlinge') P.schl[e.wer === 'hasso' ? 1 : 0]++; else if (e.a === 'heilung') geheilt += e.wert;
-      else if (e.a === 'treffer') { if (e.quelle === 'stamm') P.holz++; } else if (e.a === 'schlag') { P.schlag[e.art === 'schluss' ? 1 : e.art === 'stich' ? 2 : 0]++; P.schlag[3] += e.n; if (!e.n) P.schlag[4]++; }
+      else if (e.a === 'treffer') { if (e.quelle === 'stamm') P.holz++; } else if (e.a === 'geblockt') { P.deck[0]++; if (e.schwer) P.deck[1]++; } else if (e.a === 'schlag') { P.schlag[e.art === 'wucht' ? 5 : e.art === 'schluss' ? 1 : e.art === 'stich' ? 2 : 0]++; P.schlag[3] += e.n; if (!e.n) P.schlag[4]++; }
       else if (e.a === 'fund') P.seit = P.seit || sek(S); else if (e.a === 'nimmt') { const o = ereignisse.find(q => q.a === 'versinkt'); dazu(P, 'fu', [id, e.id, o ? o.id : '', zehntel(sek(S) - P.seit)]); P.seit = 0; }
       if (P.kampf && (e.a === 'geschafft' || e.a === 'sinkt')) { const k = P.kampf, sieg = e.a === 'geschafft'; if (!sieg) { P.tot++; const b = S.gegner.find(q => q.art === 'hasso'); if (b) dazu(P, 'boss', Math.max(0, Math.round(b.leben / b.voll * 100))); } dazu(P, 'k', [k.id, k.ab, zehntel(sek(S) - k.ab), sieg ? 1 : 0, k.leben, leben(S) - (sieg ? geheilt : 0), k.weh, k.treffer, P.dash - k.dash, S.bilanz.besiegt - k.besiegt, S.wellen.join('/'), k.dabei]); P.kampf = null; }
     }
@@ -64,12 +65,12 @@
   // Der Stand, wie er gerade ist. Verändert das laufende Protokoll nicht
   function standErzaehlt(P, S, bilder, fassung) {
     const g = S.g, l = { art: ERZAEHLT, id: P.id, nr: P.nr, f: P.f, saat: P.saat, aus: g.fertig ? 'fertig' : 'mitten', tag: g.tag, t: Math.round(S.zeit / 60), wo: g.ort, rest: leben(S), voll: S.held.voll, besiegt: S.bilanz.besiegt, tot: P.tot, hat: dabei(S), weg: [g.offen ? 1 : 0, g.kirsche ? 1 : 0], rueck: g.rueck, kniet: Math.round(P.kniet / 60),
-      scha: Object.fromEntries(Object.entries(S.bilanz.schaden).map(([q, x]) => [q, Math.round(x)])), schlag: P.schlag, prall: P.prall, holz: P.holz, dash: P.dash, geht: Math.round(P.lief / Math.max(1, P.schritte) * 100), o: P.platz ? P.o.concat([aufenthalt(P, S)]) : P.o, k: P.k, h: P.h, fu: P.fu, ga: P.ga, fr: g.fragen, schl: P.schl, boss: P.boss };
+      scha: Object.fromEntries(Object.entries(S.bilanz.schaden).map(([q, x]) => [q, Math.round(x)])), schlag: P.schlag, prall: P.prall, holz: P.holz, dash: P.dash, geht: Math.round(P.lief / Math.max(1, P.schritte) * 100), o: P.platz ? P.o.concat([aufenthalt(P, S)]) : P.o, k: P.k, h: P.h, fu: P.fu, ga: P.ga, fr: g.fragen, schl: P.schl, deck: P.deck, boss: P.boss };
     if (fassung && fassung !== P.f) l.fz = fassung; if (S.sprung) l.sprung = S.sprung; if (P.ab) l.ab = Math.round(P.ab / 60); if (bilder) l.fps = bilder.map(Math.round); return JSON.parse(JSON.stringify(l));
   }
   // Kürzer für die Adresse: Die ältesten Treffer fallen weg, die Kämpfe selbst bleiben alle stehen. null, wenn es nichts mehr zu kürzen gibt
   const kuerzen = n => n.art === ERZAEHLT && n.h.length ? Object.assign({}, n, { h: n.h.slice(Math.ceil(n.h.length / 4)), ohne: (n.ohne || 0) + Math.ceil(n.h.length / 4) }) : null;
-  const leseErzaehlt = (roh, S) => roh && roh.art === ERZAEHLT && S && ['o', 'k', 'h', 'fu', 'schlag'].every(f => Array.isArray(roh[f])) && ['tot', 'kniet', 'holz', 'prall', 'dash', 'lief', 'schritte', 'ab'].every(f => Number.isFinite(roh[f])) && roh.saat === S.saat && Math.abs(roh.schritte + roh.ab - S.zeit) < 2 ? Object.assign({ ga: [], boss: [], schl: [0, 0] }, roh) : null;
+  const leseErzaehlt = (roh, S) => roh && roh.art === ERZAEHLT && S && ['o', 'k', 'h', 'fu', 'schlag'].every(f => Array.isArray(roh[f])) && ['tot', 'kniet', 'holz', 'prall', 'dash', 'lief', 'schritte', 'ab'].every(f => Number.isFinite(roh[f])) && roh.saat === S.saat && Math.abs(roh.schritte + roh.ab - S.zeit) < 2 ? Object.assign({ ga: [], boss: [], schl: [0, 0], deck: [0, 0] }, roh) : null;
 
   // Liest ein gespeichertes laufendes Protokoll. Passt es nicht zur Reise, beginnt ein neues
   const lesen = (roh, S) => roh && roh.art === ART && S && FELDER.every(f => Array.isArray(roh[f])) && roh.saat === S.saat && Number.isFinite(roh.schritte) && Math.abs(roh.schritte + roh.ab - S.zeit) < 2 ? roh : null;

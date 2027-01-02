@@ -11,11 +11,12 @@
     schluss: { takt: 0.54, holt: 0.14, dauer: 0.4, reich: 2.5, halb: 1.6, schaden: 32, stoss: 7, vor: 0.45 },
     stich: { takt: 0.32, holt: 0.05, dauer: 0.26, reich: 3.1, breit: 0.5, schaden: 26, stoss: 4, vor: 0.7 }
   };
-  // Zwei Waffen und was Jost damit lernen kann. Beides gibt es bisher nur auf dem Übungsplatz (S.technik, siehe uebung.js), Geschichte und Reise kennen nur SCHLAG.
+  // Zwei Waffen und was Jost damit lernen kann. Das gilt in der Geschichte und auf dem Übungsplatz (S.technik). Die Reise kennt nur SCHLAG.
+  // schild: so weit nach links und rechts (Bogenmaß) deckt der Schild, während Jost ausholt. Der Zweihänder hat keinen, schlägt dafür härter
   // gang: so schnell geht er, während er schwingt. holt: Sekunden bis zum vollen Ausholen. wurf: so stark schleudern schwere Schläge, prall: Schaden beim Anprall danach
   // stich: nach dem Dash, hart, aber schmal. Wölfe weichen ihm aus (siehe wolf in gegner.js), deshalb holt er etwas länger aus als in SCHLAG. rund: nach dem Dash rundum. wucht: nach dem Ausholen. rempler: reich ist der Abstand, in dem ein Dash Gegner umwirft
   const WAFFEN = {
-    schwert: { name: 'Schwert', gang: 0.85, holt: 0.9, wurf: 21, prall: 18, schlaege: Object.assign({}, SCHLAG, {
+    schwert: { name: 'Schwert', gang: 0.85, holt: 0.9, schild: 1.2, wurf: 21, prall: 18, schlaege: Object.assign({}, SCHLAG, {
       stich: { takt: 0.34, holt: 0.1, dauer: 0.3, reich: 3.1, breit: 0.5, schaden: 68, stoss: 4, vor: 0.7 },
       rund: { takt: 0.46, holt: 0.07, dauer: 0.36, reich: 2.4, halb: Math.PI, schaden: 40, stoss: 6, vor: 0 },
       wucht: { takt: 0.6, holt: 0.07, dauer: 0.42, reich: 2.9, halb: 1.7, schaden: 84, stoss: 9, vor: 0.6 },
@@ -30,7 +31,7 @@
       rempler: { reich: 0.5, schaden: 14, stoss: 19 } } }
   };
   // Ausholen: still: so lange steht er, bis es beginnt. mindest: ab diesem Anteil wird es ein Wuchthieb. haelt: so viele Sekunden trägt er ihn im Laufen mit sich, wenn er voll geladen ist, sonst entsprechend kürzer
-  // schwach: Anteil von Schaden, den ein Wuchthieb ohne Ausholen hätte. benommen: nach einem Anprall, liegt: nach einem Rempler
+  // schwach: Anteil von Schaden, den ein Wuchthieb ohne Ausholen hätte. benommen: nach einem Anprall, auch am Schild, liegt: nach einem Rempler
   // SCHWER bricht Angriffe ab und schlägt Schilde zur Seite
   const TECHNIK = { still: 0.1, mindest: 0.4, haelt: 1.5, schwach: 0.25, benommen: 1.5, liegt: 1.1, SCHWER: ['schluss', 'stich', 'rund', 'wucht', 'rempler'], WEIT: ['schluss', 'rund', 'wucht', 'rempler'] };
   // Schmiedekunst: verändert, wie sich das Schwert führt. Jede gibt es einmal

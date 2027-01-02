@@ -10,7 +10,7 @@ Auf dem iPhone in Safari öffnen, dann Teilen und „Zum Home-Bildschirm“. Dan
 
 Prototyp. Im Titel liegen zwei Spiele nebeneinander, dazu ein Übungsplatz:
 
-**Die Geschichte** ist der Anfang des eigentlichen Abenteuers. Spielbar sind die ersten beiden Abschnitte, vom Nackensteig über die Rastlinde bis zum Kampf gegen Hasso Schlinge.
+**Die Geschichte** ist der Anfang des eigentlichen Abenteuers. Spielbar sind der Prolog und die ersten beiden Abschnitte, vom letzten ruhigen Morgen auf der Farnlichtung über die Rastlinde bis zum Kampf gegen Hasso Schlinge.
 
 - Quendel, ein Hirschkalb mit eigenem Kopf. Seinetwegen kann man nie verlieren
 - sechs feste Orte, dazwischen gewürfelte Kampfplätze

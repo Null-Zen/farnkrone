@@ -30,7 +30,9 @@ const SCHLAG = {
   schluss: { hand: [[-0.3, 0.62, -0.12], [-0.18, 0.74, 0.02], [-0.12, 0.44, 0.44], [-0.06, 0.1, 0.46], [-0.1, 0.1, 0.42]], zu: [[-0.25, 0.7, -0.8], [-0.1, 1, -0.35], [0, 0.55, 0.95], [0.1, -0.32, 1], [0.15, -0.25, 1]], dreh: [-0.35, -0.2, 0, 0.12, 0.12], neig: [-0.2, -0.24, 0.24, 0.5, 0.42] },
   stich: { hand: [[-0.3, 0.2, 0.1], [-0.08, 0.26, 0.52], [-0.1, 0.24, 0.5]], zu: [[-0.05, 0.05, 1], [0, 0.03, 1], [0, 0, 1]], dreh: [-0.5, 0.35, 0.3], neig: [0.1, 0.42, 0.36] },
   ruft: { hand: [[-0.2, 0.86, 0.1]], zu: [[0.05, 1, 0.05]], dreh: [0], neig: [-0.12] },
-  rund: { hand: [[-0.44, 0.22, 0.26]], zu: [[-0.92, 0, 0.5]], dreh: [-0.35], neig: [0.16] }
+  rund: { hand: [[-0.44, 0.22, 0.26]], zu: [[-0.92, 0, 0.5]], dreh: [-0.35], neig: [0.16] },
+  // Ausholen mit Schwert und Schild: der Schild vor der Brust, die Klinge hinter dem Kopf
+  deckt: { hand: [[-0.42, 0.36, -0.06], [-0.44, 0.46, -0.12]], zu: [[-0.62, 0.72, -0.4], [-0.5, 0.8, -0.62]], dreh: [-0.22, -0.32], neig: [0.1, 0.2] }
 };
 // Dasselbe mit beiden Händen am Griff. Der ganze Oberkörper dreht sich mit. holt ist das Ausholen im Stand: breit, tief, die Klinge weit hinter sich
 const ZWEI = {
@@ -44,9 +46,9 @@ const ZWEI = {
 // zwei: mit dem Zweihänder statt Schwert und Schild, ramme: im Dash mit der Breitseite voran
 // pose: { phase, art: hieb | rueck | schluss | stich | ruft, hieb: Bild des Schlags, stoss, tot: 0..1, atem }
 export function knappe(p) {
-  const g = new THREE.Group(), h = p.hieb, A = (p.zwei ? ZWEI : SCHLAG)[p.art || 'hieb'], B = M('blau'), L = M('leder'), ruht = p.kniet || p.sitzt, f = p.art === 'holt' ? [[0.23, 0, 0.3], [-0.22, 0, -0.26]] : p.kniet ? [[0.15, 0, 0.2], [-0.13, 0, -0.24]] : p.sitzt ? [[0.14, 0, 0.36], [-0.14, 0, 0.3]] : p.stoss ? [[0.13, 0.04, 0.36], [-0.13, 0.13, -0.36]] : h != null && p.phase == null ? p.art === 'stich' || p.art === 'schluss' && h > 1 ? [[0.15, 0, 0.34], [-0.15, 0, -0.26]] : p.art === 'rueck' ? [[0.17, 0, -0.12], [-0.17, 0, 0.19]] : [[0.17, 0, 0.17], [-0.17, 0, -0.14]] : fuesse(p.phase, 0.27);
+  const g = new THREE.Group(), h = p.hieb, A = (p.zwei ? ZWEI : SCHLAG)[p.art || 'hieb'], B = M('blau'), L = M('leder'), ruht = p.kniet || p.sitzt, f = p.art === 'holt' || p.art === 'deckt' ? [[0.23, 0, 0.3], [-0.22, 0, -0.26]] : p.kniet ? [[0.15, 0, 0.2], [-0.13, 0, -0.24]] : p.sitzt ? [[0.14, 0, 0.36], [-0.14, 0, 0.3]] : p.stoss ? [[0.13, 0.04, 0.36], [-0.13, 0.13, -0.36]] : h != null && p.phase == null ? p.art === 'stich' || p.art === 'schluss' && h > 1 ? [[0.15, 0, 0.34], [-0.15, 0, -0.26]] : p.art === 'rueck' ? [[0.17, 0, -0.12], [-0.17, 0, 0.19]] : [[0.17, 0, 0.17], [-0.17, 0, -0.14]] : fuesse(p.phase, 0.27);
   f.forEach((q, i) => { const s = i ? -1 : 1, a = V(s * 0.1, HUEFTE - 0.02 - (ruht ? 0.17 : 0), 0), [k, e] = gelenk(a, V(q[0], q[1] + 0.1, q[2]), 0.2, V(s * 0.12, 0, 1)); glied(g, a, k, 0.1, 0.09, M('weiss', 0, -0.12)); glied(g, k, e, 0.095, 0.1, L); teil(g, reif(0.1, 0.035, 8, 18), L, k.clone().lerp(e, 0.25), [Math.PI / 2, 0, 0]); teil(g, kiste(0.18, 0.14, 0.29, 0.06), L, V(q[0], q[1] + 0.07, q[2] + 0.05)); });
-  const t = new THREE.Group(); t.position.set(0, HUEFTE - (ruht ? 0.17 : 0) + (p.phase != null ? Math.abs(Math.sin(p.phase * 6.283)) * 0.05 : (p.atem || 0) * -0.02) - (p.art === 'holt' ? 0.06 + h * 0.03 : 0), 0.01);
+  const t = new THREE.Group(); t.position.set(0, HUEFTE - (ruht ? 0.17 : 0) + (p.phase != null ? Math.abs(Math.sin(p.phase * 6.283)) * 0.05 : (p.atem || 0) * -0.02) - (p.art === 'holt' || p.art === 'deckt' ? 0.06 + h * 0.03 : 0), 0.01);
   t.rotation.set(p.stoss ? 0.5 : p.kniet ? 0.3 : 0.05 + (h != null ? A.neig[h] : 0) + (p.phase != null ? 0.09 : 0), h != null ? A.dreh[h] : 0, 0); g.add(t);
   // Kittel mit hellem Saum, Gürtel, Schnalle
   teil(t, rohr(0.2, 0.215, 0.34, 24), B, V(0, 0.17, 0), 0, [1, 1, 0.86]); teil(t, kugel(0.215), B, V(0, 0.3, 0), 0, [1.05, 0.62, 0.9]); teil(t, rohr(0.2, 0.3, 0.24, 24), B, V(0, -0.06, 0), 0, [1, 1, 0.92]); teil(t, reif(0.292, 0.028), M('weiss'), V(0, -0.17, 0), [Math.PI / 2, 0, 0], [1, 0.92, 1]);
@@ -64,7 +66,7 @@ export function knappe(p) {
     const e = arm(t, -1, hand, true, 0.27), d = V(...zu).normalize(), sw = zweihaender(); sw.position.copy(e); richten(sw, zu); t.add(sw); arm(t, 1, e.clone().addScaledVector(d, p.ramme ? 0.74 : -0.2).toArray(), true, 0.32);
   } else {
     const e = arm(t, -1, h != null ? A.hand[h] : p.stoss ? [-0.4, 0.1, -0.26] : [-0.35, 0.02, 0.12 + w], true), sw = schwert(0.86, 0.085); sw.position.copy(e); richten(sw, h != null ? A.zu[h] : p.stoss ? [-0.5, 0.1, -0.9] : [-0.55, 0.5, 0.65]); t.add(sw);
-    const e2 = arm(t, 1, p.stoss ? [0.26, 0.14, 0.4] : [0.36, 0.05, 0.16 - w], true), sd = new THREE.Group(); teil(sd, rohr(0.24, 0.24, 0.05, 28), M('holz'), null, [Math.PI / 2, 0, 0]); teil(sd, reif(0.235, 0.034, 8, 30), M('stahl')); teil(sd, kugel(0.085), M('gold'), V(0, 0, 0.03)); sd.position.copy(e2).add(V(0.05, 0.02, 0.07)); sd.rotation.set(-0.1, p.stoss ? 0.1 : 0.55, 0); t.add(sd);
+    const vorn = p.art === 'deckt', e2 = arm(t, 1, vorn ? [0.1, 0.21, 0.42] : p.stoss ? [0.26, 0.14, 0.4] : [0.36, 0.05, 0.16 - w], true), sd = new THREE.Group(); teil(sd, rohr(0.24, 0.24, 0.05, 28), M('holz'), null, [Math.PI / 2, 0, 0]); teil(sd, reif(0.235, 0.034, 8, 30), M('stahl')); teil(sd, kugel(0.085), M('gold'), V(0, 0, 0.03)); sd.position.copy(e2).add(V(0.05, 0.02, 0.07)); sd.rotation.set(vorn ? -0.2 : -0.1, vorn ? -t.rotation.y : p.stoss ? 0.1 : 0.55, 0); if (vorn) sd.scale.setScalar(1.2); t.add(sd);
   }
   return g;
 }

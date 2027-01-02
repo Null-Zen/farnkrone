@@ -3,7 +3,7 @@
 (function (G) {
   'use strict';
   const R = G.Raum, DT = 1 / 60, TEMPO = 3.4;
-  const NAMEN = { jost: 'Jost', dornfels: 'Ritter Dornfels', wilda: 'Wilda', gesa: 'Muhme Gesa', enkelin: 'Die Enkelin', koehler: 'Der Köhler', hasso: 'Hasso Schlinge' };
+  const NAMEN = { jost: 'Jost', dornfels: 'Ritter Dornfels', marit: 'Marit', nachbar: 'Der Nachbar', magd: 'Die Gänsemagd', spielmann: 'Der Spielmann', kind: 'Ein Kind', gans: 'Die Gans', grete: 'Grete', wilda: 'Wilda', gesa: 'Muhme Gesa', enkelin: 'Die Enkelin', koehler: 'Der Köhler', hasso: 'Hasso Schlinge' };
   const GABEN = ['adlerauge', 'faehrte', 'falkenstoss'], RANG = 1;   // was Wilda Jost beibringt. Ränge gibt es in der Geschichte nicht, alle haben denselben Wert
   const SZENEN = {
     morgen: [['jost', 'Meine Glücksfunde sind weg. Quendel, was kaust du da?'], ['jost', 'Alle? Du hast sie wirklich alle gefressen?']],
@@ -140,5 +140,5 @@
     const e = S.gegner.find(q => q.art === 'hasso' && q.zu === 'sturm'), s = e && S.schlingen.find(q => !q.weg && q.t > 0.35 && nah(q, e, 0.85)); if (s) { s.weg = true; e.x = s.x; e.y = s.y; K.prallen(S, e, SCHLINGE.haengt); K.melden(S, { a: 'schlinge', wer: 'hasso', x: s.x, y: s.y }); if (!S.rede) reden(S, 'falle', K); }
     S.schlingen = S.schlingen.filter(q => !q.weg).slice(-SCHLINGE.hoechst);
   }
-  G.Begegnungen = { NAMEN, GABEN, RANG, SZENEN, FRAGEN, ABLAUF, SCHLINGE, LINDE, besetzen, gehen, fragbar, fragen, wechselbar, umlegen, waehlen, flucht, schlingen, wer };
+  G.Begegnungen = { person, NAMEN, GABEN, RANG, SZENEN, FRAGEN, ABLAUF, SCHLINGE, LINDE, besetzen, gehen, fragbar, fragen, wechselbar, umlegen, waehlen, flucht, schlingen, wer };
 })(globalThis.Farnkrone = globalThis.Farnkrone || {});

@@ -1,6 +1,6 @@
 // Der Ablauf der Reise: ein Schritt ist 1/60 Sekunde. Der Zustand S ist reines JSON.
 // In der Geschichte (S.g ist gesetzt) bestimmt geschichte.js, was zwischen und nach den Kämpfen geschieht. Gekämpft wird in beiden gleich.
-// Auf dem Übungsplatz (S.uebung) bestimmt das uebung.js. Nur dort gibt es S.technik: Waffe und Techniken zum Ausprobieren.
+// Auf dem Übungsplatz (S.uebung) bestimmt das uebung.js. S.technik sagt, was Jost gelernt hat: Waffe und Techniken. Die Reise hat keine und behält ihre eigenen Werte.
 (function (G) {
   'use strict';
   const { zahl, zwischen, waehle } = G.Zufall, R = G.Raum, Lv = G.Level, Gu = G.Gunst, Sw = G.Schwert, KI = G.KI.gegner, ARTEN = KI.ARTEN, HELD = Sw.HELD, hat = Gu.hat, wert = Gu.wert, fund = Gu.fund, FUND = Gu.FUNDWERT, TE = Sw.TECHNIK;
@@ -73,7 +73,7 @@
     if (!gross(e) && !inPanzer) {
       if (von.stoss && !ARTEN[e.art].steht) { const w = Math.atan2(e.y - von.y, e.x - von.x), hart = von.schlag === 'schluss' && fund(S, 'kaefer'), k = hart ? FUND.kaeferStoss : von.stoss; e.sx += Math.cos(w) * k; e.sy += Math.sin(w) * k; if (hart) e.wind = FUND.kaefer; if (von.prall) e.wind = von.prall; }
       // Jeder Treffer hält kurz auf, Abschluss und Stich brechen auch einen Angriff ab
-      if (TE.SCHWER.includes(von.schlag)) { if (['holt', 'duckt'].includes(e.zu)) { KI.weg(S, e); e.zu = 'lauf'; e.cd = Math.max(e.cd, 0.6); melden(S, { a: 'bricht', x: e.x, y: e.y }); } e.taumelt = 0.32; } else if (e.zu === 'lauf' && von.schlag) e.taumelt = 0.14;
+      if (TE.SCHWER.includes(von.schlag)) { if (['holt', 'duckt'].includes(e.zu) && !ARTEN[e.art].stur) { KI.weg(S, e); e.zu = 'lauf'; e.cd = Math.max(e.cd, 0.6); melden(S, { a: 'bricht', x: e.x, y: e.y }); } e.taumelt = 0.32; } else if (e.zu === 'lauf' && von.schlag) e.taumelt = 0.14;
     }
     return true;
   }
@@ -85,7 +85,7 @@
   const umkreis = (S, x, y, r) => wach(S).filter(e => Math.hypot(e.x - x, e.y - y) < r + e.r);
   function drop(S, art, x, y) { const w = zwischen(S, 0, 6.28); S.drops.push({ art, x: x + Math.cos(w) * 0.5, y: y + Math.sin(w) * 0.4, t: 0 }); }
   function sterben(S, L, e, von) {
-    KI.weg(S, e); S.bilanz.besiegt++; melden(S, { a: 'tod', x: e.x, y: e.y, art: e.art, w: e.w, haupt: e.haupt, letzter: S.gegner.filter(g => g.leben > 0).length === 0 && S.welle >= S.wellen.length });
+    KI.weg(S, e); if (e.art !== 'puppe') S.bilanz.besiegt++; melden(S, { a: 'tod', x: e.x, y: e.y, art: e.art, w: e.w, haupt: e.haupt, letzter: S.gegner.filter(g => g.leben > 0).length === 0 && S.welle >= S.wellen.length });
     if (S.uebung) return; if (e.art === 'hasso') { G.Begegnungen.flucht(S, e, WERK); return; }
     if (e.art === 'dornfels') { S.gegner = S.gegner.filter(g => g === e); for (const k of ['schuesse', 'fallen', 'marken', 'ringe']) S[k] = []; return; }
     const reich = e.zu === 'benommen' && hat(S, 'kirchweih'); if (gross(e)) for (let i = 0; i < 7; i++) drop(S, i < 3 ? 'herz' : 'muenze', e.x, e.y); else { if (!S.g && (reich || zahl(S) < ARTEN[e.art].muenze || e.haupt)) drop(S, 'muenze', e.x, e.y); if (e.haupt && !S.g) { drop(S, 'muenze', e.x, e.y); drop(S, 'muenze', e.x, e.y); } if (zahl(S) < (reich ? 0.25 : S.g ? 0.1 : 0.05)) drop(S, 'herz', e.x, e.y); }
@@ -93,9 +93,17 @@
     if (von && von.schlag === 'schluss' && fund(S, 'stein')) { melden(S, { a: 'explosion', x: e.x, y: e.y, r: 2.1, von: 'brand' }); for (const g of umkreis(S, e.x, e.y, 2.1)) treffen(S, L, g, FUND.stein, { x: e.x, y: e.y, quelle: 'feuerstein', stoss: 3 }); }
     if (hat(S, 'weissglut') && e.glut > 0) { melden(S, { a: 'explosion', x: e.x, y: e.y, r: 2, von: 'brand' }); for (const g of umkreis(S, e.x, e.y, 2)) treffen(S, L, g, wert(S, 'weissglut'), { x: e.x, y: e.y, quelle: 'weissglut', stoss: 3 }); }
   }
-  // art: nah | schuss | feuer. was: Name des Angriffs für den Bericht. Gibt zurück, ob der Angriff verbraucht ist
+  // Der Schild: Wer mit Schwert und Schild ausholt, deckt sich nach vorn. Ab dem goldenen Ring fängt der Schild einen Treffer ab, und das kostet die gesammelte Kraft.
+  // Von Großen geht der halbe Schaden durch. Wer gegen den Schild anspringt, prallt ab. Gegen alles von hinten, von oben und vom Boden hilft er nicht. Gibt zurück, wie viel Schaden bleibt
+  function schild(S, L, schaden, von) {
+    const h = S.held, halb = S.technik && Sw.waffe(S).schild; if (!halb || !(h.still > 0) || h.kraft < TE.mindest || h.geht || h.sprint > 0) return schaden; const w = von.art && ARTEN[von.art] ? Math.atan2(von.y - h.y, von.x - h.x) : von.w + Math.PI;
+    if (Math.abs(R.winkel(w, h.w)) > halb) return schaden; const schwer = !!ARTEN[von.art] && gross(von); h.kraft = h.traegt = h.still = 0; h.cd = Math.max(h.cd, 0.1); melden(S, { a: 'geblockt', x: h.x + Math.cos(w) * 0.5, y: h.y + Math.sin(w) * 0.5, w, schwer }); if (schwer) { stossen(S, L, von, 9, 7); return schaden / 2; }
+    if (von.zu === 'sturm') { prallen(S, von, TE.benommen); von.sx = Math.cos(w) * 7; von.sy = Math.sin(w) * 7; } return 0;
+  }
+  // art: nah | schuss | feuer. quelle: der Gegner oder das Geschoss, wenn ein Schild dagegen hilft. was: Name des Angriffs für den Bericht. Gibt zurück, ob der Angriff verbraucht ist
   function heldTreffen(S, L, schaden, art, quelle, was) {
     const h = S.held; if (S.phase !== 'lauf' || h.sicher > 0) return false; if (h.schon > 0) return art === 'schuss';
+    if (quelle) { const rest = schild(S, L, schaden, quelle); if (!rest) { h.sicher = 0.2; return true; } schaden = rest; }
     if (S.hart) { S.hart = 0; h.schon = HELD.schon; melden(S, { a: 'abgewehrt', x: h.x, y: h.y }); return true; }
     h.leben -= schaden; h.schon = HELD.schon; S.bilanz.treffer++; S.zuletzt = was; if (Gu.imPlatz(S, 'ruf')) h.ruf = Math.min(100, h.ruf + schaden * 0.8); melden(S, { a: 'verletzt', x: h.x, y: h.y, wert: Math.round(schaden), was });
     if (h.leben <= 0 && hat(S, 'schutzengel') && !S.engel) { S.engel = 1; h.leben = wert(S, 'schutzengel'); h.schon = 1.6; delete S.gaben.schutzengel; melden(S, { a: 'engel', x: h.x, y: h.y }); stossen(S, L, h, 3.5, 12); return true; }
@@ -147,8 +155,10 @@
   }
   // Ausholen: Wer steht, sammelt Kraft. Im Laufen trägt er sie ein Stück mit sich, zu wenig davon verpufft. traegt: so viele Sekunden noch, das zeigt der Ring um Jost.
   // Er läuft dort los, wo er beim Ausholen stand. Wer wieder stehen bleibt, füllt ihn schnell auf
+  const droht = S => !!S.uebung || S.gegner.length > 0 || S.stand === 'kampf' && S.warten < 1;   // wo niemand ist und gleich auch niemand kommt, holt er nicht aus
   function ausholen(S, steht) {
-    const h = S.held; if (!steht) { h.still = 0; if (h.kraft > 0 && (h.kraft < TE.mindest || (h.traegt -= DT) <= 0)) { if (h.kraft >= TE.mindest) melden(S, { a: 'verpufft', x: h.x, y: h.y }); h.kraft = h.traegt = 0; } return; } if (h.hieb > 0 || h.cd > 0) return;
+    const h = S.held; if (!droht(S)) { h.kraft = h.traegt = h.still = 0; return; }
+    if (!steht) { h.still = 0; if (h.kraft > 0 && (h.kraft < TE.mindest || (h.traegt -= DT) <= 0)) { if (h.kraft >= TE.mindest) melden(S, { a: 'verpufft', x: h.x, y: h.y }); h.kraft = h.traegt = 0; } return; } if (h.hieb > 0 || h.cd > 0) return;
     h.still = (h.still || 0) + DT; if (h.still < TE.still) return; const vor = h.kraft || 0; h.kraft = Math.min(1, vor + DT / Sw.waffe(S).holt); h.traegt = Math.min(TE.haelt * h.kraft, (vor ? h.traegt : 0) + 6 * DT); if (!vor) melden(S, { a: 'holtaus', x: h.x, y: h.y }); if (vor < 1 && h.kraft >= 1) melden(S, { a: 'geladen', x: h.x, y: h.y });
     const z = wach(S).sort((a, b) => R.abstand(a, h) - R.abstand(b, h))[0]; if (z && R.abstand(z, h) < 7) h.w += R.winkel(Math.atan2(z.y - h.y, z.x - h.x), h.w) * Math.min(1, 10 * DT);
   }
@@ -164,7 +174,7 @@
     }
     if (ein.ruf) rufen(S, L); if (ein.kaufen) kaufen(S); if (S.g && ein.frage) G.Begegnungen.fragen(S, WERK); if (S.g && ein.gaben) { G.Begegnungen.umlegen(S, WERK); if (S.phase !== 'lauf') return; }
     if (h.fest > 0) { h.fest -= DT; if (h.sprint > 0) h.fest = 0; else { ein = { x: 0, y: 0 }; l = 0; } }   // hängt in einer Schlinge, ein Dash reißt los
-    h.geht = false; const T = S.technik, A = Sw.werte(S, h.schlag), holt = h.hieb > 0 && !h.traf, steht = !!T && T.ausholen && l <= 0.01 && h.sprint <= 0 && !(h.liegt > 0); if (T && T.ausholen) ausholen(S, steht);
+    h.geht = false; const T = S.technik, A = Sw.werte(S, h.schlag), holt = h.hieb > 0 && !h.traf, steht = !!T && T.ausholen && droht(S) && l <= 0.01 && h.sprint <= 0 && !(h.liegt > 0); if (T && T.ausholen) ausholen(S, steht);
     if (h.sprint > 0) {
       h.sprint -= DT; R.schieben(S, L, h, Math.cos(h.sprintw) * HELD.dashTempo * DT, Math.sin(h.sprintw) * HELD.dashTempo * DT, HELD.r); if (T && T.dash === 'rempler') rempeln(S, L);
       if (hat(S, 'feuerspur') && (h.spurT = (h.spurT || 0) - DT) <= 0) { h.spurT = 0.045; S.felder.push({ x: h.x, y: h.y, r: 0.85, t: 2, dauer: 2, gegner: wert(S, 'feuerspur'), quelle: 'feuerspur', von: 'brand' }); }
@@ -217,7 +227,7 @@
     for (const q of S.glocken) { q.t -= DT; if (q.t <= 0) { melden(S, { a: 'klang', x: q.x, y: q.y, r: 2.1, glocke: true }); for (const e of umkreis(S, q.x, q.y, 2.1)) if (treffen(S, L, e, wert(S, 'droehnen'), { x: q.x, y: q.y, quelle: 'droehnen' }) && !gross(e) && !(e.panzer > 0) && e.leben > 0) prallen(S, e, 0.7, true); } } S.glocken = S.glocken.filter(q => q.t > 0);
     for (const s of S.schuesse) {
       if (s.t <= 0) continue; s.t -= DT; s.x += Math.cos(s.w) * s.v * DT; s.y += Math.sin(s.w) * s.v * DT; if (Lv.an(S, L, s.x, s.y) === Lv.HOHES) { s.t = 0; melden(S, { a: 'splittert', x: s.x, y: s.y, eigen: !!s.eigen }); continue; }
-      if (!s.eigen) { if (Math.hypot(h.x - s.x, h.y - s.y) < HELD.r + 0.13 && heldTreffen(S, L, s.schaden, 'schuss', null, s.art)) s.t = 0; if (S.phase !== 'lauf') return; continue; }
+      if (!s.eigen) { if (Math.hypot(h.x - s.x, h.y - s.y) < HELD.r + 0.13 && heldTreffen(S, L, s.schaden, 'schuss', s, s.art)) s.t = 0; if (S.phase !== 'lauf') return; continue; }
       const breit = s.art === 'boee' ? 0.9 : 0.55; for (const e of wach(S)) if (!s.traf.includes(e.nr) && Math.hypot(e.x - s.x, e.y - s.y) < e.r + breit) { s.traf.push(e.nr); if (treffen(S, L, e, s.schaden, { x: s.x - Math.cos(s.w), y: s.y - Math.sin(s.w), quelle: s.art === 'boee' ? 'boee' : 'klingenwelle' }) && s.art === 'boee') wehen(S, L, e, s.x - Math.cos(s.w) * 2, s.y - Math.sin(s.w) * 2, 15, s.schaden / 2); }
     } S.schuesse = S.schuesse.filter(s => s.t > 0);
     for (const f of S.fallen) { f.t += DT; if (f.t < f.dauer) continue; melden(S, { a: 'einschlag', x: f.x, y: f.y, r: f.r, art: f.art }); if (Math.hypot(h.x - f.x, h.y - f.y) < f.r + 0.1) heldTreffen(S, L, f.schaden, 'nah', null, f.art); if (S.phase !== 'lauf') return; for (const q of S.faesser) if (Math.hypot(q.x - f.x, q.y - f.y) < f.r + 0.3) zuenden(S, q); if (f.art === 'schlinge' && S.g) S.schlingen.push({ x: f.x, y: f.y, t: 0 }); if (f.feuer) S.felder.push({ x: f.x, y: f.y, r: f.r * 0.9, t: f.feuer, dauer: f.feuer, gegner: 24, held: 8, quelle: 'topf' }); } S.fallen = S.fallen.filter(f => f.t < f.dauer);
@@ -260,7 +270,7 @@
   }
   // Was geschichte.js vom Kampf braucht
   const WERK = { melden, raeumen, truppe, treffen, prallen, heldTreffen, heilen, wach, vorrat, setzen };
-  const K = { heldTreffen, melden, schuss, helfer, fallen, prallen, stossen, brechen };
+  const K = { heldTreffen, melden, schuss, helfer, fallen, prallen, stossen, schild, brechen };
   // ein: { x, y, sprint, ruf, kaufen }. Gibt die Ereignisse des Schritts zurück
   function schritt(S, ein) {
     meldungen = []; if (S.phase !== 'lauf') return meldungen; const L = Lv.von(S); S.zeit++;

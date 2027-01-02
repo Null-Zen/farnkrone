@@ -90,14 +90,14 @@ int x=q.x&3,y=q.y&3,s=((x^y)&1)*8+(y&1)*4+(((x^y)>>1)&1)*2+((y>>1)&1);o=vec4(flo
     const h = S.held, r = richtung(h.w), T = S.technik, wer = T && T.waffe === 'zwei' ? 'zwei' : 'knappe'; if (ende != null && !(S.ergebnis && S.ergebnis.sieg)) return `knappe_tot${Math.min(2, Math.floor(ende * 7))}_0`; if (h.liegt > 0) return `${wer}_tot${h.liegt > 0.35 ? 2 : 0}_0`; if (h.sitzt) return `knappe_sitzt${S.rede && S.rede.zeilen[S.rede.i][0] === 'lied' ? 1 : 0}_2`; if (h.kniet) return `knappe_kniet0_${r}`; if (ruft) return `knappe_ruft0_${r}`; if (h.sprint > 0) return `${wer}_${wer === 'zwei' && T.dash === 'rempler' ? 'ramme' : 'stoss'}0_${richtung(h.sprintw)}`;
     if (h.hieb > 0) { const d = G.Schwert.waffe(S).schlaege[h.schlag].dauer; if (h.schlag === 'rund') return `${wer}_rund0_${(richtung(h.hiebw) + 16 - Math.floor((d - h.hieb) / d * 10)) % 8}`;   // dreht sich einmal um sich selbst
       const haltung = h.schlag === 'wucht' ? 'hieb' : h.schlag, n = haltung === 'stich' ? 3 : 5, i = Math.max(0, Math.min(n - 1, Math.floor((d - h.hieb) / d * n))); return `${wer}_${haltung}${h.geht && n === 5 ? 'lauf' : ''}${i}_${richtung(h.hiebw)}`; }
-    if (h.kraft > 0 && !h.geht) return wer === 'zwei' ? `zwei_holt${h.kraft < 1 ? 0 : 1}_${r}` : `knappe_hieb0_${r}`;
+    if (h.kraft > 0 && !h.geht) return `${wer === 'zwei' ? 'zwei_holt' : 'knappe_deckt'}${h.kraft < (wer === 'zwei' ? 1 : G.Schwert.TECHNIK.mindest) ? 0 : 1}_${r}`;
     if (h.geht) return `${wer}_lauf${Math.floor(S.zeit / 4) % 8}_${r}`; return `${wer}_steht${S.zeit % 210 < 9 ? 2 : Math.floor(S.zeit / 34) % 2}_${r}`;
   }
   const bilder = {}, zahl = n => { if (bilder[n] != null) return bilder[n]; let k = 0; while (B[n + k + '_2']) k++; return (bilder[n] = k); }, kopfhoehe = e => { const s = B[e.art + '_lauf0_2']; return s[5] / K + 0.14; };
   const HASSO = { netz: 'holt', ruf: 'holt', rempelt: 'schlag', schlag: 'steht', erwacht: 'steht' };   // so steht Hasso bei Angriffen ohne eigenes Bild
   // Die Haltung heißt wie der Zustand. Wer keine eigene hat, läuft
   function gegnerBild(S, e) {
-    if (e.liegt && e.zu === 'benommen') return e.art === 'wolf' ? `wolf_lauf0_${e.liegt > 0 ? 0 : 4}` : `${e.art}_benommen0_2`; const A = G.KI.gegner.ARTEN[e.art], r = richtung(e.w), t = S.zeit + e.nr * 7, zu = e.art === 'hasso' && HASSO[e.zu] || e.zu === 'kommt' || e.zu === 'weicht' ? 'sturm' : e.offen > 0 && e.zu === 'lauf' ? 'offen' : e.zu, z = zahl(`${e.art}_${zu}`);
+    if (e.liegt && e.zu === 'benommen') return e.art === 'wolf' ? `wolf_lauf0_${e.liegt > 0 ? 0 : 4}` : `${e.art}_benommen0_2`; const A = G.KI.gegner.ARTEN[e.art], r = richtung(e.w), t = S.zeit + e.nr * 7, zu = e.art === 'hasso' && HASSO[e.zu] || e.zu === 'kommt' || e.zu === 'weicht' ? 'sturm' : e.offen > 0 && e.zu === 'lauf' ? 'offen' : e.zu, z = zahl(`${e.art}_${zu}`); if (e.art === 'ritter' && zu === 'benommen') return 'ritter_benommen0_2';
     if (z && zu !== 'lauf') return `${e.art}_${zu}${Math.floor(t / 4) % z}_${r}`; const n = zahl(e.art + '_lauf'); return `${e.art}_lauf${e.geht || A.steht ? Math.floor(t / (A.steht ? 56 : A.gross ? 44 : 32) * n) % n : 0}_${r}`;
   }
   // Quendel: Wie es steht, sagt, was es gerade tut. Im Kampf duckt es sich oder horcht dorthin, wo die nächste Welle herauskommt
@@ -111,14 +111,26 @@ int x=q.x&3,y=q.y&3,s=((x^y)&1)*8+(y&1)*4+(((x^y)>>1)&1)*2+((y>>1)&1);o=vec4(flo
   // Die Leute, denen Jost begegnet. Gesa, ihre Enkelin und der Köhler bleiben, wo sie sind, und haben keine Blickrichtung
   function leuteBild(S, p) {
     const r = richtung(p.w), t = S.zeit; if (p.wer === 'gesa') return 'gesa_' + p.tut; if (p.wer === 'enkelin') return 'enkelin_' + p.tut; if (p.wer === 'koehler') return 'koehler_steht';
+    // Die Leute von Schulterau haben keine Blickrichtung. Dornfels ohne Helm heißt im Bilderbogen ritter
+    if (p.wer === 'dornfels') return ['sitzt', 'bindet'].includes(p.tut) ? 'ritter_' + p.tut : ['liegt', 'klemmt'].includes(p.tut) ? 'ritter_benommen0_2' : p.geht ? `ritter_lauf${Math.floor(t / 5) % 6}_${r}` : `ritter_steht0_${r}`; if (p.wer === 'gans') return p.tut === 'flattert' ? `gans_flattert${Math.floor(t / 5) % 2}_${r}` : `gans_lauf${p.geht ? Math.floor(t / 5) % 4 : 0}_${r}`;
+    if (DORF[p.wer]) return `${p.wer}_${DORF[p.wer].includes(p.tut) ? p.tut : DORF[p.wer][0]}`;
     if (p.tut === 'flieht') return `hasso_flieht${Math.floor(t / 3) % 6}_${r}`; if (p.geht) return `${p.wer}_lauf${Math.floor(t / 4) % 6}_${r}`; if (p.wer === 'hasso') return 'hasso_steht0_' + r;
     if (p.tut === 'hockt') return 'wilda_hockt0_' + r; if (S.rede && S.rede.id.startsWith('spur_')) return 'wilda_zeigt0_' + r; return `wilda_steht${Math.floor(t / 34) % 2}_${r}`;
   }
+  const DORF = { marit: ['steht', 'nickt'], nachbar: ['steht', 'schreck'], magd: ['steht', 'ruft'], spielmann: ['spielt', 'kaputt'], kind: ['steht'], grete: ['steht', 'frisst'] };
+  // Was es nur im Prolog gibt: die alte Birke, erst stehend, dann gestürzt, das Loch darunter und der Platz im Gras
+  function prolog(S, zeit, liste, L) {
+    const Pg = G.Prolog, b = L.objekte.find(o => o.art === 'altbirke'), f = Pg.fleck(S, L); if (f) { const v = Math.sin(zeit * 3); rund(f.x, f.y, 0.95 + 0.06 * v, F('ffe9a8'), 0.75, 6, 0.92); rund(f.x, f.y, 0.8, F('ffe9a8'), 0.2, 4, 1, 1); schein(f.x, f.y, 2.2, F('ffe9a8'), 0.5); } if (!b) return;
+    const n = Pg.birke(S), knarrt = S.g.ort === 'abend' && S.szene.n > 1 && !n ? Math.sin(zeit * 46) * 0.05 : 0; if (n > 2) { const o = Pg.loch(L); setze('wurzelloch', o.x, o.y); if (S.q.tut === 'fort' && S.g.ort === 'wurzel') schein(o.x, o.y, 1.9 + 0.2 * Math.sin(zeit * 2), F('c69af0'), 0.8); }
+    oval(b.x - (n > 2 ? 2.6 : -0.1), b.y + 0.1, n > 2 ? 3.4 : 1, n > 2 ? 0.7 : 0.4, 0.3); liste.push({ y: b.y + (n > 2 ? 0.1 : 0), z: () => setze('altbirke' + n, b.x + knarrt, b.y) });
+    if (G.Land.abendlicht(S) > 0) for (const o of L.objekte) if (o.art.startsWith('haus')) { const x = o.x + (o.art === 'haus0' ? 0.98 : -0.73); schein(x, o.y + 0.5, 2, F('ffb84a'), 0.7 * G.Land.abendlicht(S)); }
+  }
   function leute(S, ort, zeit, liste, L) {
+    if (G.Prolog.ORTE.includes(S.g.ort)) prolog(S, zeit, liste, L);
     for (const s of S.spuren) { setze(s.n, s.x, s.y); if (!s.da && S.g.gesehen.wilda) { rund(s.x, s.y, 0.95 + 0.06 * Math.sin(zeit * 3), F('9be564'), 0.7, 6, 0.92); schein(s.x, s.y, 1.9, F('9be564'), 0.5); } }
     for (const s of S.schlingen) { setze('schlinge', s.x, s.y); rund(s.x, s.y, 0.56, F('ea2c40'), 0.55, 6, 0.9); }
     if (S.hose) setze('hose', S.hose.x, S.hose.y); if (S.held.fest > 0) setze('schlinge', S.held.x, S.held.y + 0.05);
-    for (const p of S.leute) { const o = ort(p), n = leuteBild(S, p); if (!p.hoch) oval(o.x, o.y, 0.5, 0.25, 0.3); liste.push({ y: o.y + (p.hoch ? 1.2 : 0), z: () => setze(n, o.x, o.y, { hoch: p.hoch }) }); }
+    for (const p of S.leute) { const o = ort(p), n = leuteBild(S, p); if (!p.hoch) oval(o.x, o.y, 0.5, 0.25, 0.3); const liegt = p.tut === 'liegt' || p.tut === 'klemmt'; liste.push({ y: o.y + (p.hoch ? 1.2 : 0), z: () => liegt ? liegend(n, o.x, o.y, p.wer === 'dornfels' ? 1 : p.x < S.held.x ? -1 : 1) : setze(n, o.x, o.y, { hoch: p.hoch }) }); }
     // Wilda ist an die Linde gezogen: eine Hängematte ganz oben und ein Falke, der nicht geht
     if (S.g.ort === G.Geschichte.LAGER && S.g.tragen > 1) { const b = L.objekte.find(q => q.art === 'rastlinde'); liste.push({ y: b.y + 0.05, z: () => { setze('haengematte', b.x + 1.9, b.y, { hoch: 2.35 + 0.03 * Math.sin(zeit) }); setze('falke_sitzt', b.x - 1.5, b.y, { hoch: 2.5 }); } }); }
   }
@@ -126,7 +138,7 @@ int x=q.x&3,y=q.y&3,s=((x^y)&1)*8+(y&1)*4+(((x^y)>>1)&1)*2+((y>>1)&1);o=vec4(flo
   // Was es nur in der Geschichte gibt: Quendel, die Glücksfunde, Stämme oben am Hang, die Herzkirsche
   function geschichte(S, ort, w, zeit, liste, h) {
     const q = S.q, o = ort({ nr: 'q', x: q.x, y: q.y }), THYMIAN = F('c69af0'), HORCHT = F('ecdcff'), GLUECK = F('ffe9a8'), n = quendelBild(S), springt = q.springt > 0 ? Math.sin(Math.min(1, q.springt / 0.5) * 3.14) * 0.5 : q.tut === 'huepft' ? Math.abs(Math.sin(zeit * 9)) * 0.45 : 0;
-    oval(o.x, o.y, 0.42, 0.2, 0.3); if (q.tut === 'bett') schein(o.x, o.y - 0.3, 2.4, THYMIAN, 0.55); liste.push({ y: o.y - 0.02, z: () => {
+    if (q.tut !== 'fort') oval(o.x, o.y, 0.42, 0.2, 0.3); if (q.tut === 'bett') schein(o.x, o.y - 0.3, 2.4, THYMIAN, 0.55); if (q.tut !== 'fort') liste.push({ y: o.y - 0.02, z: () => {
       setze(n, o.x, o.y, { hoch: springt }); if (q.tut === 'schlaeft' || q.tut === 'döst' || q.tut === 'bett' && !q.geht) for (let k = 0; k < 2; k++) { const v = (zeit * 0.45 + k / 2) % 1; flaeche(Math.round((o.x + 0.35 + v * 0.35) * K) - kx, Math.round((o.y - 1 - v * 0.9) * K) - ky, 3 - k, 3 - k, F('e6ccfc'), Math.sin(v * 3.14)); }
       // Die Ohren zeigen, woher die nächste Welle kommt
       if (S.kommt && q.tut === 'versteckt' && !q.geht && S.warten <= 0) { const a = Math.atan2(S.kommt.y - q.y, S.kommt.x - q.x); for (let k = 0; k < 3; k++) { const v = (zeit * 1.1 + k / 3) % 1; const weit = 0.75 + v * 1.5; for (let j = -3; j <= 3; j++) { const b = a + j * 0.19; flaeche(Math.round((o.x + Math.cos(b) * weit) * K) - kx - 1, Math.round((o.y - 0.9 + Math.sin(b) * weit) * K) - ky - 1, 3, 3, HORCHT, Math.min(1, 1.7 * (1 - v)) * (Math.abs(j) > 2 ? 0.5 : 1)); } } }
@@ -206,7 +218,7 @@ int x=q.x&3,y=q.y&3,s=((x^y)&1)*8+(y&1)*4+(((x^y)>>1)&1)*2+((y>>1)&1);o=vec4(flo
       } });
     }
     for (const q of S.glocken) { const v = q.t / q.dauer; rund(q.x, q.y, 2.1, F('d6a2ff'), 0.6, 6, 0.95); oval(q.x, q.y, 0.7, 0.36, 0.3 * (1 - v)); liste.push({ y: q.y, z: () => setze('glocke', q.x, q.y, { hoch: v * v * 6 }) }); }
-    { const n = heldBild(S, w.ende, w.ruft > 0); figurschatten(h.x, h.y, 0.4); const flackert = h2.schon > 0 && h2.leben > 0 && w.ende == null && Math.floor(S.zeit / 4) % 2; for (const q of w.spuren) liste.push({ y: q.y - 0.05, z: () => setze(q.n, q.x, q.y, { m: 1, a: 0.6 * (1 - q.t / 0.28), f: F(q.f) }) }); liste.push({ y: h.y, held: 1, z: () => {
+    { const n = heldBild(S, w.ende, w.ruft > 0); figurschatten(h.x, h.y, 0.4); const flackert = h2.schon > 0 && h2.leben > 0 && w.ende == null && Math.floor(S.zeit / 4) % 2; for (const q of w.spuren) liste.push({ y: q.y - 0.05, z: () => setze(q.n, q.x, q.y, { m: 1, a: 0.6 * (1 - q.t / 0.28), f: F(q.f) }) }); liste.push({ y: h.y, held: 1, z: () => { if (S.g && S.g.ort === 'schulterau' && h2.liegt > 0.35) { liegend(n, h.x, h.y, 1); return; }   // am Horchtag liegt Jost mit dem Ohr im Gras
       const k = h2.kraft || 0, hx = h.x + (k > 0 && !h2.geht && !(h2.sprint > 0) ? Math.sin(zeit * 55) * 0.025 * k : 0); if (k >= 1 || k > 0 && (h2.geht || h2.sprint > 0)) for (const [r, f] of [[2, 'ffb030'], [1, 'fff6d0']]) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) setze(n, hx + a * r / K, h.y + b * r / K, { m: 1, f: F(f) }); setze(n, hx, h.y); if (k > 0) setze(n, hx, h.y, { m: 1, a: 0.14 * k, f: F('ffe9a8') }); if (h2.laub > 0 && w.ende == null && !(h2.liegt > 0)) for (const [a, b, f] of [[-5, 31, 'e8b04a'], [2, 34, 'd98a4a'], [6, 29, 'b4e468']]) flaeche(Math.round(h.x * K) - kx + a, Math.round(h.y * K) - ky - b, 3, 2, F(f)); if (flackert) setze(n, h.x, h.y, { m: 1, a: 0.45, f: F('e85a50') }); if (w.glanz > 0) setze(n, h.x, h.y, { m: 1, a: w.glanz * 0.7, f: F(G.Wirkung.platzFarbe(S, 'ruf', 'ffd060')) }); } }); }
     liste.sort((a, b) => a.y - b.y); let q = 0; for (const o of liste) { while (q < steht.length && steht[q].y <= o.y) steht[q++].z(); o.z(); } while (q < steht.length) steht[q++].z();
 
